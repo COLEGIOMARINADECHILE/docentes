@@ -68,13 +68,13 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Conector con Apps Script (reemplaza a Firebase) -->
-    <script src="js/servidor.js"></script>
+    <script src="js/servidor.js?v=20261130c"></script>
 
     <!-- HTML2PDF para exportación a PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/tokens.css?v=20261130c">
+    <link rel="stylesheet" href="css/app.css?v=20261130c">
 </head>
 <body>
 
@@ -3248,7 +3248,8 @@ useEffect(() => {
                 nombre: base.descripcion || `Unidad ${u}`, 
                 oa: base.oaGlobal || '', 
                 meses: [], 
-                sesiones: parseInt(base.sesionesSugeridas) || 0 
+                sesiones: sesionesDeUnidad(dbData, base, context.asignaturaId, context.nivel),
+                semanas: parseInt(base.semanasSugeridas) || 0
             };
         });
         setUnidades(initialUnidades); 
@@ -3365,7 +3366,9 @@ const toggleLetra = (l) => { if(readOnly) return; userHasEditedCronoRef.current 
             )}
         </td>
         {MESES.map(m=><td key={m} className={`p-1 text-center border cursor-pointer transition-colors ${(u.meses || []).includes(m) ? 'bg-orange-50' : 'hover:bg-slate-100'}`} title={`Marcar/Desmarcar ${m}`} onClick={() => toggleMes(idx, m)}><input type="checkbox" className="no-print-pdf hidden" checked={(u.meses || []).includes(m)} readOnly />{(u.meses || []).includes(m) && (<div className="flex flex-col items-center justify-center pt-1"><span className="font-black text-sm text-center block text-orange-600 leading-none">X</span><span className="text-[8px] font-bold text-orange-500 mt-1 leading-none uppercase">{m}</span></div>)}</td>)}
-        <td className="p-1 border text-center"><input type="number" className="w-full text-center bg-transparent outline-none font-bold text-slate-700" value={u.sesiones} onChange={(e) => updateSesiones(idx, e.target.value)} disabled={readOnly}/></td>
+        <td className="p-1 border text-center"><input type="number" className="w-full text-center bg-transparent outline-none font-bold text-slate-700" value={u.sesiones} onChange={(e) => updateSesiones(idx, e.target.value)} disabled={readOnly} aria-label={`Sesiones de la unidad ${u.numero}`}/>
+            {(() => { const sem = u.semanas || parseInt(((dbData.planificaciones || []).find(p => p.key === `${cronogramaKey}-U${u.numero}`) || {}).semanasSugeridas) || 0; const ps = sesionesPorSemana(dbData, context.asignaturaId, context.nivel); return sem ? <div className="text-[11px] leading-tight text-slate-500 no-print-pdf">{sem} sem.{ps ? ` × ${ps}` : ''}</div> : null; })()}
+        </td>
     </tr>
 ))}</tbody></table><FooterFirma docenteName="Firma Docente" isApproved={cronoData.estado === 'Aprobado'} approverName={cronoData.approver} /></div>
             
@@ -10151,6 +10154,18 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
     // ==========================================
     // BASE CURRICULAR: cargar los programas (Excel), ver qué falta y editar las unidades
     // ==========================================
+    /** Sesiones por semana de una asignatura en un nivel (las define UTP en Base curricular). */
+    const sesionesPorSemana = (dbData, asignaturaId, nivel) => {
+        const t = dbData.config?.sesionesSemana || {};
+        return Number(t[`${asignaturaId}|${nivel}`] || t[`${asignaturaId}|*`] || 0);
+    };
+    /** Sesiones de una unidad base: semanas sugeridas × sesiones por semana; si falta algo, las sesiones que traía. */
+    const sesionesDeUnidad = (dbData, base, asignaturaId, nivel) => {
+        const semanas = parseInt(base.semanasSugeridas) || 0;
+        const ps = sesionesPorSemana(dbData, asignaturaId, nivel);
+        return semanas && ps ? semanas * ps : (parseInt(base.sesionesSugeridas) || 0);
+    };
+
     const CAMPOS_UNIDAD = [
         ['oaGlobal', 'Objetivos de aprendizaje'],
         ['contenidosBase', 'Contenidos'],
@@ -10227,6 +10242,11 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         ['indicadoresBase', 'Indicadores de Evaluación (uno por línea)', n => n.startsWith('indicadores de evaluacion')]
     ];
     const CAMPOS_CARGA = COLUMNAS_CARGA.slice(4);
+    // Columnas opcionales: identifican la unidad o el tiempo, no son contenido curricular
+    const COLUMNAS_OPCIONALES = [
+        ['titulo', 'Título de la unidad', n => n.startsWith('titulo')],
+        ['semanas', 'Semanas sugeridas', n => n.startsWith('semanas')]
+    ];
     const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
     /** Cada línea de la celda queda como un elemento: se respeta el texto, solo se quitan espacios al borde y líneas vacías. */
     const lineasCelda = (v) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
@@ -10242,6 +10262,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
             const nombres = matriz[i].map(c => normalizarTexto(c));
             const encontrado = {};
             COLUMNAS_CARGA.forEach(([campo, , es]) => { const j = nombres.findIndex(es); if (j >= 0) encontrado[campo] = j; });
+            COLUMNAS_OPCIONALES.forEach(([campo, , es]) => { const j = nombres.findIndex(es); if (j >= 0) encontrado[campo] = j; });
             if ('asignatura' in encontrado && 'unidad' in encontrado) { iTit = i; cols = encontrado; }
         }
         if (iTit < 0) throw new Error(`La pestaña «${HOJA_CARGA}» no tiene la fila de títulos (Asignatura, Nivel, Programa, Unidad n.º…).`);
@@ -10291,11 +10312,29 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
 
             const kp = `${asig}|${nivel}|${prog}`;
             const p = programas[kp] = programas[kp] || { asignaturaExcel: asig, nivelExcel: nivel, programa: prog, tipo: '', unidades: [], niveles, propuesta: /propuesta/i.test(asig + ' ' + prog) };
-            p.unidades.push({ numero: n, descripcion: `Unidad ${n}`, ...valores, sesionesSugeridas: 0, fila, incompleta: faltan.length > 0, faltan });
+            const titulo = 'titulo' in cols ? celda('titulo') : '';
+            const semanasTxt = 'semanas' in cols ? celda('semanas') : '';
+            const semanas = parseInt(semanasTxt) || 0;
+            if (semanasTxt && !semanas) informe.dudas.push({ fila, campo: 'Semanas sugeridas', detalle: `«${semanasTxt}» no es un número de semanas; queda en blanco` });
+            p.unidades.push({ numero: n, descripcion: titulo ? `Unidad ${n}: ${titulo}` : `Unidad ${n}`, ...valores, semanasSugeridas: semanas, sesionesSugeridas: 0, fila, incompleta: faltan.length > 0, faltan });
         });
         const lista = Object.values(programas);
         lista.forEach(p => p.unidades.sort((a, b) => a.numero - b.numero));
         return { programas: lista, informe };
+    };
+
+    /** Llama a una acción del servidor de Apps Script. No depende de la versión de js/servidor.js que tenga guardada el navegador. */
+    const consultarServidor = async (cuerpo) => {
+        if (window.ServidorMarina && window.ServidorMarina.consultar) return window.ServidorMarina.consultar(cuerpo);
+        const cfg = (window.ServidorMarina && window.ServidorMarina.config && window.ServidorMarina.config()) || window.CONFIG_SERVIDOR || {};
+        if (!cfg.url) throw new Error('La plataforma aún no está conectada a su servidor de Apps Script.');
+        let j;
+        try {
+            const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...cuerpo, clave: cfg.clave }), redirect: 'follow' });
+            j = JSON.parse(await r.text());
+        } catch (e) { throw new Error('No hay conexión con el servidor de Apps Script.'); }
+        if (!j.ok) throw new Error(j.error || 'Error del servidor.');
+        return j;
     };
 
     /** Convierte el base64 que entrega el servidor en bytes para el lector de Excel. */
@@ -10386,7 +10425,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         }).filter(p => p.niveles.length);
     };
 
-    const BaseCurricularPanel = ({ user, dbData, setNotification, onEditorTexto }) => {
+    const BaseCurricularPanel = ({ user, dbData, setDbData, setNotification, onEditorTexto }) => {
         const [anio, setAnio] = useState(getAcademicYear());
         const [programas, setProgramas] = useState(null);
         const [mapa, setMapa] = useState({});
@@ -10448,7 +10487,10 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
             const m = {};
             lectura.programas.forEach(p => p.niveles.forEach(n => {
                 const k = `${p.asignaturaExcel}|${tramoDeNivel(n)}`;
-                if (!(k in m)) m[k] = sugerirAsignatura(p.asignaturaExcel, tramoDeNivel(n), asignaturas);
+                if (k in m) return;
+                // Si el Excel usa el nombre exacto de la plataforma, se asocia directo
+                const exacta = asignaturas.find(a => normalizarTexto(a.nombre) === normalizarTexto(p.asignaturaExcel));
+                m[k] = exacta ? exacta.id : sugerirAsignatura(p.asignaturaExcel, tramoDeNivel(n), asignaturas);
             }));
             setMapa(m); setProgramas(lectura.programas); setInforme({ ...lectura.informe, origen });
         };
@@ -10465,8 +10507,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
             if (!/^https:\/\//i.test(url)) { setError('Pegue un enlace que comience con https:// (Hoja de cálculo de Google, Excel en Drive o enlace de descarga directa).'); return; }
             setLeyendo(true); setError(''); setProgramas(null); setResultado(null);
             try {
-                if (!window.ServidorMarina || !window.ServidorMarina.consultar) throw new Error('Esta versión de la página no puede leer enlaces.');
-                const r = await window.ServidorMarina.consultar({ accion: 'excelDesdeEnlace', enlace: url });
+                const r = await consultarServidor({ accion: 'excelDesdeEnlace', enlace: url });
                 localStorage.setItem('marina_enlace_base', url);
                 prepararLectura(await leerExcelBase(bytesDeBase64(r.base64)), r.nombre || 'Excel del enlace');
             } catch (err) {
@@ -10476,7 +10517,19 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         };
 
         const gruposMapa = programas ? Object.keys(mapa).sort() : [];
-        const mismoContenido = (a, b) => ['descripcion', ...CAMPOS_UNIDAD.map(([c]) => c)].every(c => String(a[c] || '').trim() === String(b[c] || '').trim());
+
+        const guardarSesionesSemana = (asignaturaId, nivel, valor) => {
+            const n = Math.max(0, Math.min(15, parseInt(valor) || 0));
+            const k = `${asignaturaId}|${nivel}`;
+            if (Number((dbData.config?.sesionesSemana || {})[k] || 0) === n || !setDbData) return;
+            setDbData(prev => {
+                const tabla = { ...(prev.config?.sesionesSemana || {}) };
+                if (n) tabla[k] = n; else delete tabla[k];
+                return { ...prev, config: { ...prev.config, sesionesSemana: tabla } };
+            });
+            if (setNotification) setNotification({ message: n ? `${nombreAsig(asignaturaId)} ${nivel}: ${n} sesiones por semana` : 'Sesiones por semana quitadas', type: 'success' });
+        };
+        const mismoContenido = (a, b) => ['descripcion', 'semanasSugeridas', ...CAMPOS_UNIDAD.map(([c]) => c)].every(c => c === 'semanasSugeridas' && !b[c] ? true : String(a[c] || '').trim() === String(b[c] || '').trim());
 
         // Plan de carga: qué se crea, qué se reemplaza, qué queda igual y qué se omite (con su fila del Excel)
         const armarPlan = () => {
@@ -10512,6 +10565,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                             descripcion: u.descripcion, oaGlobal: u.oaGlobal, contenidosBase: u.contenidosBase,
                             actividadesBase: u.actividadesBase, indicadoresBase: u.indicadoresBase,
                             habilidadesBase: u.habilidadesBase, actitudesBase: u.actitudesBase,
+                            ...(u.semanasSugeridas ? { semanasSugeridas: u.semanasSugeridas } : {}),
                             baseCurricular: true, fuenteBase: d.programa, cargadoPor: user?.name || '', fechaCarga: new Date().toLocaleDateString('es-CL')
                         };
                         const existente = (dbData.planificaciones || []).find(p => p.key === key);
@@ -10785,6 +10839,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                         <th className="py-2 pr-3 font-semibold">Asignatura</th>
                                         <th className="py-2 px-3 font-semibold">Nivel</th>
                                         <th className="py-2 px-3 font-semibold text-right">Unidades</th>
+                                        <th className="py-2 px-3 font-semibold"><abbr title="Sesiones de clase por semana: las semanas sugeridas de cada unidad se multiplican por este número" className="no-underline">Sesiones / semana</abbr></th>
                                         <th className="py-2 px-3 font-semibold">Estado</th>
                                         <th className="py-2 px-3 font-semibold">Le falta</th>
                                         <th className="py-2 px-3 font-semibold">Docentes</th>
@@ -10804,6 +10859,15 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                                 </td>
                                                 <td className="py-3 px-3 whitespace-nowrap">{f.nivel}</td>
                                                 <td className="py-3 px-3 text-right tabular-nums font-bold">{f.unidades.length}</td>
+                                                <td className="py-2 px-3">
+                                                    <input type="number" min="0" max="15" className="w-16 border border-slate-300 rounded-lg p-1.5 text-center tabular-nums bg-white"
+                                                        defaultValue={(dbData.config?.sesionesSemana || {})[`${f.asignaturaId}|${f.nivel}`] || ''}
+                                                        key={`${f.asignaturaId}|${f.nivel}|${(dbData.config?.sesionesSemana || {})[`${f.asignaturaId}|${f.nivel}`] || ''}`}
+                                                        aria-label={`Sesiones por semana de ${nombreAsig(f.asignaturaId)} en ${f.nivel}`}
+                                                        onBlur={e => guardarSesionesSemana(f.asignaturaId, f.nivel, e.target.value)}
+                                                        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+                                                    {(() => { const sem = f.unidades.reduce((n, u) => n + (parseInt(u.semanasSugeridas) || 0), 0); return sem ? <span className="block text-[11px] text-slate-500 mt-0.5 whitespace-nowrap">{sem} semanas en total</span> : null; })()}
+                                                </td>
                                                 <td className="py-3 px-3">{chip(f.estado)}</td>
                                                 <td className="py-3 px-3 text-slate-600 text-xs max-w-[220px]">{f.estado === 'sin' ? 'Todas las unidades' : (f.faltan.join(', ') || '—')}</td>
                                                 <td className="py-3 px-3 text-xs text-slate-700 max-w-[260px]">{f.docentes.length ? <>{f.docentes.join(', ')}{anioCarga !== Number(anio) && <span className="block text-slate-400">según la carga {anioCarga}</span>}</> : <span className="text-slate-400">Sin carga en {anioCarga}</span>}</td>
@@ -10916,8 +10980,9 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                             <textarea className={`mt-1 w-full border rounded-lg p-2 font-normal text-sm ${String(u[campo] || '').trim() ? 'border-slate-300' : 'border-amber-400 bg-amber-50'}`} rows={campo === 'oaGlobal' ? 6 : 5} value={u[campo] || ''} onChange={e => cambiar(i, campo, e.target.value)} placeholder="Una idea por línea" />
                                         </label>
                                     ))}
-                                    <label className="text-sm font-semibold text-slate-700">Sesiones sugeridas
-                                        <input type="number" className="mt-1 w-28 border border-slate-300 rounded-lg p-2 font-normal block" value={u.sesionesSugeridas || ''} onChange={e => cambiar(i, 'sesionesSugeridas', parseInt(e.target.value) || 0)} />
+                                    <label className="text-sm font-semibold text-slate-700">Semanas sugeridas
+                                        <input type="number" min="0" className="mt-1 w-28 border border-slate-300 rounded-lg p-2 font-normal block" value={u.semanasSugeridas || ''} onChange={e => cambiar(i, 'semanasSugeridas', parseInt(e.target.value) || 0)} />
+                                        {(() => { const ps = sesionesPorSemana(dbData, par.asignaturaId, par.nivel); return u.semanasSugeridas && ps ? <span className="block text-xs font-normal text-slate-600 mt-1">{u.semanasSugeridas} semanas × {ps} sesiones = {u.semanasSugeridas * ps} sesiones</span> : null; })()}
                                     </label>
                                     <div className="flex items-end justify-end">
                                         <button type="button" onClick={() => quitar(i)} className="text-sm font-semibold text-red-700 hover:underline">Quitar esta unidad</button>
@@ -13000,7 +13065,7 @@ Por favor, genera la planificación repitiendo esta estructura exacta por cada U
 
                     {gestionTab === 'gestion_pie' && <ReporteGestionPIE user={user} dbData={dbData} />}
                     {gestionTab === 'anios' && <AniosTrabajoPanel dbData={dbData} setDbData={setDbData} setNotification={setNotification} />}
-                    {gestionTab === 'base_curricular' && <BaseCurricularPanel user={user} dbData={dbData} setNotification={setNotification} onEditorTexto={() => setGestionTab('unidades')} />}
+                    {gestionTab === 'base_curricular' && <BaseCurricularPanel user={user} dbData={dbData} setDbData={setDbData} setNotification={setNotification} onEditorTexto={() => setGestionTab('unidades')} />}
 
 
                        {gestionTab === 'sellos' && (
@@ -14334,7 +14399,335 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         );
     };
 
-       const LoginScreen = ({ users, onLogin, logoUrl, onPublicAccess, fotos = [] }) => {
+    // ==========================================
+    // INGRESO CON GOOGLE (Google Identity Services; la credencial la verifica el servidor de Apps Script)
+    // ==========================================
+    const cargarGoogle = () => new Promise((ok, err) => {
+        if (window.google && window.google.accounts && window.google.accounts.id) return ok();
+        let s = document.getElementById('gsi-cliente');
+        if (!s) {
+            s = document.createElement('script');
+            s.id = 'gsi-cliente'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+            document.head.appendChild(s);
+        }
+        s.addEventListener('load', () => ok());
+        s.addEventListener('error', () => err(new Error('No se pudo cargar el ingreso con Google. Revise su conexión.')));
+    });
+
+    const BotonGoogle = ({ clientId, users, onLogin }) => {
+        const caja = useRef(null);
+        const [estado, setEstado] = useState('cargando'); // cargando | listo | verificando | error
+        const [mensaje, setMensaje] = useState('');
+        const usuariosRef = useRef(users);
+        usuariosRef.current = users;
+
+        useEffect(() => {
+            let vivo = true;
+            cargarGoogle().then(() => {
+                if (!vivo || !caja.current) return;
+                window.google.accounts.id.initialize({
+                    client_id: clientId,
+                    ux_mode: 'popup',
+                    callback: async ({ credential }) => {
+                        setEstado('verificando'); setMensaje('');
+                        try {
+                            const r = await consultarServidor({ accion: 'verificarGoogle', credencial: credential });
+                            const u = usuariosRef.current.find(x => x.uid === r.uid);
+                            if (!u) throw new Error('Su cuenta aún no termina de cargar. Espere unos segundos e intente otra vez.');
+                            onLogin({ ...u, soloGoogle: true });
+                        } catch (e) {
+                            const m = e.message || String(e);
+                            setMensaje(/Acción desconocida/.test(m) ? 'El servidor aún no tiene el ingreso con Google: UTP debe actualizar el Apps Script.' : m);
+                            setEstado('error');
+                        }
+                    }
+                });
+                window.google.accounts.id.renderButton(caja.current, {
+                    theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'es',
+                    width: Math.min(400, Math.max(220, caja.current.offsetWidth || 320))
+                });
+                setEstado('listo');
+            }).catch(e => { if (vivo) { setMensaje(e.message); setEstado('error'); } });
+            return () => { vivo = false; };
+        }, [clientId]);
+
+        return (
+            <div className="ingreso__google">
+                <div ref={caja} className="min-h-[44px] flex justify-center" aria-busy={estado === 'cargando' || estado === 'verificando'}></div>
+                {estado === 'verificando' && <p className="text-sm text-slate-600 mt-2 text-center">Verificando su cuenta…</p>}
+                {mensaje && <p className="text-sm font-semibold text-red-700 mt-2 text-center" role="alert">{mensaje}</p>}
+                <p className="ingreso__google-nota text-xs text-slate-600 mt-2 text-center">Use el correo que el colegio registró para usted.</p>
+            </div>
+        );
+    };
+
+    // ==========================================
+    // ACCESO Y CORREOS: ingreso con Google, aviso de traspaso a los docentes y cierre del acceso por usuario
+    // ==========================================
+    const MENSAJE_TRASPASO = {
+        asunto: 'Nueva plataforma de gestión escolar · Colegio Marina de Chile',
+        texto: [
+            'Estimado/a {nombre}:',
+            '',
+            'La plataforma de gestión escolar del colegio se traspasó a un nuevo sistema. Toda su información (planificaciones, evaluaciones y cronogramas) ya está disponible allí.',
+            '',
+            'Cómo ingresar:',
+            '1. Abra {enlace}',
+            '2. Pulse «Iniciar sesión con Google» y elija su correo {correo}.',
+            '',
+            'Mientras dura el traspaso también puede entrar con su usuario de siempre ({usuario}). Una vez que ingrese con Google, su cuenta quedará asociada a ese correo y ya no podrá usar el usuario y la contraseña.',
+            '',
+            'Ante cualquier duda, escriba a UTP.',
+            '',
+            'Saludos cordiales,',
+            'Unidad Técnico Pedagógica',
+            'Colegio Marina de Chile'
+        ].join('\n')
+    };
+    const llenarMensaje = (plantilla, u, enlace) => String(plantilla || '')
+        .replace(/\{nombre\}/g, u.name || '')
+        .replace(/\{correo\}/g, u.email || '')
+        .replace(/\{usuario\}/g, `${u.name || ''}${u.depto ? ` · ${u.depto}` : ''}`)
+        .replace(/\{enlace\}/g, enlace || '');
+    const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c || '').trim());
+
+    const AccesoPanel = ({ dbData, setDbData, setNotification }) => {
+        const acceso = dbData.config?.acceso || {};
+        const usuarios = (dbData.users || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        const [clientId, setClientId] = useState(acceso.googleClientId || '');
+        const [enlace, setEnlace] = useState(acceso.enlacePlataforma || (window.location.origin + window.location.pathname));
+        const [asunto, setAsunto] = useState(acceso.mensaje?.asunto || MENSAJE_TRASPASO.asunto);
+        const [texto, setTexto] = useState(acceso.mensaje?.texto || MENSAJE_TRASPASO.texto);
+        const [correos, setCorreos] = useState({});        // uid → correo editado
+        const [elegidos, setElegidos] = useState({});      // uid → true
+        const [vista, setVista] = useState('');            // uid de la vista previa
+        const [filtro, setFiltro] = useState('pendientes');
+        const [busqueda, setBusqueda] = useState('');
+        const [enviando, setEnviando] = useState(null);
+        const [resultado, setResultado] = useState(null);
+        const [dialogo, setDialogo] = useState(null);
+
+        const correoDe = (u) => (u.uid in correos ? correos[u.uid] : (u.email || '')).trim();
+        const guardarAcceso = (cambios, aviso) => {
+            setDbData(prev => ({ ...prev, config: { ...prev.config, acceso: { ...(prev.config?.acceso || {}), ...cambios } } }));
+            if (aviso && setNotification) setNotification({ message: aviso, type: 'success' });
+        };
+        const cambiarUsuario = (uid, cambios) => setDbData(prev => ({ ...prev, users: (prev.users || []).map(u => u.uid === uid ? { ...u, ...cambios } : u) }));
+
+        const guardarCorreos = () => {
+            const malos = Object.entries(correos).filter(([, c]) => c.trim() && !correoValido(c));
+            if (malos.length) { setNotification && setNotification({ message: `Hay ${malos.length} correo(s) con formato inválido.`, type: 'error' }); return; }
+            setDbData(prev => ({ ...prev, users: (prev.users || []).map(u => u.uid in correos ? { ...u, email: correos[u.uid].trim().toLowerCase() } : u) }));
+            setCorreos({});
+            setNotification && setNotification({ message: 'Correos guardados', type: 'success' });
+        };
+
+        const t = normalizarTexto(busqueda);
+        const visibles = usuarios.filter(u => {
+            if (t && !normalizarTexto(`${u.name} ${u.depto || ''} ${u.role} ${u.email || ''}`).includes(t)) return false;
+            if (filtro === 'pendientes') return !u.soloGoogle;
+            if (filtro === 'sinCorreo') return !correoDe(u);
+            if (filtro === 'google') return !!u.soloGoogle;
+            return true;
+        });
+        const seleccion = usuarios.filter(u => elegidos[u.uid]);
+        const listos = seleccion.filter(u => correoValido(correoDe(u)));
+        const muestra = usuarios.find(u => u.uid === vista) || listos[0] || usuarios.find(u => correoValido(correoDe(u))) || { name: 'Nombre del docente', email: 'correo@colegio.cl', depto: 'Departamento' };
+        const conGoogle = usuarios.filter(u => u.soloGoogle).length;
+
+        const enviar = () => {
+            if (Object.keys(correos).length) { setNotification && setNotification({ message: 'Primero guarde los correos que editó.', type: 'error' }); return; }
+            if (!listos.length) { setNotification && setNotification({ message: 'Elija al menos una persona con correo.', type: 'error' }); return; }
+            setDialogo({
+                id: Date.now(), titulo: `Enviar ${listos.length} correo(s)`,
+                mensaje: `Se enviará el mensaje «${asunto}» a ${listos.length} persona(s) desde la cuenta de Google dueña del servidor.${seleccion.length > listos.length ? `\n${seleccion.length - listos.length} elegida(s) no tienen correo y se omiten.` : ''}`,
+                textoBoton: 'Enviar', color: 'green',
+                alConfirmar: async () => {
+                    guardarAcceso({ mensaje: { asunto, texto }, enlacePlataforma: enlace });
+                    setEnviando({ hechos: 0, total: listos.length }); setResultado(null);
+                    const enviados = [], rechazados = [];
+                    try {
+                        for (let i = 0; i < listos.length; i += 25) {
+                            const parte = listos.slice(i, i + 25);
+                            const r = await consultarServidor({ accion: 'enviarCorreos', mensajes: parte.map(u => ({ para: correoDe(u), asunto: llenarMensaje(asunto, { ...u, email: correoDe(u) }, enlace), texto: llenarMensaje(texto, { ...u, email: correoDe(u) }, enlace) })) });
+                            enviados.push(...r.enviados); rechazados.push(...r.rechazados);
+                            setEnviando({ hechos: Math.min(i + 25, listos.length), total: listos.length });
+                        }
+                    } catch (e) {
+                        const m = e.message || String(e);
+                        rechazados.push({ para: '', motivo: /Acción desconocida/.test(m) ? 'el servidor aún no tiene el envío de correos: actualice el Apps Script' : m });
+                    }
+                    const fecha = new Date().toLocaleDateString('es-CL');
+                    const enviadosSet = new Set(enviados);
+                    if (enviados.length) setDbData(prev => ({ ...prev, users: (prev.users || []).map(u => enviadosSet.has(String(u.email || '').trim().toLowerCase()) ? { ...u, correoTraspaso: fecha } : u) }));
+                    setResultado({ enviados: enviados.length, rechazados });
+                    setElegidos({}); setEnviando(null);
+                }
+            });
+        };
+
+        const alternarAccesoUsuario = (abrir) => {
+            if (!abrir && !String(acceso.googleClientId || '').trim()) { setNotification && setNotification({ message: 'Primero active el ingreso con Google.', type: 'error' }); return; }
+            const pendientes = usuarios.filter(u => !u.soloGoogle && !u.bloqueado).length;
+            setDialogo({
+                id: Date.now(),
+                titulo: abrir ? 'Volver a permitir el ingreso con usuario' : 'Cerrar el ingreso con usuario y contraseña',
+                mensaje: abrir
+                    ? 'La portada volverá a mostrar los perfiles y el ingreso con usuario y contraseña (salvo para quienes ya entran con Google).'
+                    : `La portada mostrará solo «Iniciar sesión con Google».${pendientes ? `\n${pendientes} persona(s) aún no han entrado con Google y deberán hacerlo con el correo registrado.` : ''}\nSi Google fallara, Gestión puede entrar agregando ?usuario al final de la dirección.`,
+                textoBoton: abrir ? 'Permitir' : 'Cerrar el acceso', color: abrir ? 'green' : 'red',
+                alConfirmar: () => guardarAcceso({ usuario: abrir }, abrir ? 'Ingreso con usuario habilitado' : 'Ingreso con usuario cerrado: la portada muestra solo Google')
+            });
+        };
+
+        return (
+            <div className="max-w-6xl space-y-6 animate-fade-in">
+                {dialogo && <DialogoConfirmacion key={dialogo.id} datos={dialogo} onCerrar={() => setDialogo(null)} />}
+                <div>
+                    <h2 className="text-3xl font-extrabold text-slate-900">Acceso y correos</h2>
+                    <p className="text-slate-600 mt-1 max-w-3xl">Traspaso al ingreso con Google: registre el correo de cada persona, envíe el aviso y, cuando todos hayan entrado, cierre el ingreso con usuario. Quien entra una vez con Google ya no puede usar su usuario y contraseña.</p>
+                </div>
+
+                {/* 1. Google */}
+                <section className="panel space-y-3">
+                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">1</span> Ingreso con Google</h3>
+                    <p className="text-sm text-slate-600">Pegue el «ID de cliente» de Google (termina en <code>.apps.googleusercontent.com</code>). Los pasos para obtenerlo están en PASOS.txt.</p>
+                    <div className="flex flex-wrap gap-2">
+                        <input className="flex-1 min-w-[280px] border border-slate-300 rounded-lg p-2 text-sm font-mono bg-white" value={clientId} onChange={e => setClientId(e.target.value)} placeholder="123456789-abc.apps.googleusercontent.com" autoComplete="off" spellCheck="false" aria-label="ID de cliente de Google"/>
+                        <button type="button" className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-4 py-2 rounded-full text-sm disabled:opacity-50"
+                            disabled={clientId.trim() === String(acceso.googleClientId || '')}
+                            onClick={() => {
+                                const v = clientId.trim();
+                                if (v && !/\.apps\.googleusercontent\.com$/.test(v)) { setNotification && setNotification({ message: 'El ID de cliente debe terminar en .apps.googleusercontent.com', type: 'error' }); return; }
+                                guardarAcceso({ googleClientId: v, ...(v ? {} : { usuario: true }) }, v ? 'Ingreso con Google activado: aparece en la portada' : 'Ingreso con Google desactivado');
+                            }}>Guardar</button>
+                    </div>
+                    <p className="text-sm">{acceso.googleClientId ? <span className="text-green-700 font-semibold">Activo · {conGoogle} de {usuarios.length} personas ya entran con Google.</span> : <span className="text-slate-600">Aún no está activo.</span>}</p>
+                </section>
+
+                {/* 2. Personas y correos */}
+                <section className="panel space-y-3">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">2</span> Correos de las personas</h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <input className="border border-slate-300 rounded-full px-4 py-2 text-sm bg-white min-w-[220px]" placeholder="Buscar nombre, departamento o correo…" value={busqueda} onChange={e => setBusqueda(e.target.value)} aria-label="Buscar personas"/>
+                            <select className="border border-slate-300 rounded-full px-3 py-2 text-sm bg-white" value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Filtrar personas">
+                                <option value="pendientes">Aún con usuario</option>
+                                <option value="sinCorreo">Sin correo</option>
+                                <option value="google">Ya entran con Google</option>
+                                <option value="todos">Todas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 text-sm">
+                        <button type="button" className="font-semibold text-slate-700 hover:underline" onClick={() => setElegidos(e => { const n = { ...e }; visibles.filter(u => correoValido(correoDe(u))).forEach(u => { n[u.uid] = true; }); return n; })}>Elegir las visibles con correo</button>
+                        <button type="button" className="font-semibold text-slate-700 hover:underline" onClick={() => setElegidos({})}>Quitar selección</button>
+                        <span className="text-slate-600">{seleccion.length} elegida(s)</span>
+                        {Object.keys(correos).length > 0 && <button type="button" onClick={guardarCorreos} className="ml-auto bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-1.5 rounded-full">Guardar {Object.keys(correos).length} correo(s)</button>}
+                    </div>
+                    <div className="overflow-x-auto max-h-[28rem] overflow-y-auto border border-slate-200 rounded-lg">
+                        <table className="w-full text-sm">
+                            <thead className="sticky top-0 bg-slate-100 z-[1]"><tr className="text-left text-slate-600">
+                                <th className="p-2 w-8"><span className="sr-only">Elegir</span></th><th className="p-2 font-semibold">Persona</th><th className="p-2 font-semibold">Correo</th><th className="p-2 font-semibold">Estado</th><th className="p-2"><span className="sr-only">Acciones</span></th>
+                            </tr></thead>
+                            <tbody>
+                                {visibles.map(u => {
+                                    const c = correoDe(u);
+                                    return (
+                                        <tr key={u.uid} className="border-t border-slate-100 align-middle">
+                                            <td className="p-2"><input type="checkbox" className="w-4 h-4 accent-orange-600" checked={!!elegidos[u.uid]} onChange={e => setElegidos(x => ({ ...x, [u.uid]: e.target.checked }))} aria-label={`Elegir a ${u.name}`}/></td>
+                                            <td className="p-2"><div className="font-semibold text-slate-900">{u.name}</div><div className="text-xs text-slate-600">{u.role}{u.depto ? ` · ${u.depto}` : ''}</div></td>
+                                            <td className="p-2"><input type="email" className={`w-full min-w-[220px] border rounded-lg p-1.5 bg-white ${c && !correoValido(c) ? 'border-red-500' : 'border-slate-300'}`} value={u.uid in correos ? correos[u.uid] : (u.email || '')} onChange={e => setCorreos(x => ({ ...x, [u.uid]: e.target.value }))} placeholder="correo@…" aria-label={`Correo de ${u.name}`}/></td>
+                                            <td className="p-2 text-xs whitespace-nowrap">
+                                                {u.soloGoogle ? <span className="font-bold bg-green-100 text-green-800 px-2 py-1 rounded-full">Google{u.googleDesde ? ` · ${u.googleDesde}` : ''}</span> : <span className="font-bold bg-slate-100 text-slate-700 px-2 py-1 rounded-full">Usuario y clave</span>}
+                                                {u.correoTraspaso && <div className="text-slate-600 mt-1">Aviso enviado {u.correoTraspaso}</div>}
+                                            </td>
+                                            <td className="p-2 text-right whitespace-nowrap">
+                                                <button type="button" className="text-xs font-semibold text-blue-800 hover:underline mr-3" onClick={() => setVista(u.uid)}>Vista previa</button>
+                                                {u.soloGoogle
+                                                    ? <button type="button" className="text-xs font-semibold text-slate-700 hover:underline" onClick={() => cambiarUsuario(u.uid, { soloGoogle: false })}>Permitir usuario</button>
+                                                    : <button type="button" className="text-xs font-semibold text-slate-700 hover:underline" onClick={() => cambiarUsuario(u.uid, { soloGoogle: true, googleDesde: new Date().toLocaleDateString('es-CL') })} disabled={!correoValido(c)}>Solo Google</button>}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                                {!visibles.length && <tr><td colSpan={5} className="p-4 text-center text-slate-600">No hay personas en esta vista.</td></tr>}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                {/* 3. Mensaje */}
+                <section className="panel space-y-3">
+                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">3</span> Mensaje de aviso</h3>
+                    <p className="text-sm text-slate-600">Puede escribir <code>{'{nombre}'}</code>, <code>{'{correo}'}</code>, <code>{'{usuario}'}</code> y <code>{'{enlace}'}</code>: se reemplazan por los datos de cada persona.</p>
+                    <div className="grid lg:grid-cols-2 gap-4">
+                        <div className="space-y-3">
+                            <label className="block text-sm text-slate-700">Enlace de la plataforma
+                                <input className="mt-1 w-full border border-slate-300 rounded-lg p-2 text-sm bg-white" value={enlace} onChange={e => setEnlace(e.target.value)} />
+                            </label>
+                            <label className="block text-sm text-slate-700">Asunto
+                                <input className="mt-1 w-full border border-slate-300 rounded-lg p-2 text-sm bg-white" value={asunto} onChange={e => setAsunto(e.target.value)} />
+                            </label>
+                            <label className="block text-sm text-slate-700">Mensaje
+                                <textarea className="mt-1 w-full border border-slate-300 rounded-lg p-2 text-sm bg-white font-[inherit]" rows={16} value={texto} onChange={e => setTexto(e.target.value)} />
+                            </label>
+                            <div className="flex flex-wrap gap-3 text-sm">
+                                <button type="button" className="font-semibold text-slate-700 hover:underline" onClick={() => guardarAcceso({ mensaje: { asunto, texto }, enlacePlataforma: enlace }, 'Mensaje guardado')}>Guardar mensaje</button>
+                                <button type="button" className="font-semibold text-slate-700 hover:underline" onClick={() => { setAsunto(MENSAJE_TRASPASO.asunto); setTexto(MENSAJE_TRASPASO.texto); }}>Volver al mensaje sugerido</button>
+                            </div>
+                        </div>
+                        <figure className="m-0">
+                            <figcaption className="text-sm font-semibold text-slate-700 mb-1">Así lo recibe {muestra.name}</figcaption>
+                            <div className="correo-vista">
+                                <div className="correo-vista__cabecera">
+                                    <div><span>De:</span> Colegio Marina de Chile</div>
+                                    <div><span>Para:</span> {correoDe(muestra) || muestra.email || 'sin correo'}</div>
+                                    <div><span>Asunto:</span> <strong>{llenarMensaje(asunto, { ...muestra, email: correoDe(muestra) || muestra.email }, enlace)}</strong></div>
+                                </div>
+                                <div className="correo-vista__cuerpo">{llenarMensaje(texto, { ...muestra, email: correoDe(muestra) || muestra.email }, enlace)}</div>
+                            </div>
+                        </figure>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+                        {enviando && <span className="text-sm text-slate-600 tabular-nums">Enviando {enviando.hechos} de {enviando.total}…</span>}
+                        <button type="button" onClick={enviar} disabled={!!enviando || !listos.length} className="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-full disabled:opacity-50 flex items-center gap-2">
+                            <LucideIcon iconName="Send" size={16}/> Enviar a {listos.length} persona(s)
+                        </button>
+                    </div>
+                    {resultado && (
+                        <div className="rounded-xl border border-slate-200 p-3 text-sm" role="status">
+                            <p className="font-semibold text-slate-900">{resultado.enviados} correo(s) enviado(s).</p>
+                            {resultado.rechazados.length > 0 && <ul className="mt-1 text-red-700 space-y-0.5">{resultado.rechazados.map((r, i) => <li key={i}>{r.para ? `${r.para}: ` : ''}{r.motivo}</li>)}</ul>}
+                        </div>
+                    )}
+                </section>
+
+                {/* 4. Cierre */}
+                <section className="panel space-y-3">
+                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">4</span> Ingreso con usuario y contraseña</h3>
+                    {acceso.usuario === false && acceso.googleClientId ? (
+                        <>
+                            <p className="text-sm text-slate-700"><strong>Cerrado.</strong> La portada muestra solo «Iniciar sesión con Google». Si Google fallara, Gestión puede entrar agregando <code>?usuario</code> al final de la dirección.</p>
+                            <button type="button" onClick={() => alternarAccesoUsuario(true)} className="bg-white border border-slate-400 text-slate-800 font-bold px-4 py-2 rounded-full text-sm hover:bg-slate-50">Volver a permitirlo</button>
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-sm text-slate-700"><strong>Abierto</strong> para quienes aún no entran con Google ({usuarios.filter(u => !u.soloGoogle).length} personas). Ciérrelo cuando termine el traspaso: dejará de aparecer en la portada.</p>
+                            <button type="button" onClick={() => alternarAccesoUsuario(false)} disabled={!acceso.googleClientId} className="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-full text-sm disabled:opacity-50">Cerrar el ingreso con usuario</button>
+                        </>
+                    )}
+                </section>
+            </div>
+        );
+    };
+
+       const LoginScreen = ({ users, onLogin, logoUrl, onPublicAccess, fotos = [], acceso = {} }) => {
+        const clientId = String(acceso.googleClientId || '').trim();
+        // Con el acceso por usuario cerrado, solo queda una entrada de emergencia para Gestión (?usuario en la dirección)
+        const emergencia = new URLSearchParams(window.location.search).has('usuario');
+        const usuarioAbierto = !clientId || acceso.usuario !== false;
+        const mostrarUsuario = usuarioAbierto || emergencia;
         const [step, setStep] = useState(1);
         const [selectedProfileType, setSelectedProfileType] = useState(null);
         const [selectedDepto, setSelectedDepto] = useState(null);
@@ -14350,6 +14743,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         ];
 
         const handleSelectProfile = (p) => { setSelectedProfileType(p); setStep(p.id==='docente'||p.id==='coord'?2:3); };
+        const perfilesVisibles = usuarioAbierto ? PROFILE_TYPES : PROFILE_TYPES.filter(p => p.id === 'gestion');
         const getDepartamentos = () => {
             const depts = new Set(users.filter(u => selectedProfileType.roles.includes(u.role) && u.depto).map(u => u.depto));
             return [...depts].sort();
@@ -14361,6 +14755,10 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
            if(selectedUser) {
                 if (selectedUser.bloqueado) {
                     alert("⛔ ACCESO DENEGADO\n\nSu cuenta se encuentra suspendida temporalmente.\nPor favor, contacte a UTP o Dirección.");
+                    return;
+                }
+                if (selectedUser.soloGoogle && clientId && !emergencia) {
+                    alert("Su cuenta ya ingresa con Google.\n\nUse el botón «Iniciar sesión con Google» con su correo del colegio.");
                     return;
                 }
                 if (selectedUser.password === password) {
@@ -14380,8 +14778,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                 <PortadaAnimada fotos={fotos}>
                     <div className="flex items-center gap-4">
                         {logoUrl
-                            ? <img src={logoUrl} alt="Insignia del colegio" className="w-20 h-20 object-contain rounded-2xl bg-white p-2"/>
-                            : <div className="w-20 h-20 rounded-2xl bg-white text-orange-600 grid place-items-center"><LucideIcon iconName="School" size={36}/></div>}
+                            ? <img src={logoUrl} alt="Insignia del colegio" className="portada__logo w-20 h-20 object-contain rounded-2xl bg-white p-2"/>
+                            : <div className="portada__logo w-20 h-20 rounded-2xl bg-white text-orange-600 grid place-items-center"><LucideIcon iconName="School" size={36}/></div>}
                         <div>
                             <div className="font-semibold text-lg leading-tight">Colegio Marina de Chile</div>
                             <div className="text-sm text-teal-200">Plataforma de gestión escolar</div>
@@ -14389,23 +14787,33 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     </div>
                     <div className="my-10 md:my-0">
                         <h1 className="text-4xl xl:text-5xl font-extrabold leading-tight text-white max-w-md">Planifique, evalúe y siga cada curso en un solo lugar.</h1>
-                        <button type="button" onClick={onPublicAccess} className="mt-8 inline-flex items-center gap-2 bg-white text-teal-900 px-5 py-3 rounded-full hover:bg-teal-100 text-sm font-bold transition-colors">
+                        <button type="button" onClick={onPublicAccess} className="portada__accion mt-8 inline-flex items-center gap-2 bg-white text-teal-900 px-5 py-3 rounded-full hover:bg-teal-100 text-sm font-bold transition-colors">
                             <LucideIcon iconName="CalendarDays" size={18}/> Ver calendarios de evaluación
                         </button>
-                        <p className="text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
+                        <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 3</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
                 <section className="ingreso__lado flex items-center justify-center p-6 md:p-12">
                     <div className="w-full max-w-md">
-                        <h2 className="text-3xl font-extrabold text-slate-900">Ingresar</h2>
-                        <p className="text-slate-600 mt-1 mb-6">
-                            {step === 1 && 'Elija su perfil.'}
+                        <h2 className="ingreso__titulo text-3xl font-extrabold text-slate-900">Ingresar</h2>
+                        {clientId && step === 1 && (
+                            <div className="mt-4">
+                                <BotonGoogle clientId={clientId} users={users} onLogin={onLogin} />
+                                {mostrarUsuario && (
+                                    <div className="flex items-center gap-3 my-4 text-xs text-slate-500" aria-hidden="true">
+                                        <span className="h-px flex-1 bg-slate-300"></span>{usuarioAbierto ? 'o con su usuario' : 'acceso de emergencia (Gestión)'}<span className="h-px flex-1 bg-slate-300"></span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                        {mostrarUsuario && <p className="ingreso__intro text-slate-600 mt-1 mb-6">
+                            {step === 1 && (clientId ? 'Mientras termina el traspaso: elija su perfil.' : 'Elija su perfil.')}
                             {step === 2 && `${selectedProfileType?.label}: elija su departamento.`}
                             {step === 3 && `${selectedProfileType?.label}${selectedDepto && (selectedProfileType.id === 'docente' || selectedProfileType.id === 'coord') ? ` · ${selectedDepto}` : ''}`}
-                        </p>
+                        </p>}
 
                         {step > 1 && (
                             <button type="button" onClick={pasoAtras} className="text-sm text-slate-700 hover:text-slate-900 underline underline-offset-4 decoration-orange-600 mb-4 inline-flex items-center gap-1">
@@ -14413,14 +14821,14 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                             </button>
                         )}
 
-                        {step === 1 && (
+                        {mostrarUsuario && step === 1 && (
                             <div className="grid gap-2 animate-fade-in">
-                                {PROFILE_TYPES.map(p => (
-                                    <button key={p.id} type="button" onClick={() => handleSelectProfile(p)} className="flex items-center gap-4 p-3 rounded-xl bg-white shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 text-left transition-all">
-                                        <span className={`w-11 h-11 rounded-xl grid place-items-center shrink-0 ${p.tono}`}><LucideIcon iconName={p.icon} size={22}/></span>
+                                {perfilesVisibles.map(p => (
+                                    <button key={p.id} type="button" onClick={() => handleSelectProfile(p)} className="ingreso__perfil flex items-center gap-4 p-3 rounded-xl bg-white shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 text-left transition-all">
+                                        <span className={`ingreso__perfil-icono w-11 h-11 rounded-xl grid place-items-center shrink-0 ${p.tono}`}><LucideIcon iconName={p.icon} size={22}/></span>
                                         <span className="min-w-0">
                                             <span className="block font-semibold text-slate-900">{p.label}</span>
-                                            <span className="block text-sm text-slate-600">{p.desc}</span>
+                                            <span className="ingreso__desc block text-sm text-slate-600">{p.desc}</span>
                                         </span>
                                         <LucideIcon iconName="ChevronRight" size={18} className="ml-auto text-slate-400"/>
                                     </button>
@@ -14681,6 +15089,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
             { grupo: 'Colegio', items: [
                 { id: 'public', texto: 'Calendarios de evaluación', icono: 'CalendarDays', ir: () => setView('public'), activo: view === 'public' },
                 puedeRespaldar && { id: 'portada', texto: 'Fotos de la portada', icono: 'Images', ir: () => setView('portada'), activo: view === 'portada' },
+                puedeRespaldar && { id: 'acceso', texto: 'Acceso y correos', icono: 'MailCheck', ir: () => setView('acceso'), activo: view === 'acceso' },
                 puedeRespaldar && { id: 'respaldo', texto: 'Respaldo de datos', icono: 'DatabaseBackup', ir: () => setView('respaldo'), activo: view === 'respaldo' }
             ].filter(Boolean) }
         ];
@@ -14707,6 +15116,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                         logoUrl={dbDataState.config?.schoolLogo}
                         onLogin={u => { setUser(u); setView('home'); setAccesoPublico(false); }}
                         onPublicAccess={() => setAccesoPublico(true)}
+                        acceso={dbDataState.config?.acceso || {}}
                         fotos={(dbDataState.portada || []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(f => f.imagen).filter(Boolean)}
                     />
                 ) : accesoPublico && !user ? (
@@ -14793,7 +15203,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                </button>
                            </header>
                            <main className="shell__contenido" key={anioTrabajo}>
-                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} /> : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
+                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} /> : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'acceso' && puedeRespaldar ? <AccesoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
                                    <RespaldoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                ) : (
                                    <>

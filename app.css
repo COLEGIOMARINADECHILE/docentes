@@ -341,10 +341,41 @@ button:disabled { cursor: not-allowed; }
 }
 
 /* ===== Portada a pantalla completa (sin desplazar) ===== */
+/* Todo se mide contra el alto de la ventana: la foto, el título y los espacios se achican
+   antes de que algo quede cortado. En pantallas muy bajas la foto se oculta. */
 @media (min-width: 48rem) {
   .ingreso { height: 100vh; height: 100dvh; overflow: hidden; }
-  .ingreso > .portada { min-height: 0; height: 100%; padding-block: clamp(20px, 4vh, 48px); }
-  .ingreso > .ingreso__lado { height: 100%; overflow-y: auto; }
-  .portada__marco { width: min(100%, 30rem, calc((100dvh - 470px) * 1.6)); min-width: 12rem; margin-bottom: clamp(12px, 2.5vh, 28px); }
-  .portada h1 { font-size: clamp(1.9rem, 4.6vh, 3rem); }
+  .ingreso > .portada { min-height: 0; height: 100%; padding: clamp(16px, 3.5vh, 44px) clamp(24px, 3.5vw, 48px); }
+  .ingreso > .ingreso__lado { height: 100%; overflow-y: auto; padding-block: clamp(12px, 3vh, 48px); }
+  .portada__marco {
+    /* alto disponible para la foto = ventana menos el texto de la columna (≈ 430 px) */
+    width: min(100%, 30rem, calc((100dvh - 430px) * 1.6));
+    margin-bottom: clamp(10px, 2vh, 24px);
+  }
+  .portada__controles { margin: -6px 0 clamp(8px, 1.6vh, 20px); }
+  .portada h1 { font-size: clamp(1.6rem, min(4.2vh, 3.1vw), 2.9rem); }
+  .portada .portada__logo { width: clamp(48px, 8vh, 80px); height: clamp(48px, 8vh, 80px); }
+  .portada__accion { margin-top: clamp(12px, 3vh, 32px); }
+  .ingreso__titulo { font-size: clamp(1.5rem, 4vh, 1.875rem); }
+  .ingreso__intro { margin-bottom: clamp(10px, 2.4vh, 24px); }
+  .ingreso__perfil { padding-block: clamp(6px, 1.2vh, 12px); }
+  .ingreso .ingreso__perfil-icono { width: clamp(34px, 5.4vh, 44px); height: clamp(34px, 5.4vh, 44px); }
+  .ingreso .ingreso__perfil { padding-block: clamp(6px, 1.2vh, 12px); }
+  .ingreso .ingreso__titulo { font-size: clamp(1.5rem, 4vh, 1.875rem); }
 }
+@media (min-width: 48rem) and (max-height: 700px) {
+  .ingreso__desc { display: none; }
+}
+@media (min-width: 48rem) and (max-height: 540px) {
+  .portada__marco, .portada__controles { display: none; }
+}
+@media (min-width: 48rem) and (max-height: 560px) {
+  .portada__nota, .ingreso__google-nota { display: none; }
+}
+
+/* ===== Acceso y correos ===== */
+.paso-numero { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 800; }
+.correo-vista { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-sheet); box-shadow: var(--shadow-card); overflow: hidden; }
+.correo-vista__cabecera { padding: 12px 16px; background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink); display: grid; gap: 2px; }
+.correo-vista__cabecera span { color: var(--color-muted); display: inline-block; min-width: 3.75rem; }
+.correo-vista__cuerpo { padding: 16px; white-space: pre-wrap; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink); max-height: 30rem; overflow-y: auto; }
