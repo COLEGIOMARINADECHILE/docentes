@@ -1074,6 +1074,83 @@ button:disabled { cursor: not-allowed; }
 
 .correo-vista__marco { display: block; width: 100%; height: 44rem; border: 0; background: oklch(95% 0.012 255); }
 
+/* ===== Guía «¿Qué necesita hacer?» ===== */
+.boton-guia { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in oklch, var(--color-accent) 30%, transparent); background: var(--color-accent-soft); color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease); }
+.boton-guia svg { color: var(--color-accent); }
+.boton-guia:hover { background: color-mix(in oklch, var(--color-accent) 16%, var(--color-sheet)); border-color: var(--color-accent); }
+.boton-guia:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 60rem) { .boton-guia__texto { display: none; } .boton-guia { padding: 8px; } }
+.guia-fondo { position: fixed; inset: 0; z-index: 90; background: var(--color-scrim); display: grid; place-items: start center; padding: clamp(16px, 8vh, 96px) 16px 16px; overflow-y: auto; }
+.guia { width: min(100%, 44rem); background: var(--color-sheet); border-radius: 20px; box-shadow: var(--shadow-lift); padding: 24px; display: grid; gap: 16px; animation: guia-entra var(--dur-short) var(--ease) backwards; }
+@keyframes guia-entra { from { opacity: 0; transform: translateY(8px); } }
+.guia__buscar { width: 100%; border: 2px solid var(--color-rule); border-radius: 999px; padding: 12px 18px; font-size: var(--text-base); background: var(--color-paper); color: var(--color-ink); }
+.guia__buscar:focus { outline: none; border-color: var(--color-accent); background: var(--color-sheet); }
+.guia__lista { display: grid; gap: 8px; max-height: min(60vh, 32rem); overflow-y: auto; padding-right: 4px; }
+.guia__tarea { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid color-mix(in oklch, var(--c) 22%, transparent); background: color-mix(in oklch, var(--c-bg) 55%, var(--color-sheet)); cursor: pointer; transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease), transform var(--dur-micro) var(--ease); }
+.guia__tarea:hover { background: var(--c-bg); border-color: var(--c); transform: translateX(2px); }
+.guia__tarea:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.guia__icono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--c); color: var(--color-accent-ink); flex-shrink: 0; }
+.aviso-guia { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-ink); border: 1px solid color-mix(in oklch, var(--color-accent) 30%, transparent); font-size: var(--text-sm); }
+.aviso-guia svg { color: var(--color-accent); flex-shrink: 0; }
+
+/* ===== Administración académica: dónde estoy y menú plegable ===== */
+.zona-seccion { border-top: 4px solid var(--c); border-radius: 16px; padding: 16px; background: linear-gradient(180deg, var(--c-bg) 0, color-mix(in oklch, var(--c-bg) 35%, var(--color-sheet)) 140px, var(--color-sheet) 320px); }
+.seccion-actual { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.seccion-actual__ruta { display: inline-flex; align-items: center; gap: 8px; color: var(--c); font-weight: 700; flex-wrap: wrap; }
+.seccion-actual__grupo { font-size: var(--text-sm); }
+.seccion-actual__nombre { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--c); color: var(--color-accent-ink); font-size: var(--text-base); }
+.seccion-actual__boton { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in oklch, var(--c) 35%, transparent); background: var(--color-sheet); color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); cursor: pointer; transition: border-color var(--dur-micro) var(--ease), background-color var(--dur-micro) var(--ease); }
+.seccion-actual__boton svg { color: var(--c); }
+.seccion-actual__boton:hover { border-color: var(--c); background: var(--c-bg); }
+.seccion-actual__boton:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.pestanas__grupo--color[data-activo="si"] { background: color-mix(in oklch, var(--c-bg) 70%, var(--color-sheet)); border-radius: 10px; box-shadow: 0 0 0 8px color-mix(in oklch, var(--c-bg) 70%, var(--color-sheet)); }
+
+/* ===== Informes DIA: barra de niveles de logro ===== */
+.barra-logro { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--color-rule); }
+.barra-logro span { display: block; min-width: 4px; }
+.barra-logro [data-nivel="0"], .barra-logro__punto[data-nivel="0"] { background: var(--color-danger); }
+.barra-logro [data-nivel="1"], .barra-logro__punto[data-nivel="1"] { background: var(--color-warn); }
+.barra-logro [data-nivel="2"], .barra-logro__punto[data-nivel="2"] { background: var(--color-ok); }
+.barra-logro__punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { .guia { animation: none; } .guia__tarea:hover { transform: none; } }
+
+/* ===== Herramientas del curso dentro del menú lateral principal ===== */
+.espacio-curso.espacio-curso--completo { display: block; }
+.espacio-curso:has(> .herramientas--fila) { display: block; }
+.herramientas.herramientas--fila { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 16px; padding: 12px; }
+.herramientas--fila .herramientas__grupo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.herramientas--fila .herramienta { width: auto; }
+.herramientas--fila .herramienta__texto, .herramientas--fila .herramientas__titulo { display: inline; }
+.nav-curso { margin: 10px 0 4px; padding: 10px 0 6px; border-top: 1px solid var(--color-on-ink-rule); border-bottom: 1px solid var(--color-on-ink-rule); }
+.nav-curso:empty { display: none; }
+#nav-curso:empty { display: none; }
+.nav-curso__curso { display: grid; gap: 2px; padding: 8px 10px 4px; }
+.nav-curso__nombre { color: var(--color-sheet); font-weight: 800; font-size: var(--text-base); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-curso__nivel { color: var(--color-on-ink-soft); font-size: var(--text-sm); }
+.nav-curso__cambiar { justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--color-on-ink-soft); font-size: var(--text-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nav-curso__cambiar:hover { color: var(--color-sheet); }
+.nav-curso__cambiar:focus-visible { outline: 2px solid var(--color-sheet); outline-offset: 2px; }
+.nav-curso__titulo { display: flex; align-items: center; gap: 8px; padding-top: 10px; color: color-mix(in oklch, var(--c) 45%, var(--color-sheet)); font-weight: 700; }
+.nav-curso__titulo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.nav-curso__item svg { color: color-mix(in oklch, var(--c) 55%, var(--color-sheet)); opacity: 1; }
+.nav-curso__item[aria-current="page"] { background: var(--c); color: var(--color-accent-ink); }
+.nav-curso__item[aria-current="page"] svg { color: var(--color-accent-ink); }
+@media (min-width: 60.0625rem) {
+  .shell[data-nav="plegado"] .nav-curso__curso { display: none; }
+  .shell[data-nav="plegado"] .nav-curso__titulo { display: none; }
+}
+
+/* ===== DIA: logro por eje (Trayectoria) ===== */
+.pct-ejes { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.pct-ejes li { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 3.2rem; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--color-ink); }
+.pct-ejes__nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pct-ejes__barra { height: 8px; border-radius: 999px; background: var(--color-rule); overflow: hidden; }
+.pct-ejes__barra span { display: block; height: 100%; border-radius: inherit; }
+.pct-ejes li[data-nivel="0"] .pct-ejes__barra span { background: var(--color-danger); }
+.pct-ejes li[data-nivel="1"] .pct-ejes__barra span { background: var(--color-warn); }
+.pct-ejes li[data-nivel="2"] .pct-ejes__barra span { background: var(--color-ok); }
+.pct-ejes__valor { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -5544,6 +5621,28 @@ userHasEditedRef.current = false;
                 </div>`;
         }
 
+        // --- RESULTADOS DIA: la adaptación y cada clase consideran lo que el curso necesita reforzar ---
+        const focosDIA = planData.diaFocos || [];
+        const ejesDIA = [...new Set(focosDIA.flatMap(f => f.ejes || []))];
+        if (focosDIA.length) {
+            const esc = (s) => String(s || '').replace(/</g, '&lt;');
+            const htmlDIA = `
+                <div style="background:#eef2ff; padding:12px; border-radius:8px; border-left:4px solid #4f46e5; margin-top:12px;">
+                    <strong style="color:#3730a3; font-size:12px; display:block; margin-bottom:6px;">📊 RESULTADOS DIA DEL CURSO</strong>
+                    ${focosDIA.map(f => {
+                        const alto = (f.insatisfactorio || 0) >= 40;
+                        return `<p style="margin:0 0 6px; font-size:11px; color:#312e81; line-height:1.5;"><strong>${esc(f.titulo)}:</strong>
+                            ${f.insatisfactorio || f.intermedio || f.satisfactorio ? `Insatisfactorio ${f.insatisfactorio}% · Intermedio ${f.intermedio}% · Satisfactorio ${f.satisfactorio}%.` : ''}
+                            ${(f.ejesPct || []).length ? `Logro por eje: ${(f.ejesPct || []).map(a => `${esc(a.nombre)} ${a.pct}%`).join(' · ')}.` : ''}
+                            ${alto ? ' Una parte importante del curso está en nivel insatisfactorio: se priorizan modelado, práctica guiada y retroalimentación frecuente.' : ''}</p>`;
+                    }).join('')}
+                    ${ejesDIA.length ? `<p style="margin:6px 0 4px; font-size:11px; color:#312e81;"><strong>Ejes que se refuerzan en las clases de esta unidad:</strong></p>
+                    <ul style="margin:0; padding-left:18px; font-size:11px; color:#312e81; line-height:1.5;">${ejesDIA.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
+                    ${focosDIA.some(f => (f.fortalezas || []).length) ? `<p style="margin:6px 0 0; font-size:11px; color:#312e81;"><strong>Fortalezas para apoyarse:</strong> ${esc([...new Set(focosDIA.flatMap(f => f.fortalezas || []))].join('; '))}.</p>` : ''}
+                </div>`;
+            htmlAdaptacion = (caracteristicasCurso.length > 0 || planData.contextoCursoNotas) ? htmlAdaptacion + htmlDIA : htmlDIA;
+        }
+
         // --- INICIO DEL MOTOR INTELIGENTE (ADAPTADO POR EDAD) ---
         const esEducacionBasica = context.nivel.includes('Básico');
 
@@ -5891,6 +5990,14 @@ userHasEditedRef.current = false;
                 </div>
             `;
 
+            // Refuerzo DIA: cada clase trabaja uno de los ejes descendidos (van rotando)
+            const ejeClase = ejesDIA.length ? ejesDIA[idx % ejesDIA.length] : '';
+            const htmlRefuerzoDIA = ejeClase ? `
+                <div style="margin-top:10px; background:#eef2ff; padding:10px; border-radius:6px; border-left:3px solid #4f46e5; font-size:11px; color:#312e81; line-height:1.5;">
+                    <strong>📊 Refuerzo según DIA: ${String(ejeClase).replace(/</g, '&lt;')}.</strong>
+                    Incluya en el desarrollo una tarea breve que ejercite este eje con el contenido del día: modele primero un ejemplo, luego práctica guiada en parejas y cierre con una pregunta de verificación para detectar quién necesita apoyo.
+                </div>` : '';
+
                         return {
                 ...sesion,
                 oa: oaFormateado,
@@ -5904,7 +6011,7 @@ userHasEditedRef.current = false;
                 indicador: indicador,
                 instrumento: "Observación Formativa / Registro Anecdótico / Ticket",
                 recursosBase: recursosExtraidos,
-                actividadEstructura: htmlEstructura,
+                actividadEstructura: htmlEstructura + htmlRefuerzoDIA,
                 recursosEspeciales: sesion.recursosEspeciales || "",
                 fechaRecursos: sesion.fechaRecursos || "",
                 esEvaluacion: false
@@ -6387,6 +6494,10 @@ userHasEditedRef.current = false;
                             </div>
                             <textarea className="w-full border-2 border-slate-100 rounded-lg p-3 text-sm h-20 resize-none mt-2" value={planData.contextoCursoNotas || ''} onChange={e=>setPlanData({...planData, contextoCursoNotas: e.target.value})} disabled={isDocente && planData.estado === 'Aprobado'} placeholder="Notas adicionales sobre el contexto del curso..." />
                             <FichaTraspasoCurso context={context} letras={cursosPlan} dbData={dbData} notas={planData.contextoCursoNotas} readOnly={readOnly || isPIE || (isDocente && planData.estado === 'Aprobado')} onAplicar={(texto) => setPlanData(p => ({ ...p, contextoCursoNotas: texto }))} />
+                            <DIACurso context={context} letras={cursosPlan} dbData={dbData} focos={planData.diaFocos || []}
+                                readOnly={readOnly || isPIE || (isDocente && planData.estado === 'Aprobado')}
+                                onUsar={(foco, texto) => setPlanData(p => ({ ...p, diaFocos: [...(p.diaFocos || []).filter(f => f.id !== foco.id), foco], contextoCursoNotas: (String(p.contextoCursoNotas || '').trim() ? `${String(p.contextoCursoNotas).trim()}\n\n` : '') + texto }))}
+                                onQuitar={(id) => setPlanData(p => ({ ...p, diaFocos: (p.diaFocos || []).filter(f => f.id !== id) }))} />
                         </div>
                         <div>
                             <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1 block">Sellos Institucionales</label>
@@ -9091,6 +9202,20 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         
         const [activeTab, setActiveTab] = useState('cronograma');
         const [notification, setNotification] = useState(null);
+        const [avisoGuia, setAvisoGuia] = useState('');
+        const cursosRef = useRef(null);
+        // Lugar del menú lateral principal donde se muestran las herramientas del curso
+        const [navDestino, setNavDestino] = useState(null);
+        useEffect(() => { if (!readOnly) setNavDestino(document.getElementById('nav-curso')); }, [readOnly]);
+        // La guía abre la herramienta pedida; si aún no hay curso elegido, pide elegirlo
+        useDestino(d => {
+            if (!d.docTab) return;
+            setActiveTab(d.docTab);
+            if (selAsignatura) { setAvisoGuia(''); return; } // ya hay curso: se abre la herramienta y la pantalla baja sola
+            if (asignacionesAgrupadas.length === 1) { selectAssignment(asignacionesAgrupadas[0]); setAvisoGuia(''); return; } // un solo curso: se abre directo
+            setAvisoGuia(d.titulo || '');
+            setTimeout(() => { if (cursosRef.current) cursosRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+        }, !readOnly);
         const [showEventos, setShowEventos] = useState(true); 
         const [showFechasImportantes, setShowFechasImportantes] = useState(true);
         const [showExcepcionesBanner, setShowExcepcionesBanner] = useState(true); // <-- NUEVO ESTADO PARA CERRAR EXCEPCIONES
@@ -9578,7 +9703,14 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                    </div>
 
                    {/* PASO 2: elegir el curso donde trabajar */}
-                   <section aria-labelledby="titulo-cursos" className="panel">
+                   <section aria-labelledby="titulo-cursos" className="panel" ref={cursosRef} style={{ scrollMarginTop: '80px' }}>
+                       {avisoGuia && !selAsignatura && (
+                           <div className="aviso-guia" role="status">
+                               <LucideIcon iconName="Compass" size={18}/>
+                               <span>Para <strong>«{avisoGuia}»</strong>, elija el curso aquí abajo: se abrirá directamente.</span>
+                               <button type="button" className="ml-auto text-sm font-semibold hover:underline" onClick={() => setAvisoGuia('')}>Entendido</button>
+                           </div>
+                       )}
                        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
                            <h3 id="titulo-cursos" className="text-xl font-bold text-slate-900">Mis cursos</h3>
                            <span className="text-sm text-slate-500">Año {selectedYear} · {asignacionesAgrupadas.length} curso(s)</span>
@@ -9624,10 +9756,9 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                    {!selAsignatura ? (
                        <div className="flex flex-col items-center justify-center h-80 text-teal-400/50 border-2 border-dashed border-teal-100 rounded-xl bg-white/50 no-print-pdf"><div className="mb-4 bg-white p-4 rounded-full shadow-sm"><LucideIcon iconName="BookOpen" size={48} className="text-orange-300"/></div><p className="text-lg font-medium text-teal-600">Seleccione un curso arriba para gestionar.</p></div>
                    ) : (
-                       <div className="espacio-curso" ref={zonaTrabajoRef} style={{ scrollMarginTop: '76px' }}>
-                       {/* Herramientas del curso, al costado y con un color por tipo de trabajo */}
-                       <nav className="herramientas no-print-pdf" aria-label="Herramientas del curso">
-                           {[
+                       <div className={`espacio-curso ${!readOnly && navDestino ? 'espacio-curso--completo' : ''}`} ref={zonaTrabajoRef} style={{ scrollMarginTop: '76px' }}>
+                       {(() => {
+                       const gruposHerramientas = [
                                { grupo: 'Planificar', color: 'azul', items: [
                                    { id: 'cronograma', label: 'Cronograma', icon: 'Calendar' },
                                    { id: 'planificacion', label: 'Planificación', icon: 'BookOpen' },
@@ -9647,7 +9778,35 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                    { id: 'calendario', label: 'Calendario escolar', icon: 'CalendarDays' },
                                    { id: 'glosario', label: 'Glosario 6C', icon: 'Book' }
                                ]}
-                           ].map(g => (
+                       ];
+                       // En el trabajo propio, las herramientas van en el menú lateral principal (sin otra columna).
+                       if (!readOnly && navDestino) {
+                           const asigNombre = (dbData.asignaturas || []).find(a => a.id === selAsignatura)?.nombre || '';
+                           const cursoTexto = selEsElectivo ? selNombreGrupo : `${selNivel} ${selLetra}`;
+                           return ReactDOM.createPortal(
+                               <div className="nav-curso" aria-label="Herramientas del curso">
+                                   <div className="nav-curso__curso">
+                                       <span className="nav-curso__nombre" title={`${asigNombre} · ${cursoTexto}`}>{asigNombre}</span>
+                                       <span className="nav-curso__nivel">{cursoTexto}</span>
+                                       <button type="button" className="nav-curso__cambiar" onClick={() => { if (cursosRef.current) cursosRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.dispatchEvent(new Event('marina:cerrar-menu')); }}>Cambiar curso</button>
+                                   </div>
+                                   {gruposHerramientas.map(g => (
+                                       <div key={g.grupo} className="nav-curso__grupo" data-color={g.color}>
+                                           <div className="shell__grupo nav-curso__titulo">{g.grupo}</div>
+                                           {g.items.map(tab => (
+                                               <button key={tab.id} type="button" className="nav-item nav-curso__item" title={tab.label} aria-current={activeTab === tab.id ? 'page' : undefined}
+                                                   onClick={() => { setActiveTab(tab.id); window.dispatchEvent(new Event('marina:cerrar-menu')); }}>
+                                                   <LucideIcon iconName={tab.icon} size={18}/> <span>{tab.label}</span>
+                                               </button>
+                                           ))}
+                                       </div>
+                                   ))}
+                               </div>, navDestino);
+                       }
+                       // Vista espejo (UTP revisando a un docente): las herramientas en una fila sobre el contenido
+                       return (
+                       <nav className="herramientas herramientas--fila no-print-pdf" aria-label="Herramientas del curso">
+                           {gruposHerramientas.map(g => (
                                <div key={g.grupo} className="herramientas__grupo" data-color={g.color}>
                                    <span className="herramientas__titulo">{g.grupo}</span>
                                    {g.items.map(tab => (
@@ -9658,7 +9817,8 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                    ))}
                                </div>
                            ))}
-                       </nav>
+                       </nav>);
+                       })()}
                                               <div className="bg-white p-6 rounded-xl shadow-sm border border-orange-100 min-w-0">
                            {/* BARRA DE UBICACIÓN: el docente siempre sabe dónde está parado */}
                            <div className="sticky top-0 z-30 -mx-6 -mt-6 mb-6 px-5 py-3 bg-gradient-to-r from-slate-800 to-teal-800 text-white rounded-t-xl flex flex-wrap items-center justify-between gap-3 shadow-md">
@@ -11998,6 +12158,11 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
 
     const UTPDirectorDashboard = ({ user, dbData, setDbData, isCoordinator = false }) => {
         const [tab, setTab] = useState('monitoreo');
+        const [menuGestionAbierto, setMenuGestionAbierto] = useState(true);
+        useDestino(d => {
+            if (d.tab) setTab(d.tab);
+            if (d.gestionTab) { setTab('gestion'); setGestionTab(d.gestionTab); setMenuGestionAbierto(false); }
+        });
         const [selectedDocente, setSelectedDocente] = useState(null);
         const [gestionTab, setGestionTab] = useState('carga');
         const [filtroCicloAprob, setFiltroCicloAprob] = useState('todos');
@@ -12507,10 +12672,8 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                    </div>
                 )}
                
-               {tab === 'gestion' && !isCoordinator && (
-                   <div>
-                    <div className="pestanas mb-6" role="tablist" aria-label="Administración académica">
-                        {[
+               {tab === 'gestion' && !isCoordinator && (() => {
+                   const gruposGestion = [
                             { grupo: 'Día a día', color: 'naranjo', items: [
                                 ['aprobaciones', 'Aprobar evaluaciones', 'CheckSquare'],
                                 ['materiales', 'Fotocopias e insumos', 'Printer'],
@@ -12522,6 +12685,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                 ['carga', 'Carga académica', 'UserCheck'],
                                 ['crear', 'Usuarios, cursos y asignaturas', 'Users'],
                                 ['base_curricular', 'Base curricular', 'Library'],
+                                ['informes_dia', 'Informes DIA', 'FileSpreadsheet'],
                                 ['folios', 'Folios', 'Hash']
                             ]},
                             { grupo: 'Calendario y reglas', color: 'verde', items: [
@@ -12535,12 +12699,30 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                 ['glosario_config', 'Glosario 6C', 'Book'],
                                 (user.depto === 'PIE' || user.role === ROLES.UTP || user.role === ROLES.ADMIN || user.role === ROLES.COORDINADOR) && ['gestion_pie', 'Reporte PIE', 'HeartHandshake']
                             ].filter(Boolean) }
-                        ].map(g => (
-                            <div key={g.grupo} className="pestanas__grupo pestanas__grupo--color" data-color={g.color}>
+                   ];
+                   const grupoActivo = gruposGestion.find(g => g.items.some(([id]) => id === gestionTab)) || gruposGestion[0];
+                   const itemActivo = grupoActivo.items.find(([id]) => id === gestionTab) || grupoActivo.items[0];
+                   return (
+                   <div className="zona-seccion" data-color={grupoActivo.color}>
+                    {/* Menú plegable: abierto muestra todas las secciones; cerrado, solo dónde está */}
+                    <div className="seccion-actual">
+                        <span className="seccion-actual__ruta">
+                            <span className="seccion-actual__grupo">{grupoActivo.grupo}</span>
+                            <LucideIcon iconName="ChevronRight" size={16}/>
+                            <span className="seccion-actual__nombre"><LucideIcon iconName={itemActivo[2]} size={18}/> {itemActivo[1]}</span>
+                        </span>
+                        <button type="button" className="seccion-actual__boton" aria-expanded={menuGestionAbierto} aria-controls="menu-gestion" onClick={() => setMenuGestionAbierto(v => !v)}>
+                            <LucideIcon iconName={menuGestionAbierto ? 'ChevronUp' : 'LayoutGrid'} size={16}/> {menuGestionAbierto ? 'Ocultar secciones' : 'Cambiar de sección'}
+                        </button>
+                    </div>
+                    {menuGestionAbierto && (
+                    <div id="menu-gestion" className="pestanas mb-6" role="tablist" aria-label="Administración académica">
+                        {gruposGestion.map(g => (
+                            <div key={g.grupo} className="pestanas__grupo pestanas__grupo--color" data-color={g.color} data-activo={g === grupoActivo ? 'si' : undefined}>
                                 <span className="pestanas__titulo">{g.grupo}</span>
                                 <div className="pestanas__fila">
                                     {g.items.map(([id, texto, icono]) => (
-                                        <button key={id} type="button" role="tab" aria-selected={gestionTab === id} className="pestana pestana--color" onClick={() => setGestionTab(id)}>
+                                        <button key={id} type="button" role="tab" aria-selected={gestionTab === id} className="pestana pestana--color" onClick={() => { setGestionTab(id); setMenuGestionAbierto(false); }}>
                                             <LucideIcon iconName={icono} size={15}/> {texto}
                                         </button>
                                     ))}
@@ -12548,6 +12730,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                             </div>
                         ))}
                     </div>
+                    )}
 
 {/* Punto 2: Panel de Aprobación/Rechazo de Evaluaciones (ahora con aprobación masiva y ciclos corregidos) */}
 {gestionTab === 'aprobaciones' && (
@@ -14065,6 +14248,7 @@ Por favor, genera la planificación repitiendo esta estructura exacta por cada U
 
                     {gestionTab === 'gestion_pie' && <ReporteGestionPIE user={user} dbData={dbData} />}
                     {gestionTab === 'anios' && <AniosTrabajoPanel dbData={dbData} setDbData={setDbData} setNotification={setNotification} />}
+                    {gestionTab === 'informes_dia' && <InformesDIAPanel user={user} dbData={dbData} setNotification={setNotification} />}
                     {gestionTab === 'base_curricular' && <BaseCurricularPanel user={user} dbData={dbData} setDbData={setDbData} setNotification={setNotification} onEditorTexto={() => setGestionTab('unidades')} />}
 
 
@@ -14340,7 +14524,7 @@ Por favor, genera la planificación repitiendo esta estructura exacta por cada U
                         )}
 
                    </div>
-                )}
+                   ); })()}
 
                {tab === 'reportes' && (
                     <div className="animate-fade-in space-y-6">
@@ -15434,7 +15618,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                             const r = await consultarServidor({ accion: 'verificarGoogle', credencial: credential });
                             const u = usuariosRef.current.find(x => x.uid === r.uid);
                             if (!u) throw new Error('Su cuenta aún no termina de cargar. Espere unos segundos e intente otra vez.');
-                            onLogin({ ...u, soloGoogle: true });
+                            onLogin({ ...u, soloGoogle: true, __metodo: 'Google' });
                         } catch (e) {
                             const m = e.message || String(e);
                             setMensaje(/Acción desconocida/.test(m) ? 'El servidor aún no tiene el ingreso con Google: UTP debe actualizar el Apps Script.' : m);
@@ -15457,6 +15641,477 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                 {estado === 'verificando' && <p className="text-sm text-slate-600 mt-2 text-center">Verificando su cuenta…</p>}
                 {mensaje && <p className="text-sm font-semibold text-red-700 mt-2 text-center" role="alert">{mensaje}</p>}
                 <p className="ingreso__google-nota text-xs text-slate-600 mt-2 text-center">Use el correo que el colegio registró para usted.</p>
+            </div>
+        );
+    };
+
+    // ==========================================
+    // NAVEGACIÓN INTERNA: la guía «¿Qué necesita hacer?» lleva a cada sección
+    // ==========================================
+    /** Pide ir a un lugar: { view, coordMode, tab, gestionTab, docTab, titulo }. Cada panel toma lo que le corresponde. */
+    const irA = (destino) => {
+        window.__navPendiente = { ...destino, t: Date.now() };
+        window.dispatchEvent(new CustomEvent('marina:ir', { detail: window.__navPendiente }));
+    };
+    /** Aplica los pedidos de navegación (también el que llegó justo antes de que el panel se mostrara). */
+    const useDestino = (aplicar, activo = true) => {
+        const ref = useRef(aplicar);
+        ref.current = aplicar;
+        useEffect(() => {
+            if (!activo) return;
+            const p = window.__navPendiente;
+            if (p && Date.now() - p.t < 4000) ref.current(p);
+            const fn = (e) => ref.current(e.detail);
+            window.addEventListener('marina:ir', fn);
+            return () => window.removeEventListener('marina:ir', fn);
+        }, [activo]);
+    };
+
+    /** Registra cada ingreso (para ver en «Acceso y correos» quiénes usan la plataforma). */
+    const registrarIngreso = (u, previo) => {
+        try {
+            if (!u || !u.uid) return;
+            const ahora = new Date();
+            const dia = ahora.toISOString().slice(0, 10);
+            const dias = [...new Set([...((previo && previo.dias) || []), dia])].slice(-400);
+            db.collection('artifacts').doc(appId).collection('public').doc('data').collection('data_ingresos').doc(u.uid)
+                .set({ uid: u.uid, nombre: u.name || '', rol: u.role || '', ultimo: ahora.toISOString(), metodo: u.__metodo || 'Usuario y clave', dias }, { merge: true })
+                .catch(() => {});
+        } catch (e) { /* el registro nunca impide ingresar */ }
+    };
+
+    const TAREAS_GUIA = {
+        docente: [
+            { titulo: 'Planificar una unidad', desc: 'Objetivos, clases y actividades de cada unidad', icono: 'BookOpen', color: 'azul', ir: { view: 'home', coordMode: 'personal', docTab: 'planificacion' }, claves: 'planificar unidad clases sesiones objetivos actividades' },
+            { titulo: 'Organizar el año (cronograma)', desc: 'Unidades por mes y sesiones', icono: 'Calendar', color: 'azul', ir: { view: 'home', coordMode: 'personal', docTab: 'cronograma' }, claves: 'cronograma meses año unidades semanas' },
+            { titulo: 'Registrar una evaluación en el calendario', desc: 'Fecha, tipo e instrumento de la prueba', icono: 'ClipboardList', color: 'verde', ir: { view: 'home', coordMode: 'personal', docTab: 'evaluaciones' }, claves: 'evaluacion prueba calendario fecha registrar agendar' },
+            { titulo: 'Ingresar resultados', desc: 'Notas y logro de una evaluación', icono: 'BarChart2', color: 'verde', ir: { view: 'home', coordMode: 'personal', docTab: 'resultados' }, claves: 'resultados notas puntajes logro' },
+            { titulo: 'Ver los OA que he cubierto', desc: 'Cobertura curricular del curso', icono: 'CheckCircle', color: 'azul', ir: { view: 'home', coordMode: 'personal', docTab: 'cobertura' }, claves: 'cobertura oa objetivos curriculo' },
+            { titulo: 'Ver estadísticas de mis cursos', desc: 'Gráficos de resultados', icono: 'PieChart', color: 'verde', ir: { view: 'home', coordMode: 'personal', docTab: 'estadisticas' }, claves: 'estadisticas graficos' },
+            { titulo: 'Ver la revisión de UTP', desc: 'Comentarios y estado de mis documentos', icono: 'ListChecks', color: 'naranjo', ir: { view: 'home', coordMode: 'personal', docTab: 'monitoreo' }, claves: 'revision utp comentarios aprobado' },
+            { titulo: 'Pedir fotocopias', desc: 'Solicitudes al centro de copiado', icono: 'Layers', color: 'naranjo', ir: { view: 'home', coordMode: 'personal', docTab: 'materiales' }, claves: 'fotocopias copias impresion materiales' },
+            { titulo: 'Mi portafolio', desc: 'Evidencias de mi trabajo', icono: 'Briefcase', color: 'naranjo', ir: { view: 'home', coordMode: 'personal', docTab: 'portafolio' }, claves: 'portafolio evidencias' },
+            { titulo: 'Calendario escolar', desc: 'Fechas importantes del colegio', icono: 'CalendarDays', color: 'uva', ir: { view: 'home', coordMode: 'personal', docTab: 'calendario' }, claves: 'calendario escolar feriados fechas' },
+            { titulo: 'Glosario 6C', desc: 'Competencias del colegio', icono: 'Book', color: 'uva', ir: { view: 'home', coordMode: 'personal', docTab: 'glosario' }, claves: 'glosario 6c competencias' },
+            { titulo: 'Ver calendarios de evaluación', desc: 'Lo que ven estudiantes y apoderados', icono: 'CalendarCheck', color: 'turquesa', ir: { view: 'public' }, claves: 'calendario publico apoderados estudiantes' }
+        ],
+        gestion: [
+            { titulo: 'Aprobar evaluaciones', desc: 'Revisar y aprobar lo que suben los docentes', icono: 'CheckSquare', color: 'naranjo', ir: { view: 'home', tab: 'gestion', gestionTab: 'aprobaciones' }, claves: 'aprobar evaluaciones revisar' },
+            { titulo: 'Revisar el trabajo de un docente', desc: 'Planificaciones, cronogramas y avance', icono: 'ListChecks', color: 'turquesa', ir: { view: 'home', tab: 'monitoreo' }, claves: 'monitoreo revisar docente planificaciones seguimiento' },
+            { titulo: 'Asignar la carga académica', desc: 'Qué docente hace cada curso', icono: 'UserCheck', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'carga' }, claves: 'carga academica asignar cursos docentes' },
+            { titulo: 'Pasar la carga al año siguiente', desc: 'Años de trabajo y traspaso', icono: 'CalendarRange', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'anios' }, claves: 'año siguiente traspaso años de trabajo' },
+            { titulo: 'Crear usuarios, cursos o asignaturas', desc: 'Fichas del personal y estructura', icono: 'Users', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'crear' }, claves: 'usuarios cursos asignaturas crear claves' },
+            { titulo: 'Cargar la base curricular', desc: 'Excel de unidades, OA y sesiones por semana', icono: 'Library', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'base_curricular' }, claves: 'base curricular excel unidades oa programas' },
+            { titulo: 'Cargar informes DIA', desc: 'Resultados DIA por curso para planificar', icono: 'FileSpreadsheet', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'informes_dia' }, claves: 'dia diagnostico integral informes agencia calidad resultados' },
+            { titulo: 'Calendario escolar', desc: 'Fechas del año', icono: 'CalendarDays', color: 'verde', ir: { view: 'home', tab: 'gestion', gestionTab: 'calendario' }, claves: 'calendario escolar' },
+            { titulo: 'Bloquear días', desc: 'Días sin evaluaciones', icono: 'CalendarX', color: 'verde', ir: { view: 'home', tab: 'gestion', gestionTab: 'bloqueos' }, claves: 'bloquear dias feriados sin evaluaciones' },
+            { titulo: 'Límites de evaluación', desc: 'Máximo de pruebas por día o semana', icono: 'SlidersHorizontal', color: 'verde', ir: { view: 'home', tab: 'gestion', gestionTab: 'config_evaluaciones' }, claves: 'limites evaluaciones maximo' },
+            { titulo: 'Fotocopias e insumos', desc: 'Solicitudes de los docentes', icono: 'Printer', color: 'naranjo', ir: { view: 'home', tab: 'gestion', gestionTab: 'materiales' }, claves: 'fotocopias insumos copias' },
+            { titulo: 'Salidas y requerimientos', desc: 'Salidas pedagógicas y pedidos especiales', icono: 'Bus', color: 'naranjo', ir: { view: 'home', tab: 'gestion', gestionTab: 'req_especiales' }, claves: 'salidas requerimientos pedagogicas' },
+            { titulo: 'Informe de resultados', desc: 'Análisis de resultados del colegio', icono: 'Brain', color: 'naranjo', ir: { view: 'home', tab: 'gestion', gestionTab: 'reporte_ia' }, claves: 'informe resultados analisis' },
+            { titulo: 'Reportes', desc: 'Documentos e informes para imprimir', icono: 'FileText', color: 'naranjo', ir: { view: 'home', tab: 'reportes' }, claves: 'reportes informes imprimir' },
+            { titulo: 'Estadísticas', desc: 'Gráficos del colegio', icono: 'PieChart', color: 'verde', ir: { view: 'home', tab: 'estadisticas' }, claves: 'estadisticas graficos' },
+            { titulo: 'Correos, Google y quién ingresó', desc: 'Avisar a docentes y ver el uso de la plataforma', icono: 'MailCheck', color: 'uva', ir: { view: 'acceso' }, claves: 'correos google acceso ingreso uso quien usuarios' },
+            { titulo: 'Fotos de la portada', desc: 'Imágenes de la pantalla de ingreso', icono: 'Images', color: 'uva', ir: { view: 'portada' }, claves: 'fotos portada imagenes' },
+            { titulo: 'Respaldo de datos', desc: 'Descargar la base de datos', icono: 'DatabaseBackup', color: 'uva', ir: { view: 'respaldo' }, claves: 'respaldo descargar base de datos' }
+        ]
+    };
+
+    const GuiaTareas = ({ user, onCerrar }) => {
+        const esGestion = [ROLES.UTP, ROLES.DIRECTOR, ROLES.ADMIN].includes(user.role);
+        const esCoord = user.role === ROLES.COORDINADOR;
+        const tareas = [
+            ...(esGestion ? TAREAS_GUIA.gestion.filter(t => !['acceso', 'portada', 'respaldo'].includes(t.ir.view) || [ROLES.UTP, ROLES.DIRECTOR, ROLES.ADMIN].includes(user.role)) : []),
+            ...(!esGestion ? TAREAS_GUIA.docente : []),
+            ...(esCoord ? [{ titulo: 'Gestión del departamento', desc: 'Seguimiento de mi departamento', icono: 'BarChart2', color: 'turquesa', ir: { view: 'home', coordMode: 'gestion' }, claves: 'departamento gestion coordinacion' }] : [])
+        ];
+        const [q, setQ] = useState('');
+        const t = normalizarTexto(q);
+        const visibles = tareas.filter(x => !t || t.split(' ').every(p => normalizarTexto(`${x.titulo} ${x.desc} ${x.claves}`).includes(p)));
+        const elegir = (x) => { onCerrar(); irA({ ...x.ir, titulo: x.titulo }); };
+        useEffect(() => { const k = (e) => { if (e.key === 'Escape') onCerrar(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
+        return (
+            <div className="guia-fondo" onClick={onCerrar}>
+                <div className="guia" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" onClick={e => e.stopPropagation()}>
+                    <div className="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 id="guia-titulo" className="text-2xl font-extrabold text-slate-900">¿Qué necesita hacer?</h2>
+                            <p className="text-sm text-slate-600">Escriba o elija una tarea y la plataforma lo lleva al lugar.</p>
+                        </div>
+                        <button type="button" className="boton-icono" onClick={onCerrar} aria-label="Cerrar la guía"><LucideIcon iconName="X" size={20}/></button>
+                    </div>
+                    <form onSubmit={e => { e.preventDefault(); if (visibles[0]) elegir(visibles[0]); }}>
+                        <label className="sr-only" htmlFor="guia-buscar">Buscar una tarea</label>
+                        <input id="guia-buscar" autoFocus className="guia__buscar" placeholder="Ej.: planificar, evaluación, fotocopias, base curricular…" value={q} onChange={e => setQ(e.target.value)} autoComplete="off"/>
+                    </form>
+                    <div className="guia__lista">
+                        {visibles.map(x => (
+                            <button key={x.titulo} type="button" className="guia__tarea" data-color={x.color} onClick={() => elegir(x)}>
+                                <span className="guia__icono"><LucideIcon iconName={x.icono} size={20}/></span>
+                                <span className="min-w-0"><span className="block font-bold text-slate-900">{x.titulo}</span><span className="block text-sm text-slate-600">{x.desc}</span></span>
+                                <LucideIcon iconName="ArrowRight" size={18} className="ml-auto shrink-0 text-slate-400"/>
+                            </button>
+                        ))}
+                        {!visibles.length && <p className="text-sm text-slate-600 p-4">No encontré esa tarea. Pruebe con otra palabra, por ejemplo «evaluación» o «planificar».</p>}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    // ==========================================
+    // INFORMES DIA (Diagnóstico Integral de Aprendizajes): UTP los carga por curso; el docente y la IA los usan al planificar
+    // ==========================================
+    const AREAS_DIA = ['Lectura', 'Escritura', 'Matemática', 'Historia y Formación Ciudadana', 'Socioemocional', 'Otra'];
+    const PERIODOS_DIA = ['Diagnóstico', 'Monitoreo intermedio', 'Evaluación de cierre'];
+    const refDIA = () => db.collection('artifacts').doc(appId).collection('public').doc('data').collection('data_dia');
+    /** Áreas del DIA que sirven a una asignatura (Socioemocional sirve a todas). */
+    const areasDeAsignatura = (nombre) => {
+        const n = normalizarTexto(nombre);
+        const a = ['Socioemocional'];
+        if (/lenguaje|lengua|lectura|literatura|comunicacion|escritura/.test(n)) a.push('Lectura', 'Escritura');
+        if (/matem|geometr|algebra|limites|probabilidad|estadistica|calculo/.test(n)) a.push('Matemática');
+        if (/historia|ciudadan|sociales|geografia/.test(n)) a.push('Historia y Formación Ciudadana');
+        return a;
+    };
+    const lineasTexto = (t) => String(t || '').split('\n').map(l => l.trim()).filter(Boolean);
+    /** Texto del informe para el contexto del curso (lo lee el docente y lo usa la IA). */
+    const textoDIA = (r) => {
+        const l = [`Informe DIA ${r.area} · ${r.periodo} ${r.anio} · ${r.curso}`];
+        if (r.insatisfactorio !== '' || r.intermedio !== '' || r.satisfactorio !== '') l.push(`Niveles de logro: Insatisfactorio ${r.insatisfactorio || 0}% · Intermedio ${r.intermedio || 0}% · Satisfactorio ${r.satisfactorio || 0}%`);
+        if (lineasTexto(r.ejes).length) l.push(`Por reforzar: ${lineasTexto(r.ejes).join('; ')}`);
+        if (lineasTexto(r.fortalezas).length) l.push(`Fortalezas: ${lineasTexto(r.fortalezas).join('; ')}`);
+        if (String(r.observaciones || '').trim()) l.push(`Observaciones: ${String(r.observaciones).trim()}`);
+        return l.join('\n');
+    };
+    const BarraLogro = ({ r }) => {
+        const v = [Number(r.insatisfactorio) || 0, Number(r.intermedio) || 0, Number(r.satisfactorio) || 0];
+        if (!v.some(Boolean)) return null;
+        const total = v.reduce((a, b) => a + b, 0) || 1;
+        const nombres = ['Insatisfactorio', 'Intermedio', 'Satisfactorio'];
+        return (
+            <div>
+                <div className="barra-logro" role="img" aria-label={nombres.map((n, i) => `${n} ${v[i]}%`).join(', ')}>
+                    {v.map((x, i) => x > 0 && <span key={i} data-nivel={i} style={{ flexGrow: x / total }}></span>)}
+                </div>
+                <div className="flex flex-wrap gap-x-3 text-xs text-slate-600 mt-1">{nombres.map((n, i) => <span key={n}><span className="barra-logro__punto" data-nivel={i}></span>{n} {v[i]}%</span>)}</div>
+            </div>
+        );
+    };
+
+    /** Lector de PDF (para tomar el texto del informe DIA y sugerir los porcentajes). */
+    const cargarPdfJs = () => new Promise((ok, err) => {
+        if (window.pdfjsLib) return ok(window.pdfjsLib);
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); };
+        s.onerror = () => err(new Error('No se pudo cargar el lector de PDF. Revise su conexión.'));
+        document.head.appendChild(s);
+    });
+    const textoDePdf = async (archivo) => {
+        const pdfjs = await cargarPdfJs();
+        const doc = await pdfjs.getDocument({ data: await archivo.arrayBuffer() }).promise;
+        let texto = '';
+        for (let p = 1; p <= Math.min(doc.numPages, 30); p++) {
+            const c = await (await doc.getPage(p)).getTextContent();
+            texto += c.items.map(i => i.str).join(' ') + '\n';
+        }
+        return texto.replace(/[ \t]+/g, ' ').trim();
+    };
+    /** Busca «Insatisfactorio … 35%» en el texto. Solo sugiere: UTP revisa los números antes de guardar. */
+    const porcentajeCerca = (texto, palabra) => {
+        const m = String(texto).match(new RegExp(palabra + '[^%\\d]{0,40}(\\d{1,3}(?:[.,]\\d)?)\\s*%', 'i'));
+        return m ? String(Math.round(parseFloat(m[1].replace(',', '.')))) : '';
+    };
+
+    const DIA_VACIO = { area: 'Lectura', periodo: 'Diagnóstico', nivel: '', letra: '', insatisfactorio: '', intermedio: '', satisfactorio: '', ejes: '', fortalezas: '', observaciones: '', archivo: '', texto: '' };
+
+    const InformesDIAPanel = ({ user, dbData, setNotification }) => {
+        const [anio, setAnio] = useState(getAcademicYear());
+        const [form, setForm] = useState({ ...DIA_VACIO });
+        const [editando, setEditando] = useState(null);
+        const [leyendo, setLeyendo] = useState(false);
+        const [verTexto, setVerTexto] = useState(false);
+        const [filtro, setFiltro] = useState('');
+        const [dialogo, setDialogo] = useState(null);
+        const entrada = useRef(null);
+        const anios = [...new Set([...(dbData.config?.añosLectivos || []), anioCalendario(), getAcademicYear(), anio].map(Number))].sort((a, b) => a - b);
+        const tray = useDIATrayectoria(dbData, [Number(anio)]);
+
+        // Cursos del año según la carga académica (o la del año anterior si aún no hay)
+        const cargaDe = (a) => (dbData.asignaciones || []).filter(x => Number(x.year || 2025) === Number(a) && !x.esElectivo && x.letra);
+        const carga = cargaDe(anio).length ? cargaDe(anio) : cargaDe(Number(anio) - 1);
+        const cursos = [...new Set(carga.map(x => `${x.nivel}|${x.letra}`))]
+            .map(k => { const [nivel, letra] = k.split('|'); return { nivel, letra }; })
+            .sort((a, b) => NIVELES_DEFAULT.indexOf(a.nivel) - NIVELES_DEFAULT.indexOf(b.nivel) || a.letra.localeCompare(b.letra));
+        const informes = (dbData.dia || []).filter(r => Number(r.anio) === Number(anio))
+            .filter(r => !filtro || normalizarTexto(`${r.curso} ${r.area} ${r.periodo}`).includes(normalizarTexto(filtro)))
+            .sort((a, b) => NIVELES_DEFAULT.indexOf(a.nivel) - NIVELES_DEFAULT.indexOf(b.nivel) || String(a.letra).localeCompare(String(b.letra)) || String(a.area).localeCompare(String(b.area)));
+
+        const cambiar = (k, v) => setForm(f => ({ ...f, [k]: v }));
+        const leerPdf = async (e) => {
+            const f = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!f) return;
+            setLeyendo(true);
+            try {
+                const texto = await textoDePdf(f);
+                setForm(x => ({
+                    ...x, archivo: f.name, texto: texto.slice(0, 12000),
+                    insatisfactorio: x.insatisfactorio || porcentajeCerca(texto, 'insatisfactorio'),
+                    intermedio: x.intermedio || porcentajeCerca(texto, 'intermedio'),
+                    satisfactorio: x.satisfactorio || porcentajeCerca(texto, '(?<!in)satisfactorio')
+                }));
+                setVerTexto(true);
+                if (setNotification) setNotification({ message: 'PDF leído. Revise los porcentajes sugeridos y complete lo que hay que reforzar.', type: 'success' });
+            } catch (err) {
+                if (setNotification) setNotification({ message: 'No se pudo leer el PDF: ' + err.message, type: 'error' });
+            } finally { setLeyendo(false); }
+        };
+        const guardar = async () => {
+            if (!form.nivel || !form.letra) { setNotification && setNotification({ message: 'Elija el curso.', type: 'error' }); return; }
+            const pct = ['insatisfactorio', 'intermedio', 'satisfactorio'].map(k => form[k] === '' ? 0 : Number(form[k]));
+            if (pct.some(n => isNaN(n) || n < 0 || n > 100)) { setNotification && setNotification({ message: 'Los porcentajes deben estar entre 0 y 100.', type: 'error' }); return; }
+            const id = editando || `dia_${anio}_${normalizarTexto(form.nivel).replace(/\s+/g, '')}${form.letra}_${normalizarTexto(form.area).replace(/\s+/g, '_')}_${normalizarTexto(form.periodo).replace(/\s+/g, '_')}`;
+            const doc = { ...form, id, anio: Number(anio), curso: `${form.nivel} ${form.letra}`, cargadoPor: user?.name || '', fecha: new Date().toLocaleDateString('es-CL') };
+            await refDIA().doc(id).set(doc);
+            setForm({ ...DIA_VACIO, area: form.area, periodo: form.periodo }); setEditando(null); setVerTexto(false);
+            if (setNotification) setNotification({ message: `Informe DIA de ${doc.curso} guardado. Ya aparece al planificar.`, type: 'success' });
+        };
+        const editar = (r) => { setEditando(r.id); setForm({ ...DIA_VACIO, ...r }); setAnio(Number(r.anio)); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        const borrar = (r) => setDialogo({
+            id: Date.now(), titulo: 'Quitar informe DIA', mensaje: `Se quitará el informe ${r.area} · ${r.periodo} de ${r.curso} (${r.anio}). Las planificaciones que ya lo usaron conservan su texto.`, textoBoton: 'Quitar', color: 'red',
+            alConfirmar: async () => { await refDIA().doc(r.id).delete(); if (setNotification) setNotification({ message: 'Informe quitado', type: 'success' }); }
+        });
+
+        const campo = 'mt-1 w-full border border-slate-300 rounded-lg p-2 text-sm bg-white';
+        return (
+            <div className="space-y-6 animate-fade-in">
+                {dialogo && <DialogoConfirmacion key={dialogo.id} datos={dialogo} onCerrar={() => setDialogo(null)} />}
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h3 className="text-xl font-bold text-slate-900">Informes DIA</h3>
+                        <p className="text-sm text-slate-600 mt-1 max-w-3xl">Los informes DIA que ya están en la plataforma <strong>Trayectoria</strong> se leen solos: no hay que subirlos de nuevo. Aquí solo cargue los que falten. Al planificar, el docente los ve junto a la ficha de traspaso y la IA los usa para sugerir clases.</p>
+                    </div>
+                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2">Año
+                        <select className="border border-slate-300 rounded-lg p-2 bg-white font-bold" value={anio} onChange={e => setAnio(Number(e.target.value))}>{anios.map(a => <option key={a} value={a}>{a}</option>)}</select>
+                    </label>
+                </div>
+
+                <section className="panel space-y-3" aria-labelledby="dia-trayectoria">
+                    <h4 id="dia-trayectoria" className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="Link" size={16} className="text-indigo-700"/> Desde Trayectoria · {anio}</h4>
+                    {tray.estado === 'cargando' && <p className="text-sm text-slate-600">Buscando los informes DIA en Trayectoria…</p>}
+                    {tray.estado === 'sin-conexion' && <p className="text-sm text-slate-600">La conexión con Trayectoria aún no está activada. Se activa en «Respaldo de datos» › Fichas de traspaso (Convivencia), con la misma clave.</p>}
+                    {tray.estado === 'error' && <p className="text-sm text-red-700">No se pudo leer Trayectoria: {/Acción|accion|desconocida|unknown/i.test(tray.error) ? 'falta actualizar su Apps Script (acción «diaPlanificacion»).' : tray.error}</p>}
+                    {tray.estado === 'listo' && (tray.lista.length === 0
+                        ? <p className="text-sm text-slate-600">Trayectoria no tiene informes DIA de {anio}.</p>
+                        : <>
+                            <p className="text-sm text-slate-600">{tray.lista.length} informe(s) listos para planificar. Solo se reciben porcentajes del curso por eje, nunca datos de estudiantes.</p>
+                            <div className="flex flex-wrap gap-2">
+                                {tray.lista.slice().sort((a, b) => NIVELES_DEFAULT.indexOf(String(a.curso).replace(/\s+\S+$/, '')) - NIVELES_DEFAULT.indexOf(String(b.curso).replace(/\s+\S+$/, '')) || String(a.curso).localeCompare(String(b.curso))).map(r => (
+                                    <span key={r.id} className="text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200 px-2.5 py-1 rounded-full">{r.curso} · {r.asignaturaOriginal || r.area} · {r.periodo}</span>
+                                ))}
+                            </div>
+                        </>)}
+                </section>
+
+                <section className="panel space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h4 className="font-bold text-slate-900">{editando ? 'Editar informe' : 'Cargar a mano un informe que no esté en Trayectoria'}</h4>
+                        <div className="flex items-center gap-2">
+                            <input ref={entrada} type="file" accept="application/pdf" className="hidden" onChange={leerPdf} />
+                            <button type="button" disabled={leyendo} onClick={() => entrada.current && entrada.current.click()} className="bg-white border border-blue-700 text-blue-800 hover:bg-blue-50 font-bold px-4 py-2 rounded-full text-sm disabled:opacity-50 flex items-center gap-2">
+                                <LucideIcon iconName="FileUp" size={16}/> {leyendo ? 'Leyendo el PDF…' : 'Tomar datos de un PDF (opcional)'}
+                            </button>
+                        </div>
+                    </div>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <label className="text-sm text-slate-700">Curso
+                            <select className={campo} value={form.nivel && form.letra ? `${form.nivel}|${form.letra}` : ''} onChange={e => { const [n, l] = e.target.value.split('|'); setForm(f => ({ ...f, nivel: n || '', letra: l || '' })); }}>
+                                <option value="">Elija…</option>
+                                {cursos.map(c => <option key={`${c.nivel}|${c.letra}`} value={`${c.nivel}|${c.letra}`}>{c.nivel} {c.letra}</option>)}
+                            </select>
+                        </label>
+                        <label className="text-sm text-slate-700">Área
+                            <select className={campo} value={form.area} onChange={e => cambiar('area', e.target.value)}>{AREAS_DIA.map(a => <option key={a}>{a}</option>)}</select>
+                        </label>
+                        <label className="text-sm text-slate-700">Período
+                            <select className={campo} value={form.periodo} onChange={e => cambiar('periodo', e.target.value)}>{PERIODOS_DIA.map(a => <option key={a}>{a}</option>)}</select>
+                        </label>
+                        <div className="text-sm text-slate-700">Niveles de logro (%)
+                            <div className="grid grid-cols-3 gap-1 mt-1">
+                                {[['insatisfactorio', 'Insat.'], ['intermedio', 'Interm.'], ['satisfactorio', 'Satisf.']].map(([k, et]) => (
+                                    <label key={k} className="text-xs text-slate-600">{et}<input type="number" min="0" max="100" className="w-full border border-slate-300 rounded-lg p-1.5 text-sm bg-white tabular-nums" value={form[k]} onChange={e => cambiar(k, e.target.value)} /></label>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-3">
+                        <label className="text-sm text-slate-700">Ejes o habilidades por reforzar (una por línea)
+                            <textarea className={campo} rows={4} value={form.ejes} onChange={e => cambiar('ejes', e.target.value)} placeholder={'Localizar información explícita\nInferir el significado de palabras'} />
+                        </label>
+                        <label className="text-sm text-slate-700">Fortalezas del curso (una por línea)
+                            <textarea className={campo} rows={4} value={form.fortalezas} onChange={e => cambiar('fortalezas', e.target.value)} placeholder="Reflexión sobre el texto" />
+                        </label>
+                    </div>
+                    <label className="block text-sm text-slate-700">Observaciones para los docentes
+                        <textarea className={campo} rows={2} value={form.observaciones} onChange={e => cambiar('observaciones', e.target.value)} placeholder="Ej.: grupo con alta participación oral; reforzar comprensión de textos no literarios." />
+                    </label>
+                    {form.texto && (
+                        <details open={verTexto} onToggle={e => setVerTexto(e.currentTarget.open)} className="rounded-lg border border-slate-200 p-3 text-sm">
+                            <summary className="cursor-pointer font-semibold text-slate-800">Texto del PDF «{form.archivo}» (para copiar lo que sirva)</summary>
+                            <pre className="mt-2 whitespace-pre-wrap text-xs text-slate-700 max-h-64 overflow-y-auto font-[inherit]">{form.texto}</pre>
+                        </details>
+                    )}
+                    <div className="flex flex-wrap items-center justify-end gap-3">
+                        {editando && <button type="button" className="text-sm font-semibold text-slate-600 hover:underline" onClick={() => { setEditando(null); setForm({ ...DIA_VACIO }); }}>Cancelar edición</button>}
+                        <button type="button" onClick={guardar} className="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-full">{editando ? 'Guardar cambios' : 'Guardar informe'}</button>
+                    </div>
+                </section>
+
+                <section className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h4 className="font-bold text-slate-900">Informes {anio} ({informes.length})</h4>
+                        <input className="border border-slate-300 rounded-full px-4 py-2 text-sm bg-white min-w-[220px]" placeholder="Buscar curso o área…" value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Buscar informes" />
+                    </div>
+                    {informes.length === 0 ? (
+                        <p className="text-sm text-slate-600 p-4 border-2 border-dashed border-slate-300 rounded-xl">Aún no hay informes DIA en {anio}.</p>
+                    ) : (
+                        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 20rem), 1fr))' }}>
+                            {informes.map(r => (
+                                <article key={r.id} className="panel space-y-2">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div>
+                                            <div className="font-bold text-slate-900">{r.curso} · {r.area}</div>
+                                            <div className="text-xs text-slate-600">{r.periodo} {r.anio}{r.archivo ? ` · ${r.archivo}` : ''}</div>
+                                        </div>
+                                        <div className="flex gap-1">
+                                            <button type="button" className="p-1.5 rounded-lg hover:bg-slate-100" onClick={() => editar(r)} aria-label={`Editar informe de ${r.curso}`}><LucideIcon iconName="Pencil" size={16}/></button>
+                                            <button type="button" className="p-1.5 rounded-lg text-red-600 hover:bg-red-50" onClick={() => borrar(r)} aria-label={`Quitar informe de ${r.curso}`}><LucideIcon iconName="Trash2" size={16}/></button>
+                                        </div>
+                                    </div>
+                                    <BarraLogro r={r} />
+                                    {lineasTexto(r.ejes).length > 0 && <div className="text-sm"><strong className="text-red-800">Por reforzar:</strong> {lineasTexto(r.ejes).join(' · ')}</div>}
+                                    {lineasTexto(r.fortalezas).length > 0 && <div className="text-sm"><strong className="text-green-800">Fortalezas:</strong> {lineasTexto(r.fortalezas).join(' · ')}</div>}
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
+        );
+    };
+
+    // ---- DIA desde la plataforma Trayectoria (Convivencia): solo porcentajes del curso por eje ----
+    /** Área de la plataforma según la asignatura del informe de Trayectoria. */
+    const areaDeTrayectoria = (d) => {
+        const n = normalizarTexto(`${d.asignatura} ${d.tipo}`);
+        if (d.tipo === 'condiciones' || /socioemoc|condiciones|bienestar/.test(n)) return 'Socioemocional';
+        if (/escritura/.test(n)) return 'Escritura';
+        if (/lectura|lenguaje/.test(n)) return 'Lectura';
+        if (/matem/.test(n)) return 'Matemática';
+        if (/historia|ciudadan/.test(n)) return 'Historia y Formación Ciudadana';
+        return 'Otra';
+    };
+    /** Pide a Trayectoria los DIA de los años indicados (una vez por sesión). */
+    const pedirDIATrayectoria = (cfg, anios) => {
+        window.__diaTrayectoria = window.__diaTrayectoria || {};
+        const k = `${cfg.url}|${anios.join(',')}`;
+        if (!window.__diaTrayectoria[k]) {
+            window.__diaTrayectoria[k] = fetch(cfg.url, {
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'diaPlanificacion', clave: cfg.clave, anios }), redirect: 'follow'
+            }).then(r => r.json()).then(j => {
+                if (!j.ok) throw new Error(j.error || 'Trayectoria no respondió.');
+                // Se transforma al mismo formato que los informes cargados en esta plataforma
+                return (j.data || []).map(d => {
+                    const areas = (d.areas || []).slice().sort((a, b) => a.pct - b.pct);
+                    return {
+                        id: `tray_${d.id}`, origen: 'Trayectoria', anio: Number(d.anio), curso: d.curso, area: areaDeTrayectoria(d),
+                        asignaturaOriginal: d.asignatura, periodo: d.periodo, areasPct: areas, nInforme: d.nInforme,
+                        ejes: areas.filter(a => a.pct < 60).map(a => a.nombre).join('\n'),
+                        fortalezas: areas.filter(a => a.pct >= 75).map(a => a.nombre).join('\n'),
+                        insatisfactorio: '', intermedio: '', satisfactorio: '', observaciones: ''
+                    };
+                });
+            }).catch(e => { delete window.__diaTrayectoria[k]; throw e; });
+        }
+        return window.__diaTrayectoria[k];
+    };
+    /** Informes DIA de Trayectoria para los años pedidos (estado: cargando | listo | sin-conexion | error). */
+    const useDIATrayectoria = (dbData, anios) => {
+        const cfg = configConvivencia(dbData);
+        const [estado, setEstado] = useState({ estado: 'cargando', lista: [], error: '' });
+        useEffect(() => {
+            if (!cfg.clave) { setEstado({ estado: 'sin-conexion', lista: [], error: '' }); return; }
+            let vivo = true;
+            pedirDIATrayectoria(cfg, anios).then(lista => { if (vivo) setEstado({ estado: 'listo', lista, error: '' }); })
+                .catch(e => { if (vivo) setEstado({ estado: 'error', lista: [], error: e.message }); });
+            return () => { vivo = false; };
+        }, [cfg.url, cfg.clave, anios.join(',')]);
+        return estado;
+    };
+    const PctEjes = ({ r }) => !r.areasPct ? null : (
+        <ul className="pct-ejes">
+            {r.areasPct.map(a => (
+                <li key={a.nombre} data-nivel={a.pct < 60 ? 0 : a.pct < 75 ? 1 : 2}>
+                    <span className="pct-ejes__nombre">{a.nombre}</span>
+                    <span className="pct-ejes__barra"><span style={{ width: `${Math.max(2, Math.min(100, a.pct))}%` }}></span></span>
+                    <span className="pct-ejes__valor">{a.pct}%</span>
+                </li>
+            ))}
+        </ul>
+    );
+    const textoDIATrayectoria = (r) => [
+        `Informe DIA ${r.asignaturaOriginal || r.area} · ${r.periodo} ${r.anio} · ${r.curso} (Trayectoria)`,
+        `Logro por eje: ${(r.areasPct || []).map(a => `${a.nombre} ${a.pct}%`).join('; ')}`,
+        lineasTexto(r.ejes).length ? `Por reforzar: ${lineasTexto(r.ejes).join('; ')}` : '',
+        lineasTexto(r.fortalezas).length ? `Fortalezas: ${lineasTexto(r.fortalezas).join('; ')}` : ''
+    ].filter(Boolean).join('\n');
+
+    /** En la planificación: informes DIA del curso (este año) y del curso anterior (año pasado). */
+    const DIACurso = ({ context, letras, dbData, focos = [], readOnly, onUsar, onQuitar }) => {
+        const anio = Number(context.year);
+        const tray = useDIATrayectoria(dbData, [anio - 1, anio]);
+        if (context.esElectivo || context.esMixto) return null;
+        const asig = (dbData.asignaturas || []).find(a => a.id === context.asignaturaId);
+        const areas = areasDeAsignatura(asig?.nombre || '');
+        const buscados = [
+            ...(letras || []).map(l => ({ curso: `${context.nivel} ${l}`, anio, cuando: 'este año' })),
+            ...(letras || []).map(l => ({ curso: cursoAnterior(context.nivel, l), anio: anio - 1, cuando: 'el año pasado' })).filter(x => x.curso)
+        ];
+        const norm = (s) => normalizarTexto(s).replace(/\s+/g, '');
+        const lista = [...(dbData.dia || []), ...tray.lista].filter(r => buscados.some(b => norm(b.curso) === norm(r.curso) && Number(r.anio) === b.anio))
+            .sort((a, b) => Number(areas.includes(b.area)) - Number(areas.includes(a.area)) || Number(b.anio) - Number(a.anio));
+        if (!lista.length) return null;
+        const usados = new Set(focos.map(f => f.id));
+        return (
+            <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+                <div className="text-sm font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="FileSpreadsheet" size={16} className="text-indigo-700"/> Informes DIA del curso</div>
+                <p className="text-xs text-slate-600 mt-1">Al usarlos, el resumen se agrega al contexto y la IA propone refuerzos de esos ejes en las clases.</p>
+                <div className="mt-2 space-y-2">
+                    {lista.map(r => {
+                        const usado = usados.has(r.id);
+                        return (
+                            <div key={r.id} className="bg-white rounded-lg p-3 text-sm space-y-1.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="font-semibold text-slate-900">{r.asignaturaOriginal || r.area} · {r.periodo} {r.anio} · {r.curso}
+                                        {r.origen === 'Trayectoria' && <span className="ml-2 text-xs font-semibold text-indigo-700">desde Trayectoria</span>}
+                                        {!areas.includes(r.area) && <span className="ml-2 text-xs font-normal text-slate-500">(otra área)</span>}</span>
+                                    {!readOnly && (usado
+                                        ? <button type="button" className="text-xs font-bold text-slate-700 hover:underline" onClick={() => onQuitar(r.id)}>Quitar de la unidad</button>
+                                        : <button type="button" className="text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-full" onClick={() => onUsar({ id: r.id, titulo: `${r.asignaturaOriginal || r.area} · ${r.periodo} ${r.anio} · ${r.curso}`, ejes: lineasTexto(r.ejes), fortalezas: lineasTexto(r.fortalezas), insatisfactorio: Number(r.insatisfactorio) || 0, intermedio: Number(r.intermedio) || 0, satisfactorio: Number(r.satisfactorio) || 0, ejesPct: r.areasPct || [] }, r.origen === 'Trayectoria' ? textoDIATrayectoria(r) : textoDIA(r))}>Usar en esta unidad</button>)}
+                                </div>
+                                <BarraLogro r={r} />
+                                <PctEjes r={r} />
+                                {lineasTexto(r.ejes).length > 0 && <div><strong className="text-red-800">Por reforzar:</strong> {lineasTexto(r.ejes).join(' · ')}</div>}
+                                {lineasTexto(r.fortalezas).length > 0 && <div><strong className="text-green-800">Fortalezas:</strong> {lineasTexto(r.fortalezas).join(' · ')}</div>}
+                                {r.observaciones && <div className="text-slate-600">{r.observaciones}</div>}
+                                {usado && <div className="text-xs font-semibold text-indigo-800">Se usa en esta unidad.</div>}
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         );
     };
@@ -15633,6 +16288,13 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             if (setNotification) setNotification({ message: `Se completaron ${r.generados} correos con el formato nombre.apellido@${dominio}.`, type: 'success' });
         }, [usuarios.length]);
         const repetidos = new Set(completarCorreos(dbData.users || [], dominio).repetidos);
+        // Uso de la plataforma: último ingreso y días distintos con ingreso
+        const ingresos = {};
+        (dbData.ingresos || []).forEach(x => { if (x && x.uid) ingresos[x.uid] = x; });
+        const haceDias = (iso) => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : Infinity;
+        const fechaCorta = (iso) => { try { return new Date(iso).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+        const usaron = usuarios.filter(u => ingresos[u.uid]);
+        const usaronSemana = usaron.filter(u => haceDias(ingresos[u.uid].ultimo) < 7);
         const guardarAcceso = (cambios, aviso) => {
             setDbData(prev => ({ ...prev, config: { ...prev.config, acceso: { ...(prev.config?.acceso || {}), ...cambios } } }));
             if (aviso && setNotification) setNotification({ message: aviso, type: 'success' });
@@ -15653,6 +16315,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             if (filtro === 'pendientes') return !u.soloGoogle;
             if (filtro === 'sinCorreo') return !correoDe(u);
             if (filtro === 'revisar') return !correoDe(u) || repetidos.has(String(u.email || '').toLowerCase());
+            if (filtro === 'nunca') return !ingresos[u.uid];
+            if (filtro === 'usaron') return !!ingresos[u.uid];
             if (filtro === 'google') return !!u.soloGoogle;
             return true;
         });
@@ -15736,6 +16400,11 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     <div className="flex flex-wrap items-end justify-between gap-3">
                         <div>
                             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">2</span> Correos de las personas</h3>
+                            <div className="flex flex-wrap gap-2 mt-2 text-xs font-semibold">
+                                <span className="bg-green-100 text-green-800 px-2.5 py-1 rounded-full">{usaron.length} de {usuarios.length} ya usaron la plataforma</span>
+                                <span className="bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">{usaronSemana.length} ingresaron esta semana</span>
+                                <button type="button" className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full hover:bg-slate-200" onClick={() => setFiltro('nunca')}>{usuarios.length - usaron.length} aún no ingresan</button>
+                            </div>
                             <p className="text-sm text-slate-600 mt-1">Se completan solos con el formato <strong>nombre.apellido@{dominio}</strong>. Si alguien tiene otro correo, corríjalo aquí; y si entra con Google con un correo distinto, la plataforma lo reconoce por su nombre y actualiza el correo.</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -15744,6 +16413,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                                 <option value="pendientes">Aún con usuario</option>
                                 <option value="sinCorreo">Sin correo</option>
                                 <option value="revisar">Para revisar (repetidos o sin correo)</option>
+                                <option value="usaron">Ya usaron la plataforma</option>
+                                <option value="nunca">Aún no han ingresado</option>
                                 <option value="google">Ya entran con Google</option>
                                 <option value="todos">Todas</option>
                             </select>
@@ -15758,7 +16429,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     <div className="overflow-x-auto max-h-[28rem] overflow-y-auto border border-slate-200 rounded-lg">
                         <table className="w-full text-sm">
                             <thead className="sticky top-0 bg-slate-100 z-[1]"><tr className="text-left text-slate-600">
-                                <th className="p-2 w-8"><span className="sr-only">Elegir</span></th><th className="p-2 font-semibold">Persona</th><th className="p-2 font-semibold">Correo</th><th className="p-2 font-semibold">Estado</th><th className="p-2"><span className="sr-only">Acciones</span></th>
+                                <th className="p-2 w-8"><span className="sr-only">Elegir</span></th><th className="p-2 font-semibold">Persona</th><th className="p-2 font-semibold">Correo</th><th className="p-2 font-semibold">Estado</th><th className="p-2 font-semibold">Uso</th><th className="p-2"><span className="sr-only">Acciones</span></th>
                             </tr></thead>
                             <tbody>
                                 {visibles.map(u => {
@@ -15774,6 +16445,11 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                                                 {repetidos.has(String(u.email || '').toLowerCase()) && <div className="text-red-700 font-semibold mt-1">Correo repetido: revisar</div>}
                                                 {u.emailGenerado && !repetidos.has(String(u.email || '').toLowerCase()) && !u.soloGoogle && <div className="text-slate-500 mt-1">Correo según formato</div>}
                                             </td>
+                                            <td className="p-2 text-xs whitespace-nowrap">
+                                                {ingresos[u.uid]
+                                                    ? <><div className={`font-semibold ${haceDias(ingresos[u.uid].ultimo) < 7 ? "text-green-800" : "text-slate-800"}`}>{fechaCorta(ingresos[u.uid].ultimo)}</div><div className="text-slate-500">{(ingresos[u.uid].dias || []).length} día(s) · {ingresos[u.uid].metodo || "Usuario y clave"}</div></>
+                                                    : <span className="text-slate-400">Nunca</span>}
+                                            </td>
                                             <td className="p-2 text-right whitespace-nowrap">
                                                 <button type="button" className="text-xs font-semibold text-blue-800 hover:underline mr-3" onClick={() => setVista(u.uid)}>Vista previa</button>
                                                 {u.soloGoogle
@@ -15783,7 +16459,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                                         </tr>
                                     );
                                 })}
-                                {!visibles.length && <tr><td colSpan={5} className="p-4 text-center text-slate-600">No hay personas en esta vista.</td></tr>}
+                                {!visibles.length && <tr><td colSpan={6} className="p-4 text-center text-slate-600">No hay personas en esta vista.</td></tr>}
                             </tbody>
                         </table>
                     </div>
@@ -15932,7 +16608,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 5</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 7</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -16037,6 +16713,18 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [menuAbierto, setMenuAbierto] = useState(false);
         const [anioElegido, setAnioElegido] = useState(null); // año de trabajo elegido en la barra superior
         const [navPlegado, setNavPlegado] = useState(() => localStorage.getItem('marina_menu_plegado') === '1'); // menú lateral solo con íconos
+        const [guiaAbierta, setGuiaAbierta] = useState(false);
+        // La guía «¿Qué necesita hacer?» cambia de vista; cada panel abre su pestaña
+        useDestino(d => {
+            if (d.view) setView(d.view);
+            if (d.coordMode) setCoordMode(d.coordMode);
+            setMenuAbierto(false);
+        });
+        useEffect(() => {
+            const cerrar = () => setMenuAbierto(false);
+            window.addEventListener('marina:cerrar-menu', cerrar);
+            return () => window.removeEventListener('marina:cerrar-menu', cerrar);
+        }, []);
 
         // --- CARGA DE DATOS DIVIDIDA ---
         useEffect(() => {
@@ -16086,6 +16774,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         setupListener('data_cronogramas', 'cronogramas');
                         setupListener('data_fichas', 'fichasDocentes'); // <-- NUEVA LÍNEA AÑADIDA
                         setupListener('data_portada', 'portada'); // fotos de la portada
+                        setupListener('data_ingresos', 'ingresos'); // quién usa la plataforma
+                        setupListener('data_dia', 'dia'); // informes DIA por curso
 
                         // Ya no necesitamos esperar a que cargue todo de golpe
                         // La pantalla principal ya tiene los datos base
@@ -16118,6 +16808,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     delete coreData.cronogramas;
                     delete coreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
                     delete coreData.portada; // las fotos viven en su propia colección
+                    delete coreData.ingresos; delete coreData.dia;
 
                     const oldCoreData = { ...prevState };
                     delete oldCoreData.planificaciones;
@@ -16125,7 +16816,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     delete oldCoreData.resultados;
                     delete oldCoreData.cronogramas;
                     delete oldCoreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
-                    delete oldCoreData.portada;
+                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia;
 
                     // SOLUCIÓN CONCURRENCIA: SOLO GUARDAMOS MAIN SI HUBO CAMBIOS REALES
                     // Evita que 40 docentes sobreescriban la configuración del colegio al mismo tiempo
@@ -16254,7 +16945,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                    <LoginScreen
                         users={dbDataState.users || []}
                         logoUrl={dbDataState.config?.schoolLogo}
-                        onLogin={u => { setUser(u); setView('home'); setAccesoPublico(false); }}
+                        onLogin={u => { setUser(u); setView('home'); setAccesoPublico(false); registrarIngreso(u, (dbDataState.ingresos || []).find(x => x.uid === u.uid)); }}
                         onPublicAccess={() => setAccesoPublico(true)}
                         acceso={dbDataState.config?.acceso || {}}
                         fotos={(dbDataState.portada || []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(f => f.imagen).filter(Boolean)}
@@ -16278,6 +16969,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     </div>
                 ) : (
                    <div className="shell" data-menu={menuAbierto ? 'abierto' : 'cerrado'} data-nav={navPlegado ? 'plegado' : 'abierto'}>
+                       {guiaAbierta && <GuiaTareas user={user} onCerrar={() => setGuiaAbierta(false)} />}
                        <div className="shell__fondo" onClick={() => setMenuAbierto(false)}></div>
                        <aside className="shell__nav no-print-pdf" aria-label="Menú principal">
                            <div className="franja-pais" aria-hidden="true"></div>
@@ -16298,7 +16990,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                </span>
                            </div>
                            <nav className="shell__menu">
-                               {destinos.map(g => g.items.length > 0 && (
+                               {destinos.map((g, gi) => g.items.length > 0 && (
                                    <React.Fragment key={g.grupo}>
                                        <div className="shell__grupo">{g.grupo}</div>
                                        {g.items.map(d => (
@@ -16307,6 +16999,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                                <LucideIcon iconName={d.icono} size={18}/> <span>{d.texto}</span>
                                            </button>
                                        ))}
+                                       {/* Aquí aparecen las herramientas del curso elegido (Planificar, Evaluar…) */}
+                                       {gi === 0 && <div id="nav-curso"></div>}
                                    </React.Fragment>
                                ))}
                            </nav>
@@ -16331,6 +17025,9 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                    <span className="shell__seccion">{nombreVista}</span>
                                    <span className="shell__subtitulo">{user.name}</span>
                                </div>
+                               <button type="button" className="boton-guia" onClick={() => setGuiaAbierta(true)} aria-haspopup="dialog">
+                                   <LucideIcon iconName="Compass" size={18}/> <span className="boton-guia__texto">¿Qué necesita hacer?</span>
+                               </button>
                                <label className="anio-trabajo">
                                    <LucideIcon iconName="CalendarRange" size={18}/>
                                    <span className="anio-trabajo__texto">Año</span>
