@@ -68,13 +68,1011 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Conector con Apps Script (reemplaza a Firebase) -->
-    <script src="js/servidor.js?v=20261130c"></script>
+    <script>/* js/servidor.js */
+/*
+ * Conector con el servidor de Google Apps Script.
+ * Ofrece la misma forma de trabajo que usaba la plataforma con Firebase
+ * (collection, doc, set, update, delete, batch, onSnapshot), así el resto del código no cambia.
+ *
+ * - Al abrir, descarga todos los datos una vez.
+ * - Cada 20 segundos (y al volver a la pestaña) trae solo lo que otros cambiaron.
+ * - Si no hay internet, los cambios quedan en una cola en este navegador y se envían solos al volver la conexión.
+ */
+(function () {
+  'use strict';
+
+  var CLAVE_LOCAL = 'marina_servidor';
+  var CLAVE_COLA = 'marina_cola_pendiente';
+  var CLAVE_CACHE = 'marina_cache_v3';
+  var INTERVALO = 30000;
+
+  function leerConfig() {
+    var fija = window.CONFIG_SERVIDOR || {};
+    var local = {};
+    try { local = JSON.parse(localStorage.getItem(CLAVE_LOCAL) || '{}'); } catch (e) { local = {}; }
+    return { url: (fija.url || local.url || '').trim(), clave: (fija.clave || local.clave || '').trim(), fija: !!fija.url };
+  }
+
+  var estado = {
+    rev: 0,
+    datos: {},            // { coleccion: { id: documento } }
+    oyentes: [],          // { col, id|null, fn }
+    listo: null,
+    conectado: false,
+    pendientes: 0,
+    mensaje: '',
+    avisos: []
+  };
+
+  function copia(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
+  function esObjeto(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+
+  function avisar() {
+    var info = { conectado: estado.conectado, pendientes: estado.pendientes, mensaje: estado.mensaje, configurado: !!leerConfig().url, descargando: !estado.completo && !!leerConfig().url, progreso: window.PorcentajeCarga || 0 };
+    estado.avisos.forEach(function (fn) { try { fn(info); } catch (e) { } });
+  }
+
+  /* ---------- Copia local (IndexedDB: admite bases grandes, a diferencia de localStorage) ---------- */
+
+  function abrirIDB() {
+    return new Promise(function (ok) {
+      if (!window.indexedDB) return ok(null);
+      var req = indexedDB.open('gestion_escolar_marina', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('cache'); };
+      req.onsuccess = function () { ok(req.result); };
+      req.onerror = function () { ok(null); };
+    });
+  }
+  function leerIDB() {
+    return abrirIDB().then(function (idb) {
+      if (!idb) return null;
+      return new Promise(function (ok) {
+        var r = idb.transaction('cache', 'readonly').objectStore('cache').get('estado');
+        r.onsuccess = function () { ok(r.result || null); };
+        r.onerror = function () { ok(null); };
+      });
+    });
+  }
+  var temporizadorCache = null;
+  function guardarCache() {
+    clearTimeout(temporizadorCache);
+    temporizadorCache = setTimeout(function () {
+      abrirIDB().then(function (idb) {
+        if (!idb) return;
+        try { idb.transaction('cache', 'readwrite').objectStore('cache').put({ url: leerConfig().url, rev: estado.rev, datos: estado.datos }, 'estado'); } catch (e) { }
+      });
+    }, 1500);
+  }
+  function borrarCache() {
+    abrirIDB().then(function (idb) { if (idb) try { idb.transaction('cache', 'readwrite').objectStore('cache').delete('estado'); } catch (e) { } });
+  }
+
+  /* ---------- Comunicación ---------- */
+
+  function llamar(cuerpo) {
+    var cfg = leerConfig();
+    if (!cfg.url) return Promise.reject({ red: true, message: 'La plataforma aún no está conectada a su servidor de Apps Script.' });
+    cuerpo.clave = cfg.clave;
+    return fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(cuerpo),
+      redirect: 'follow'
+    }).then(function (r) { return r.text(); }, function () {
+      throw { red: true, message: 'No hay conexión con el servidor.' };
+    }).then(function (texto) {
+      var j;
+      try { j = JSON.parse(texto); } catch (e) { throw { red: true, message: 'El servidor no respondió como se esperaba. Revise que la implementación tenga acceso para "Cualquier persona".' }; }
+      if (!j.ok) throw { red: false, message: j.error || 'Error del servidor.' };
+      return j;
+    });
+  }
+
+  /* ---------- Datos locales ---------- */
+
+  function fusionar(base, extra) {
+    var r = esObjeto(base) ? copia(base) : {};
+    Object.keys(extra).forEach(function (k) {
+      var v = extra[k];
+      if (esOp(v)) r[k] = aplicarOp(r[k], v);
+      else if (esObjeto(v) && esObjeto(r[k])) r[k] = fusionar(r[k], v);
+      else r[k] = copia(v);
+    });
+    return r;
+  }
+  function esOp(v) { return esObjeto(v) && (v.__op === 'arrayUnion' || v.__op === 'arrayRemove'); }
+  function aplicarOp(actual, op) {
+    var lista = Array.isArray(actual) ? actual.slice() : [];
+    var claves = lista.map(function (x) { return JSON.stringify(x); });
+    op.valores.forEach(function (v) {
+      var k = JSON.stringify(v), i = claves.indexOf(k);
+      if (op.__op === 'arrayUnion' && i === -1) { lista.push(copia(v)); claves.push(k); }
+      if (op.__op === 'arrayRemove' && i !== -1) { lista.splice(i, 1); claves.splice(i, 1); }
+    });
+    return lista;
+  }
+  function aplicarUpdate(doc, cambios) {
+    var r = copia(doc || {});
+    Object.keys(cambios).forEach(function (ruta) {
+      var partes = ruta.split('.'), nodo = r;
+      for (var i = 0; i < partes.length - 1; i++) {
+        if (!esObjeto(nodo[partes[i]])) nodo[partes[i]] = {};
+        nodo = nodo[partes[i]];
+      }
+      var u = partes[partes.length - 1], v = cambios[ruta];
+      nodo[u] = esOp(v) ? aplicarOp(nodo[u], v) : copia(v);
+    });
+    return r;
+  }
+
+  function aplicarLocal(op) {
+    var col = estado.datos[op.col] = estado.datos[op.col] || {};
+    if (op.tipo === 'delete') delete col[op.id];
+    else if (op.tipo === 'update') col[op.id] = aplicarUpdate(col[op.id], op.data);
+    else if (op.merge && col[op.id]) col[op.id] = fusionar(col[op.id], op.data);
+    else col[op.id] = fusionar({}, op.data);
+  }
+
+  function notificar(colecciones) {
+    estado.oyentes.forEach(function (o) {
+      if (colecciones && colecciones.indexOf(o.col) === -1) return;
+      try { o.fn(); } catch (e) { console.error(e); }
+    });
+  }
+
+  /* ---------- Cola sin conexión ---------- */
+
+  // Cada cambio en espera recuerda a qué servidor iba. Lo hecho sin servidor (o para otro servidor)
+  // nunca se envía a un servidor configurado después.
+  function leerColaTodo() { try { return JSON.parse(localStorage.getItem(CLAVE_COLA) || '[]'); } catch (e) { return []; } }
+  function leerCola() { var u = leerConfig().url; return leerColaTodo().filter(function (o) { return o.__url === u; }); }
+  function encolar(ops) { var u = leerConfig().url; guardarCola(leerCola().concat(ops.map(function (o) { return Object.assign({}, o, { __url: u }); }))); }
+  function sinMarca(o) { var c = Object.assign({}, o); delete c.__url; return c; }
+  function guardarCola(c) {
+    try { localStorage.setItem(CLAVE_COLA, JSON.stringify(c)); } catch (e) { }
+    estado.pendientes = c.length;
+    avisar();
+  }
+
+  var enviando = false;
+  function vaciarCola() {
+    var cola = leerCola();
+    if (!cola.length || enviando) return Promise.resolve();
+    enviando = true;
+    if (!leerConfig().url) { enviando = false; return Promise.resolve(); }
+    var lote = cola.slice(0, 150);
+    return llamar({ accion: 'escribir', ops: lote.map(sinMarca) }).then(function (r) {
+      guardarCola(leerCola().slice(lote.length));
+      estado.conectado = true; estado.mensaje = '';
+      enviando = false;
+      return vaciarCola();
+    }, function (err) {
+      enviando = false;
+      if (!err.red) {
+        // El servidor rechazó el lote (por ejemplo, una clave cambiada): se deja de reintentar y se informa.
+        estado.mensaje = 'El servidor rechazó cambios pendientes: ' + err.message;
+      } else {
+        estado.conectado = false;
+      }
+      avisar();
+    });
+  }
+
+  /** Envía operaciones. Si no hay conexión, quedan en la cola y la promesa igual se cumple. */
+  function enviar(ops) {
+    ops.forEach(aplicarLocal);
+    var cols = [];
+    ops.forEach(function (o) { if (cols.indexOf(o.col) === -1) cols.push(o.col); });
+    notificar(cols);
+    guardarCache();
+    var cfg = leerConfig();
+    if (!cfg.url) {
+      encolar(ops);
+      return Promise.resolve({ enCola: true });
+    }
+    return llamar({ accion: 'escribir', ops: ops }).then(function (r) {
+      estado.conectado = true; estado.mensaje = '';
+      avisar();
+      return { ok: true };
+    }, function (err) {
+      if (err.red) {
+        estado.conectado = false;
+        encolar(ops);
+        return { enCola: true };
+      }
+      throw new Error(err.message);
+    });
+  }
+
+  /* ---------- Sincronización ---------- */
+
+  // Colecciones que se necesitan para mostrar el ingreso: llegan primero
+  var PRIORITARIAS = ['main', 'data_portada'];
+  var avisarParcial = null;
+  estado.parcial = new Promise(function (ok) { avisarParcial = ok; });
+  estado.completo = false;
+  function listoPara(col) { return PRIORITARIAS.indexOf(col) !== -1 ? estado.parcial : estado.listo; }
+
+  /** Descarga completa, por partes y de a varias a la vez (la primera vez en cada equipo). */
+  function descargarPorPartes(alTenerPrioritarias) {
+    return llamar({ accion: 'colecciones' }).then(function (r) {
+      var rev = r.rev || 0;
+      var datos = {};
+      var tareas = [];
+      var totalFilas = 0, leidas = 0;
+      r.colecciones.forEach(function (c) {
+        datos[c.nombre] = {};
+        totalFilas += c.filas;
+        // Partes más chicas para las planificaciones, que pesan mucho
+        var porParte = c.nombre === 'data_planificaciones' ? 15 : (c.nombre === 'data_portada' ? 3 : 150);
+        for (var inicio = 1; inicio <= c.filas; inicio += porParte) tareas.push({ col: c.nombre, inicio: inicio, cantidad: porParte });
+      });
+      tareas.sort(function (a, b) { return (PRIORITARIAS.indexOf(b.col) !== -1) - (PRIORITARIAS.indexOf(a.col) !== -1); });
+      var pendientesPrioritarias = tareas.filter(function (t) { return PRIORITARIAS.indexOf(t.col) !== -1; }).length;
+      var revisarPrioritarias = function () {
+        if (pendientesPrioritarias === 0 && alTenerPrioritarias) {
+          var parcial = {};
+          PRIORITARIAS.forEach(function (c) { if (datos[c]) parcial[c] = datos[c]; });
+          alTenerPrioritarias(parcial);
+          alTenerPrioritarias = null;
+        }
+      };
+      revisarPrioritarias();
+      var siguiente = 0;
+      var trabajador = function () {
+        if (siguiente >= tareas.length) return Promise.resolve();
+        var t = tareas[siguiente++];
+        var intentar = function (n) {
+          return llamar({ accion: 'leerParte', col: t.col, inicio: t.inicio, cantidad: t.cantidad }).catch(function (e) {
+            if (n > 0) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return intentar(n - 1); });
+            throw e;
+          });
+        };
+        return intentar(2).then(function (parte) {
+          Object.keys(parte.docs).forEach(function (id) { datos[t.col][id] = parte.docs[id]; });
+          leidas += t.cantidad;
+          window.PorcentajeCarga = Math.min(99, Math.round(leidas * 100 / Math.max(totalFilas, 1)));
+          if (PRIORITARIAS.indexOf(t.col) !== -1) { pendientesPrioritarias--; revisarPrioritarias(); }
+          else avisar();
+          return trabajador();
+        });
+      };
+      var simultaneas = [];
+      for (var i = 0; i < 5; i++) simultaneas.push(trabajador());
+      return Promise.all(simultaneas).then(function () { return { rev: rev, datos: datos }; });
+    });
+  }
+
+  function cargarTodo() {
+    // Lo que quedó en la cola se vuelve a aplicar encima de lo descargado
+    var reaplicar = function () { leerCola().forEach(aplicarLocal); estado.pendientes = leerCola().length; };
+    var cfg = leerConfig();
+    localStorage.removeItem(CLAVE_CACHE); // copia antigua en localStorage: ya no se usa
+    var liberarIngreso = function () { if (avisarParcial) { avisarParcial(); avisarParcial = null; } };
+    return leerIDB().then(function (c) {
+      var hayCopia = c && c.datos && c.url === cfg.url && cfg.url;
+      if (c && c.datos && c.url === cfg.url) { estado.datos = c.datos; estado.rev = c.rev || 0; }
+      if (!cfg.url) { reaplicar(); liberarIngreso(); avisar(); return; }
+      if (hayCopia) {
+        // Ya hay copia en este equipo: el ingreso aparece al instante y luego llegan los cambios
+        reaplicar();
+        liberarIngreso();
+        return llamar({ accion: 'cambios', desde: estado.rev }).then(function (r) {
+          r.cambios.forEach(function (x) { (estado.datos[x.col] = estado.datos[x.col] || {})[x.id] = x.doc; });
+          r.eliminados.forEach(function (x) { if (estado.datos[x.col]) delete estado.datos[x.col][x.id]; });
+          estado.rev = r.rev;
+          estado.conectado = true;
+        });
+      }
+      return descargarPorPartes(function (parcial) {
+        Object.keys(parcial).forEach(function (col) { estado.datos[col] = parcial[col]; });
+        reaplicar();
+        estado.conectado = true;
+        liberarIngreso();
+        avisar();
+      }).then(function (r) {
+        // Lo escrito mientras se descargaba queda en el servidor: se trae enseguida con «cambios»
+        estado.datos = r.datos;
+        estado.rev = r.rev;
+        estado.conectado = true;
+      });
+    }).then(function () {
+      reaplicar();
+      estado.completo = true;
+      liberarIngreso();
+      guardarCache();
+      notificar(null);
+      avisar();
+      vaciarCola().then(traerCambios);
+    }, function (err) {
+      estado.conectado = false;
+      estado.completo = true;
+      estado.mensaje = err.message || 'No hay conexión con el servidor.';
+      reaplicar();
+      liberarIngreso();
+      notificar(null);
+      avisar();
+    });
+  }
+
+  function traerCambios() {
+    if (!leerConfig().url || document.hidden || !estado.completo) return;
+    vaciarCola().then(function () {
+      if (leerCola().length) return;
+      return llamar({ accion: 'cambios', desde: estado.rev }).then(function (r) {
+        estado.conectado = true;
+        if (!r.cambios.length && !r.eliminados.length) { estado.rev = r.rev; avisar(); return; }
+        var cols = [];
+        r.cambios.forEach(function (c) {
+          (estado.datos[c.col] = estado.datos[c.col] || {})[c.id] = c.doc;
+          if (cols.indexOf(c.col) === -1) cols.push(c.col);
+        });
+        r.eliminados.forEach(function (c) {
+          if (estado.datos[c.col]) delete estado.datos[c.col][c.id];
+          if (cols.indexOf(c.col) === -1) cols.push(c.col);
+        });
+        estado.rev = r.rev;
+        guardarCache();
+        notificar(cols);
+        avisar();
+      }, function (err) {
+        if (err.red) estado.conectado = false; else estado.mensaje = err.message;
+        avisar();
+      });
+    });
+  }
+
+  /* ---------- API con la forma de Firestore ---------- */
+
+  function nombreCol(ruta) { return ruta[ruta.length - 1]; }
+
+  function Instantanea(id, datos) {
+    this.id = id;
+    this.exists = datos !== undefined;
+    this._d = datos;
+  }
+  Instantanea.prototype.data = function () { return copia(this._d); };
+
+  function RefDoc(ruta) { this.ruta = ruta; this.col = ruta[ruta.length - 2]; this.id = String(ruta[ruta.length - 1]); }
+  RefDoc.prototype.collection = function (n) { return new RefCol(this.ruta.concat(n)); };
+  RefDoc.prototype._leer = function () { return (estado.datos[this.col] || {})[this.id]; };
+  RefDoc.prototype.get = function () {
+    var self = this;
+    return listoPara(this.col).then(function () { return new Instantanea(self.id, self._leer()); });
+  };
+  RefDoc.prototype.set = function (data, opc) { return enviar([{ tipo: 'set', col: this.col, id: this.id, data: limpiar(data), merge: !!(opc && opc.merge) }]); };
+  RefDoc.prototype.update = function (data) { return enviar([{ tipo: 'update', col: this.col, id: this.id, data: limpiar(data) }]); };
+  RefDoc.prototype.delete = function () { return enviar([{ tipo: 'delete', col: this.col, id: this.id }]); };
+  RefDoc.prototype.onSnapshot = function (fn) {
+    var self = this;
+    var o = { col: this.col, fn: function () { fn(new Instantanea(self.id, self._leer())); } };
+    estado.oyentes.push(o);
+    listoPara(this.col).then(o.fn);
+    return function () { estado.oyentes = estado.oyentes.filter(function (x) { return x !== o; }); };
+  };
+
+  function RefCol(ruta) { this.ruta = ruta; this.col = nombreCol(ruta); }
+  RefCol.prototype.doc = function (id) { return new RefDoc(this.ruta.concat(String(id))); };
+  RefCol.prototype._snap = function () {
+    var docs = estado.datos[this.col] || {};
+    var lista = Object.keys(docs).map(function (id) { return new Instantanea(id, docs[id]); });
+    return { docs: lista, size: lista.length, empty: !lista.length, forEach: function (f) { lista.forEach(f); } };
+  };
+  RefCol.prototype.get = function () { var s = this; return listoPara(this.col).then(function () { return s._snap(); }); };
+  RefCol.prototype.onSnapshot = function (fn) {
+    var self = this;
+    var o = { col: this.col, fn: function () { fn(self._snap()); } };
+    estado.oyentes.push(o);
+    listoPara(this.col).then(o.fn);
+    return function () { estado.oyentes = estado.oyentes.filter(function (x) { return x !== o; }); };
+  };
+
+  function Lote() { this.ops = []; }
+  Lote.prototype.set = function (ref, data, opc) { this.ops.push({ tipo: 'set', col: ref.col, id: ref.id, data: limpiar(data), merge: !!(opc && opc.merge) }); return this; };
+  Lote.prototype.update = function (ref, data) { this.ops.push({ tipo: 'update', col: ref.col, id: ref.id, data: limpiar(data) }); return this; };
+  Lote.prototype.delete = function (ref) { this.ops.push({ tipo: 'delete', col: ref.col, id: ref.id }); return this; };
+  Lote.prototype.commit = function () { return this.ops.length ? enviar(this.ops) : Promise.resolve(); };
+
+  // Quita valores `undefined` (Firestore los rechazaba; aquí se descartan igual)
+  function limpiar(v) {
+    if (esOp(v)) return v;
+    return JSON.parse(JSON.stringify(v === undefined ? {} : v));
+  }
+
+  var db = {
+    collection: function (n) { return new RefCol([n]); },
+    batch: function () { return new Lote(); },
+    enablePersistence: function () { return Promise.resolve(); }
+  };
+
+  window.ServidorMarina = {
+    db: db,
+    config: leerConfig,
+    guardarConfig: function (url, clave) {
+      // Al conectar con un servidor distinto, lo que quedó guardado solo en este equipo se descarta:
+      // así nunca se suben datos de prueba encima de la base real.
+      if (String(url || '').trim() !== leerConfig().url) {
+        localStorage.removeItem(CLAVE_COLA);
+        borrarCache();
+        localStorage.removeItem('marina_db_split_v2');
+      }
+      localStorage.setItem(CLAVE_LOCAL, JSON.stringify({ url: String(url || '').trim(), clave: String(clave || '').trim() }));
+    },
+    probar: function (url, clave) {
+      return fetch(String(url).trim(), {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'ping', clave: String(clave).trim() }), redirect: 'follow'
+      }).then(function (r) { return r.json(); });
+    },
+    /** Llama a una acción del servidor que no es de datos (por ejemplo, leer un Excel desde un enlace). */
+    consultar: function (cuerpo) { return llamar(Object.assign({}, cuerpo)); },
+    alCambiarEstado: function (fn) { estado.avisos.push(fn); avisar(); return function () { estado.avisos = estado.avisos.filter(function (x) { return x !== fn; }); }; },
+    sincronizar: traerCambios,
+    /** Todo lo guardado, en el mismo formato que produce migrar.html */
+    exportar: function () {
+      return { formato: 'gestion-escolar-marina', version: 1, fecha: new Date().toISOString(), origen: 'apps-script', colecciones: copia(estado.datos) };
+    },
+    /** Sube un respaldo (formato de migrar.html). No borra nada: agrega o reemplaza documento por documento. */
+    importar: function (respaldo, alAvanzar) {
+      var cols = (respaldo && respaldo.colecciones) || {};
+      var ops = [];
+      Object.keys(cols).forEach(function (c) {
+        Object.keys(cols[c] || {}).forEach(function (id) { ops.push({ tipo: 'set', col: c, id: id, data: cols[c][id], merge: false }); });
+      });
+      var hechos = 0;
+      var siguiente = function () {
+        if (hechos >= ops.length) return Promise.resolve(ops.length);
+        // Lotes de hasta ~3 MB: algunas planificaciones pesan más de 500 KB
+        var lote = [], peso = 0;
+        for (var i = hechos; i < ops.length && lote.length < 60; i++) {
+          var n = JSON.stringify(ops[i].data).length;
+          if (lote.length && peso + n > 3000000) break;
+          lote.push(ops[i]); peso += n;
+        }
+        return llamar({ accion: 'escribir', ops: lote }).then(function () {
+          lote.forEach(aplicarLocal);
+          hechos += lote.length;
+          if (alAvanzar) alAvanzar(hechos, ops.length);
+          return siguiente();
+        });
+      };
+      return siguiente().then(function (n) { guardarCache(); notificar(null); return n; }, function (e) { throw new Error(e.message); });
+    }
+  };
+
+  // Lo mínimo de "firebase" que la plataforma usa
+  window.firebase = {
+    apps: [true],
+    initializeApp: function () { },
+    firestore: Object.assign(function () { return db; }, {
+      FieldValue: {
+        arrayUnion: function () { return { __op: 'arrayUnion', valores: Array.prototype.slice.call(arguments) }; },
+        arrayRemove: function () { return { __op: 'arrayRemove', valores: Array.prototype.slice.call(arguments) }; }
+      }
+    }),
+    auth: function () { return { signInAnonymously: function () { return Promise.resolve(); }, signInWithCustomToken: function () { return Promise.resolve(); } }; }
+  };
+
+  estado.listo = cargarTodo();
+  setInterval(traerCambios, INTERVALO);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) traerCambios(); });
+  window.addEventListener('online', function () { vaciarCola().then(traerCambios); });
+})();
+
+</script>
 
     <!-- HTML2PDF para exportación a PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <link rel="stylesheet" href="css/tokens.css?v=20261130c">
-    <link rel="stylesheet" href="css/app.css?v=20261130c">
+    <style>/* css/tokens.css */
+/* Hallmark · v2.0.0 · theme: custom "Pizarra Nacional" (by request: innovative, in the spirit of public-education and planning tools, no brand copied) · genre: playful · shape: app screen · scope: app · redesign: full (shell, navigation, the teacher desk, every control through tokens) · signature: the teacher's course cards, each subject in its own colour, over the status ledger · built: the project */
+/* critique: the slate version was correct and cold; this keeps one institutional blue for action, a national red for alerts and highlights, and gives every subject its own colour so a teacher finds a course by colour before reading */
+/* waive 30a (emoji in kept content strings): the redesign keeps every word; the shell and the desk carry icons, inner modules still hold some emoji the owner can replace */
+
+:root {
+  /* Superficies claras y limpias */
+  --color-paper: oklch(97% 0.010 250);
+  --color-paper-2: oklch(94.5% 0.016 250);
+  --color-paper-3: oklch(90% 0.022 250);
+  --color-sheet: oklch(99.6% 0.002 250);
+  --color-ink: oklch(24% 0.060 260);
+  --color-ink-2: oklch(32% 0.045 260);
+  --color-muted: oklch(50% 0.030 258);
+  --color-rule: oklch(90% 0.018 250);
+  --color-rule-2: oklch(40% 0.080 260);
+
+  /* Azul institucional para acción; rojo nacional para alertas y realces */
+  --color-accent: oklch(50% 0.190 258);
+  --color-accent-2: oklch(43% 0.180 260);
+  --color-accent-soft: oklch(94% 0.040 255);
+  --color-accent-ink: oklch(99.5% 0.003 250);
+  --color-focus: oklch(58% 0.200 255);
+  --color-rojo: oklch(56% 0.210 25);
+  --color-nav: oklch(30% 0.110 262);
+  --color-nav-2: oklch(36% 0.130 260);
+
+  /* Estados */
+  --color-ok: oklch(55% 0.140 155);
+  --color-warn: oklch(72% 0.150 75);
+  --color-danger: oklch(56% 0.200 25);
+  --color-scrim: oklch(22% 0.060 260 / 0.50);
+  --color-on-ink-rule: oklch(100% 0 0 / 0.14);
+  --color-on-ink-hover: oklch(100% 0 0 / 0.10);
+  --color-on-ink-press: oklch(100% 0 0 / 0.18);
+  --color-on-ink-soft: oklch(88% 0.040 255);
+  /* Velo sobre las fotos de la portada (para leer el texto) */
+  --color-velo-1: oklch(26% 0.110 262 / 0.62);
+  --color-velo-2: oklch(20% 0.090 262 / 0.88);
+  --color-marco: oklch(100% 0 0 / 0.85);
+
+  /* Colores de asignatura (tarjetas de curso) */
+  --sub-azul: oklch(55% 0.170 255);   --sub-azul-bg: oklch(95% 0.035 255);
+  --sub-rojo: oklch(57% 0.190 25);    --sub-rojo-bg: oklch(95.5% 0.030 25);
+  --sub-ambar: oklch(66% 0.150 65);   --sub-ambar-bg: oklch(96% 0.045 80);
+  --sub-verde: oklch(56% 0.140 155);  --sub-verde-bg: oklch(95.5% 0.040 155);
+  --sub-uva: oklch(52% 0.170 305);    --sub-uva-bg: oklch(95.5% 0.035 305);
+  --sub-rosa: oklch(60% 0.180 355);   --sub-rosa-bg: oklch(96% 0.030 355);
+  --sub-turquesa: oklch(58% 0.110 200); --sub-turquesa-bg: oklch(95.5% 0.035 200);
+  --sub-naranjo: oklch(64% 0.170 45); --sub-naranjo-bg: oklch(96% 0.040 55);
+
+  /* Tipografía */
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.266rem;
+  --text-2xl: 1.424rem;
+  --text-3xl: 1.75rem;
+
+  --radius-card: 16px;
+  --radius-pill: 10px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: 0 1px 2px oklch(30% 0.060 260 / 0.06), 0 8px 24px -12px oklch(30% 0.080 260 / 0.18);
+  --shadow-lift: 0 2px 4px oklch(30% 0.060 260 / 0.08), 0 16px 32px -14px oklch(30% 0.080 260 / 0.28);
+
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Escalas que usa Tailwind: cada familia apunta a un significado */
+  /* neutro: slate, gray, zinc, stone, neutral */
+  --n-50: oklch(98% 0.006 250); --n-100: oklch(95.5% 0.012 250); --n-200: oklch(91% 0.018 250); --n-300: oklch(84% 0.024 252);
+  --n-400: oklch(70% 0.030 255); --n-500: oklch(57% 0.032 257); --n-600: oklch(48% 0.035 258); --n-700: oklch(40% 0.040 260);
+  --n-800: oklch(32% 0.045 260); --n-900: oklch(25% 0.055 262); --n-950: oklch(19% 0.055 262);
+  /* marino: teal, cyan (títulos y barras: azul profundo) */
+  --m-50: oklch(96.5% 0.020 252); --m-100: oklch(93% 0.040 252); --m-200: oklch(86% 0.070 254); --m-300: oklch(77% 0.100 255);
+  --m-400: oklch(66% 0.140 256); --m-500: oklch(55% 0.160 258); --m-600: oklch(47% 0.150 260); --m-700: oklch(40% 0.140 261);
+  --m-800: oklch(34% 0.125 262); --m-900: oklch(29% 0.105 262); --m-950: oklch(22% 0.080 262);
+  /* acción: orange (el naranjo de antes pasa a ser el azul institucional) */
+  --a-50: oklch(97% 0.018 255); --a-100: oklch(94% 0.040 255); --a-200: oklch(88% 0.075 255); --a-300: oklch(79% 0.120 256);
+  --a-400: oklch(67% 0.170 257); --a-500: oklch(57% 0.195 258); --a-600: oklch(50% 0.190 258); --a-700: oklch(43% 0.180 260);
+  --a-800: oklch(37% 0.155 261); --a-900: oklch(31% 0.125 262); --a-950: oklch(23% 0.090 262);
+  /* realce: pink, rose, fuchsia, red (rojo nacional) */
+  --r-50: oklch(97% 0.016 25); --r-100: oklch(94% 0.035 25); --r-200: oklch(88% 0.070 25); --r-300: oklch(79% 0.120 25);
+  --r-400: oklch(68% 0.175 25); --r-500: oklch(61% 0.205 25); --r-600: oklch(55% 0.205 25); --r-700: oklch(48% 0.185 25);
+  --r-800: oklch(41% 0.155 25); --r-900: oklch(34% 0.120 25); --r-950: oklch(25% 0.085 25);
+  /* información: blue, sky, indigo (celeste) */
+  --i-50: oklch(97% 0.018 230); --i-100: oklch(94% 0.040 230); --i-200: oklch(88% 0.075 232); --i-300: oklch(80% 0.110 234);
+  --i-400: oklch(70% 0.140 236); --i-500: oklch(61% 0.150 240); --i-600: oklch(53% 0.150 243); --i-700: oklch(46% 0.135 246);
+  --i-800: oklch(39% 0.115 248); --i-900: oklch(33% 0.095 250); --i-950: oklch(25% 0.070 252);
+  /* uva: purple, violet (solo para asignaturas y electivos, nunca en degradado con azul) */
+  --u-50: oklch(97% 0.015 305); --u-100: oklch(94% 0.035 305); --u-200: oklch(88% 0.065 305); --u-300: oklch(79% 0.105 305);
+  --u-400: oklch(68% 0.145 305); --u-500: oklch(58% 0.170 305); --u-600: oklch(51% 0.170 305); --u-700: oklch(44% 0.155 305);
+  --u-800: oklch(38% 0.130 305); --u-900: oklch(32% 0.100 305); --u-950: oklch(24% 0.075 305);
+  /* logrado: green, emerald, lime */
+  --g-50: oklch(97% 0.022 155); --g-100: oklch(94% 0.045 155); --g-200: oklch(88% 0.080 155); --g-300: oklch(80% 0.115 155);
+  --g-400: oklch(70% 0.140 155); --g-500: oklch(62% 0.150 155); --g-600: oklch(54% 0.140 155); --g-700: oklch(46% 0.120 155);
+  --g-800: oklch(39% 0.095 155); --g-900: oklch(32% 0.070 155); --g-950: oklch(24% 0.050 155);
+  /* atención: yellow, amber */
+  --w-50: oklch(98% 0.030 90); --w-100: oklch(95.5% 0.065 90); --w-200: oklch(91.5% 0.110 88); --w-300: oklch(87% 0.140 85);
+  --w-400: oklch(81% 0.155 80); --w-500: oklch(75% 0.160 74); --w-600: oklch(65% 0.150 66); --w-700: oklch(55% 0.130 60);
+  --w-800: oklch(46% 0.105 56); --w-900: oklch(38% 0.085 54); --w-950: oklch(28% 0.060 54);
+}
+
+</style>
+    <style>/* css/app.css */
+/* Hallmark · see tokens.css for the stamp */
+
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 { color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
+.cifra, .tabular-nums { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+
+/* Etiquetas en minúscula normal: nada de mayúsculas espaciadas */
+#root .uppercase { text-transform: none; }
+#root [class*="tracking-"] { letter-spacing: normal; }
+
+/* Las transiciones solo mueven color, opacidad y transformación */
+#root .transition-all, #root .transition, #root .transition-colors {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: var(--dur-short);
+  transition-timing-function: var(--ease);
+}
+#root .transition-transform { transition-duration: var(--dur-short); }
+
+/* Foco visible e inmediato en todo lo que se puede usar */
+:where(a, button, input, select, textarea, summary, [tabindex], label:has(input)):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+:where(input, select, textarea):focus { border-color: var(--color-accent); outline: none; }
+:where(input, select, textarea):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
+button:disabled { cursor: not-allowed; }
+
+/* Tablas con números alineados */
+#root table { border-collapse: collapse; }
+#root th { font-weight: 600; }
+
+/* Animaciones breves; nada se mueve si la persona lo pidió */
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes surgir { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes girar { to { transform: rotate(360deg); } }
+.animate-fade-in { animation: aparecer var(--dur-short) var(--ease) backwards; }
+.animate-pop-in { animation: surgir var(--dur-short) var(--ease) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .animate-pulse, .animate-spin { animation: none !important; }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-paper-2); }
+::-webkit-scrollbar-thumb { background: var(--color-paper-3); border: 2px solid var(--color-paper-2); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* Ventanas emergentes */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: var(--color-scrim);
+  display: flex; justify-content: center; align-items: center;
+}
+.loader-overlay {
+  position: fixed; inset: 0; z-index: 50; background: var(--color-paper);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
+  font-family: var(--font-body); color: var(--color-muted);
+}
+.spinner { border: 3px solid var(--color-paper-3); border-top-color: var(--color-accent); border-radius: 50%; width: 36px; height: 36px; animation: girar 0.9s linear infinite; }
+
+@media print { .no-print, .no-print-pdf { display: none !important; } }
+
+/* Tarjetas de clase en la planificación (también se usan al imprimir) */
+.pdf-session-card { border: 1px solid var(--color-rule); border-radius: var(--radius-card); margin-bottom: 20px; overflow: hidden; page-break-inside: avoid; background: var(--color-sheet); }
+.pdf-session-header { background: var(--color-paper-2); padding: 10px 15px; border-bottom: 1px solid var(--color-rule); display: flex; justify-content: space-between; align-items: center; }
+.pdf-session-title { font-weight: 600; color: var(--color-ink); font-size: 11pt; }
+.pdf-session-body { padding: 15px; font-size: 10pt; }
+.pdf-grid-row { display: flex; border-bottom: 1px solid var(--color-rule); }
+.pdf-grid-row:last-child { border-bottom: none; }
+.pdf-cell-label { width: 120px; background: var(--color-paper-2); padding: 8px; font-weight: 600; color: var(--color-muted); font-size: 9pt; border-right: 1px solid var(--color-rule); }
+.pdf-cell-content { flex: 1; padding: 8px; color: var(--color-ink-2); }
+
+/* ===== Estructura: menú lateral azul, contenido claro ===== */
+.franja-pais { height: 4px; background: linear-gradient(90deg, var(--color-accent) 0 33.3%, var(--color-sheet) 33.3% 66.6%, var(--color-rojo) 66.6% 100%); }
+
+.shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+.shell__nav {
+  width: 16.5rem; flex: none; background: var(--color-nav); color: var(--color-sheet);
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; height: 100dvh;
+}
+.shell__marca { display: flex; gap: 12px; align-items: center; padding: 20px 18px 16px; }
+.shell__marca img, .shell__escudo { width: 44px; height: 44px; object-fit: contain; flex: none; border-radius: 12px; background: var(--color-sheet); padding: 4px; box-sizing: border-box; }
+.shell__escudo { display: grid; place-items: center; color: var(--color-accent); }
+.shell__colegio { font: 700 var(--text-sm)/1.25 var(--font-display); color: var(--color-sheet); }
+.shell__rol { font-size: var(--text-xs); color: var(--color-on-ink-soft); }
+.shell__persona { margin: 0 12px; padding: 12px; border-radius: 14px; background: var(--color-nav-2); font-size: var(--text-xs); color: var(--color-on-ink-soft); display: flex; gap: 10px; align-items: center; }
+.shell__persona strong { display: block; color: var(--color-sheet); font-weight: 700; font-size: var(--text-sm); line-height: 1.25; }
+.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 800 var(--text-sm)/1 var(--font-display); background: var(--color-rojo); color: var(--color-sheet); }
+.shell__menu { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.shell__grupo { font-size: var(--text-xs); color: var(--color-on-ink-soft); padding: 16px 10px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--color-sheet);
+  font: 600 var(--text-sm)/1.2 var(--font-body); text-align: left; cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease);
+}
+.nav-item svg { opacity: 0.85; }
+.nav-item:hover { background: var(--color-on-ink-hover); }
+.nav-item:active { background: var(--color-on-ink-press); }
+.nav-item[aria-current="page"] { background: var(--color-sheet); color: var(--color-nav); }
+.nav-item[aria-current="page"] svg { color: var(--color-accent); opacity: 1; }
+.nav-item:focus-visible { outline: 2px solid var(--color-sheet); outline-offset: 1px; }
+.shell__pie { padding: 10px 12px 14px; border-top: 1px solid var(--color-on-ink-rule); display: flex; flex-direction: column; gap: 2px; }
+
+.shell__principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shell__barra {
+  display: none; position: sticky; top: 0; z-index: 40; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; background: var(--color-nav); color: var(--color-sheet);
+}
+.shell__contenido { flex: 1; width: 100%; max-width: 92rem; margin: 0 auto; padding: 28px 32px 40px; box-sizing: border-box; }
+.shell__fondo { display: none; }
+
+@media (max-width: 60rem) {
+  .shell__nav { position: fixed; inset: 0 auto 0 0; z-index: 70; transform: translateX(-100%); transition: transform var(--dur-short) var(--ease); }
+  .shell[data-menu="abierto"] .shell__nav { transform: none; }
+  .shell[data-menu="abierto"] .shell__fondo { display: block; position: fixed; inset: 0; z-index: 65; background: var(--color-scrim); }
+  .shell__barra { display: flex; }
+  .shell__contenido { padding: 16px 12px 32px; }
+}
+
+.boton-icono {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px;
+  background: transparent; color: inherit; cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease);
+}
+.boton-icono:hover { background: var(--color-on-ink-hover); }
+.boton-icono:active { background: var(--color-on-ink-press); }
+
+/* Estado de la conexión con el servidor */
+.estado-servidor { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--color-on-ink-soft); padding: 6px 12px; }
+.estado-servidor svg { flex: none; }
+.estado-servidor[data-estado="ok"] svg { color: var(--g-300); }
+.estado-servidor[data-estado="pendiente"] { color: var(--w-300); }
+.estado-servidor[data-estado="error"] { color: var(--r-200); }
+
+/* Pestañas agrupadas (escritorio docente y gestión) */
+.pestanas { display: flex; flex-wrap: wrap; gap: 16px 28px; }
+.pestanas__grupo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pestanas__titulo { font-size: var(--text-xs); font-weight: 700; color: var(--color-muted); }
+.pestanas__fila { display: flex; flex-wrap: wrap; gap: 6px; }
+.pestana {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px;
+  border: 1px solid var(--color-rule); border-radius: 999px; background: var(--color-sheet);
+  font: 600 var(--text-sm)/1.2 var(--font-body); color: var(--color-ink-2); cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease), transform var(--dur-micro) var(--ease);
+}
+.pestana svg { color: var(--color-accent); }
+.pestana:hover { border-color: var(--a-300); background: var(--color-accent-soft); }
+.pestana:active { transform: scale(0.98); }
+.pestana[aria-selected="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.pestana[aria-selected="true"] svg { color: var(--color-accent-ink); }
+.pestana:disabled { opacity: 0.5; }
+
+/* Panel: superficie blanca con sombra suave */
+.panel { background: var(--color-sheet); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 22px; }
+
+/* Saludo del escritorio */
+.saludo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.saludo h2 { font: 800 var(--text-3xl)/1.15 var(--font-display); color: var(--color-ink); margin: 0; letter-spacing: -0.01em; }
+.saludo p { margin: 4px 0 0; color: var(--color-muted); }
+.fecha-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--color-sheet); box-shadow: var(--shadow-card); font-weight: 600; font-size: var(--text-sm); color: var(--color-ink-2); }
+.fecha-chip svg { color: var(--color-rojo); }
+
+/* Cifras del avance */
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; }
+.cifra-caja { background: var(--color-paper); border-radius: 14px; padding: 14px 16px; }
+.cifra-caja dt { font-size: var(--text-sm); color: var(--color-muted); font-weight: 600; }
+.cifra-caja dd { margin: 4px 0 0; font: 800 var(--text-2xl)/1.1 var(--font-display); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.cifra-caja[data-tono="alerta"] dd { color: var(--color-rojo); }
+.cifra-caja[data-tono="ok"] dd { color: var(--color-ok); }
+
+/* Tarjetas de curso con el color de la asignatura */
+.cursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 14px; }
+.curso {
+  --c: var(--sub-azul); --c-bg: var(--sub-azul-bg);
+  position: relative; display: flex; flex-direction: column; gap: 10px; text-align: left; cursor: pointer;
+  padding: 16px; border-radius: var(--radius-card); border: 2px solid transparent; background: var(--color-sheet);
+  box-shadow: var(--shadow-card); font-family: var(--font-body); color: var(--color-ink);
+  transition: transform var(--dur-short) var(--ease), box-shadow var(--dur-short) var(--ease), border-color var(--dur-micro) var(--ease);
+}
+.curso:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.curso:active { transform: translateY(0); }
+.curso[aria-pressed="true"] { border-color: var(--c); }
+.curso__cabeza { display: flex; align-items: center; gap: 12px; }
+.curso__icono { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--c-bg, var(--sub-azul-bg)); color: var(--c, var(--sub-azul)); }
+.curso__asignatura { font: 700 var(--text-base)/1.25 var(--font-display); }
+.curso__nivel { font-size: var(--text-sm); color: var(--color-muted); }
+.curso__barra { height: 6px; border-radius: 999px; background: var(--c-bg); overflow: hidden; }
+.curso__barra span { display: block; height: 100%; width: 100%; background: var(--c); transform-origin: left; }
+.curso__pie { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--color-muted); font-weight: 600; }
+.curso__marca { position: absolute; top: 12px; right: 12px; color: var(--c); }
+[data-color="azul"] { --c: var(--sub-azul); --c-bg: var(--sub-azul-bg); }
+[data-color="rojo"] { --c: var(--sub-rojo); --c-bg: var(--sub-rojo-bg); }
+[data-color="ambar"] { --c: var(--sub-ambar); --c-bg: var(--sub-ambar-bg); }
+[data-color="verde"] { --c: var(--sub-verde); --c-bg: var(--sub-verde-bg); }
+[data-color="uva"] { --c: var(--sub-uva); --c-bg: var(--sub-uva-bg); }
+[data-color="rosa"] { --c: var(--sub-rosa); --c-bg: var(--sub-rosa-bg); }
+[data-color="turquesa"] { --c: var(--sub-turquesa); --c-bg: var(--sub-turquesa-bg); }
+[data-color="naranjo"] { --c: var(--sub-naranjo); --c-bg: var(--sub-naranjo-bg); }
+
+/* En celular, lo que se queda fijo arriba no debe quedar tapado por la barra */
+#root .shell__principal .sticky.top-0 { top: 66px; }
+@media (max-width: 60rem) { #root .shell__principal .sticky.top-0 { top: 60px; } }
+/* Selector del año de trabajo (menú lateral) */
+.anio-trabajo { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 8px 12px; border-radius: 12px; background: var(--color-nav-2); color: var(--color-sheet); font: 600 var(--text-sm)/1.2 var(--font-body); }
+.anio-trabajo span { flex: 1; }
+.anio-trabajo select { font: 800 var(--text-sm)/1 var(--font-body); color: var(--color-nav); background: var(--color-sheet); border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+.anio-trabajo select:focus-visible { outline: 2px solid var(--color-sheet); outline-offset: 2px; }
+
+/* ===== Barra superior (siempre visible): menú, sección y año de trabajo ===== */
+.shell__barra {
+  display: flex; position: sticky; top: 0; z-index: 40; align-items: center; gap: 12px;
+  padding: 10px 24px 10px 14px; background: var(--color-sheet); color: var(--color-ink);
+  box-shadow: 0 1px 0 var(--color-rule), 0 6px 18px -14px oklch(30% 0.080 260 / 0.35);
+}
+.shell__barra .boton-icono:hover { background: var(--color-paper-2); }
+.shell__barra .boton-icono:active { background: var(--color-paper-3); }
+.shell__titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.shell__seccion { font: 800 var(--text-lg)/1.2 var(--font-display); color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell__subtitulo { font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell__salir-barra { display: none; }
+
+.anio-trabajo {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 14px; border-radius: 999px;
+  background: var(--color-accent-soft); color: var(--color-accent-2); font: 700 var(--text-sm)/1 var(--font-body);
+}
+.anio-trabajo span { flex: none; }
+.anio-trabajo select {
+  font: 800 var(--text-base)/1 var(--font-body); color: var(--color-accent-ink); background: var(--color-accent);
+  border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer;
+}
+.anio-trabajo select:hover { background: var(--color-accent-2); }
+.anio-trabajo select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Menú lateral plegado: solo íconos (en computador) */
+@media (min-width: 60.0625rem) {
+  .shell[data-nav="plegado"] .shell__nav { width: 5rem; }
+  .shell[data-nav="plegado"] .shell__marca { justify-content: center; padding-inline: 8px; }
+  .shell[data-nav="plegado"] .shell__marca > div,
+  .shell[data-nav="plegado"] .shell__persona > span:not(.avatar),
+  .shell[data-nav="plegado"] .shell__grupo,
+  .shell[data-nav="plegado"] .nav-item > span,
+  .shell[data-nav="plegado"] .estado-servidor > span { display: none; }
+  .shell[data-nav="plegado"] .shell__persona { justify-content: center; margin-inline: 8px; padding: 10px 0; }
+  .shell[data-nav="plegado"] .nav-item, .shell[data-nav="plegado"] .estado-servidor { justify-content: center; }
+  .shell[data-nav="plegado"] .shell__menu, .shell[data-nav="plegado"] .shell__pie { padding-inline: 10px; }
+}
+@media (max-width: 60rem) {
+  .shell__barra { padding: 8px 10px; gap: 8px; }
+  .shell__salir-barra { display: inline-grid; }
+  .anio-trabajo { padding-left: 10px; }
+  .anio-trabajo__texto { display: none; }
+  .shell__subtitulo { display: none; }
+}
+
+/* ===== Interior: formularios, tablas y tarjetas más amables ===== */
+#root .shell__contenido :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  border-radius: 10px; border-color: var(--color-rule); background-color: var(--color-sheet);
+  transition: border-color var(--dur-micro) var(--ease), box-shadow var(--dur-micro) var(--ease);
+}
+#root .shell__contenido :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover { border-color: var(--n-400); }
+#root .shell__contenido :where(input, select, textarea):focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+#root .shell__contenido :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--color-accent); }
+#root .shell__contenido table thead th { color: var(--color-ink-2); }
+#root .shell__contenido table tbody tr { transition: background-color var(--dur-micro) var(--ease); }
+#root .shell__contenido table tbody tr:hover { background-color: var(--color-paper); }
+#root .shell__contenido :where(.rounded-xl, .rounded-2xl).border { border-color: var(--color-rule); }
+#root .shell__contenido h3, #root .shell__contenido h4 { letter-spacing: -0.005em; }
+#root .shell__contenido button:not(:disabled):active { transform: scale(0.98); }
+
+/* ===== Portada animada (pantalla de ingreso) ===== */
+.portada { overflow: hidden; isolation: isolate; min-height: 100vh; min-height: 100dvh; }
+.portada--fotos { background: var(--color-nav); }
+.portada__fondo {
+  position: absolute; inset: -40px; z-index: 0; background-size: cover; background-position: center;
+  filter: blur(22px) saturate(1.15); transform: scale(1.08);
+  transition: opacity 1400ms var(--ease);
+}
+.portada__velo { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--color-velo-1), var(--color-velo-2)); }
+.portada__marco { width: min(100%, 30rem); border-radius: 22px; padding: 6px; background: var(--color-marco); box-shadow: var(--shadow-lift); margin-bottom: 28px; }
+.mosaico {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
+  aspect-ratio: 16 / 10; border-radius: 17px; overflow: hidden;
+}
+.mosaico__pieza {
+  display: block; background-size: 600% 400%; background-repeat: no-repeat;
+  transform: scale(1.015); /* superposición mínima: sin líneas entre cuadros */
+  animation: armar-pieza 950ms var(--ease) backwards; animation-delay: var(--d);
+}
+@keyframes armar-pieza {
+  from { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5); }
+  to { opacity: 1; transform: scale(1.015); }
+}
+.portada__controles { display: flex; align-items: center; gap: 8px; margin: -14px 0 24px; }
+.portada__punto { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: var(--color-on-ink-press); cursor: pointer; transition: transform var(--dur-micro) var(--ease), background-color var(--dur-micro) var(--ease); }
+.portada__punto:hover { transform: scale(1.25); background: var(--color-on-ink-soft); }
+.portada__punto[aria-current="true"] { background: var(--color-sheet); transform: scale(1.2); }
+.portada__pausa { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; border-radius: 50%; border: 1px solid var(--color-on-ink-rule); background: var(--color-on-ink-hover); color: var(--color-sheet); cursor: pointer; }
+.portada__pausa:hover { background: var(--color-on-ink-press); }
+.portada__punto:focus-visible, .portada__pausa:focus-visible { outline: 2px solid var(--color-sheet); outline-offset: 2px; }
+@media (max-width: 47.9375rem) { .portada { min-height: auto; } .portada__marco { margin-bottom: 20px; } }
+@media (prefers-reduced-motion: reduce) { .mosaico__pieza { animation: none; } .portada__fondo { transition: none; } }
+
+/* ===== Herramientas del curso al costado, con un color por tipo de trabajo ===== */
+.espacio-curso { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
+.herramientas {
+  position: sticky; top: 80px; display: flex; flex-direction: column; gap: 14px;
+  background: var(--color-sheet); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 14px 10px;
+  max-height: calc(100dvh - 100px); overflow-y: auto;
+}
+.herramientas__grupo { display: flex; flex-direction: column; gap: 2px; }
+.herramientas__titulo { font-size: var(--text-xs); font-weight: 700; color: var(--c, var(--color-muted)); padding: 0 8px 4px; }
+.herramienta {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 8px;
+  border: 0; border-radius: 12px; background: transparent; text-align: left; cursor: pointer;
+  font: 600 var(--text-sm)/1.2 var(--font-body); color: var(--color-ink-2);
+  transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease);
+}
+.herramienta__icono { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--c-bg, var(--sub-azul-bg)); color: var(--c, var(--sub-azul)); }
+.herramienta:hover { background: var(--c-bg, var(--color-paper)); color: var(--color-ink); }
+.herramienta:active { transform: scale(0.98); }
+.herramienta[aria-current="page"] { background: var(--c, var(--color-accent)); color: var(--color-accent-ink); }
+.herramienta[aria-current="page"] .herramienta__icono { background: var(--color-on-ink-press); color: var(--color-accent-ink); }
+.herramienta:focus-visible { outline: 2px solid var(--c, var(--color-focus)); outline-offset: 2px; }
+@media (max-width: 75rem) { .espacio-curso { grid-template-columns: 4.25rem minmax(0, 1fr); } .herramienta__texto, .herramientas__titulo { display: none; } .herramienta { justify-content: center; padding: 6px 0; } .herramientas { padding: 10px 8px; } }
+@media (max-width: 47.9375rem) {
+  .espacio-curso { grid-template-columns: minmax(0, 1fr); }
+  .herramientas { position: static; max-height: none; flex-direction: row; overflow-x: auto; padding: 8px; gap: 8px; }
+  .herramientas__grupo { flex-direction: row; }
+  .herramienta { width: auto; }
+}
+
+/* ===== Portada a pantalla completa (sin desplazar) ===== */
+/* Todo se mide contra el alto de la ventana: la foto, el título y los espacios se achican
+   antes de que algo quede cortado. En pantallas muy bajas la foto se oculta. */
+@media (min-width: 48rem) {
+  .ingreso { height: 100vh; height: 100dvh; overflow: hidden; }
+  .ingreso > .portada { min-height: 0; height: 100%; padding: clamp(16px, 3.5vh, 44px) clamp(24px, 3.5vw, 48px); }
+  .ingreso > .ingreso__lado { height: 100%; overflow-y: auto; padding-block: clamp(12px, 3vh, 48px); }
+  .portada__marco {
+    /* alto disponible para la foto = ventana menos el texto de la columna (≈ 430 px) */
+    width: min(100%, 30rem, calc((100dvh - 430px) * 1.6));
+    margin-bottom: clamp(10px, 2vh, 24px);
+  }
+  .portada__controles { margin: -6px 0 clamp(8px, 1.6vh, 20px); }
+  .portada h1 { font-size: clamp(1.6rem, min(4.2vh, 3.1vw), 2.9rem); }
+  .portada .portada__logo { width: clamp(48px, 8vh, 80px); height: clamp(48px, 8vh, 80px); }
+  .portada__accion { margin-top: clamp(12px, 3vh, 32px); }
+  .ingreso__titulo { font-size: clamp(1.5rem, 4vh, 1.875rem); }
+  .ingreso__intro { margin-bottom: clamp(10px, 2.4vh, 24px); }
+  .ingreso__perfil { padding-block: clamp(6px, 1.2vh, 12px); }
+  .ingreso .ingreso__perfil-icono { width: clamp(34px, 5.4vh, 44px); height: clamp(34px, 5.4vh, 44px); }
+  .ingreso .ingreso__perfil { padding-block: clamp(6px, 1.2vh, 12px); }
+  .ingreso .ingreso__titulo { font-size: clamp(1.5rem, 4vh, 1.875rem); }
+}
+@media (min-width: 48rem) and (max-height: 700px) {
+  .ingreso__desc { display: none; }
+}
+@media (min-width: 48rem) and (max-height: 540px) {
+  .portada__marco, .portada__controles { display: none; }
+}
+@media (min-width: 48rem) and (max-height: 560px) {
+  .portada__nota, .ingreso__google-nota { display: none; }
+}
+
+/* ===== Acceso y correos ===== */
+.paso-numero { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 800; }
+.correo-vista { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-sheet); box-shadow: var(--shadow-card); overflow: hidden; }
+.correo-vista__cabecera { padding: 12px 16px; background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink); display: grid; gap: 2px; }
+.correo-vista__cabecera span { color: var(--color-muted); display: inline-block; min-width: 3.75rem; }
+.correo-vista__cuerpo { padding: 16px; white-space: pre-wrap; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink); max-height: 30rem; overflow-y: auto; }
+
+/* ===== Pestañas de gestión con color por grupo y más redondeadas ===== */
+.pestana--color { border-radius: 999px; background: var(--c-bg, var(--color-accent-soft)); border-color: color-mix(in oklch, var(--c, var(--color-accent)) 28%, transparent); color: var(--color-ink); }
+.pestana--color svg { color: var(--c, var(--color-accent)); }
+.pestana--color:hover { background: color-mix(in oklch, var(--c, var(--color-accent)) 16%, var(--color-sheet)); border-color: var(--c, var(--color-accent)); }
+.pestana--color[aria-selected="true"] { background: var(--c, var(--color-accent)); border-color: var(--c, var(--color-accent)); color: var(--color-accent-ink); box-shadow: 0 6px 16px -8px var(--c, var(--color-accent)); }
+.pestana--color[aria-selected="true"] svg { color: var(--color-accent-ink); }
+.pestanas__grupo--color .pestanas__titulo { display: inline-flex; align-items: center; gap: 8px; color: var(--c); }
+.pestanas__grupo--color .pestanas__titulo::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
+/* Encabezados fijos dentro de una caja con su propio desplazamiento: van pegados arriba de la caja,
+   no debajo de la barra superior de la página. */
+#root .shell__principal [class*="overflow-y-auto"] .sticky.top-0,
+#root .shell__principal [class*="overflow-auto"] .sticky.top-0 { top: 0; }
+
+</style>
 </head>
 <body>
 
@@ -11446,13 +12444,13 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                    <div className="pestanas mt-4" role="tablist" aria-label="Secciones de gestión">
                        <div className="pestanas__fila">
                            {[
-                               { id: 'monitoreo', texto: 'Monitoreo', icono: 'ListChecks' },
-                               !isCoordinator && { id: 'gestion', texto: 'Administración académica', icono: 'Settings2' },
-                               { id: 'reportes', texto: 'Reportes', icono: 'FileText' },
-                               { id: 'estadisticas', texto: 'Estadísticas', icono: 'PieChart' },
-                               { id: 'config', texto: 'Configuración', icono: 'Settings' }
+                               { id: 'monitoreo', texto: 'Monitoreo', icono: 'ListChecks', color: 'turquesa' },
+                               !isCoordinator && { id: 'gestion', texto: 'Administración académica', icono: 'Settings2', color: 'azul' },
+                               { id: 'reportes', texto: 'Reportes', icono: 'FileText', color: 'naranjo' },
+                               { id: 'estadisticas', texto: 'Estadísticas', icono: 'PieChart', color: 'verde' },
+                               { id: 'config', texto: 'Configuración', icono: 'Settings', color: 'uva' }
                            ].filter(Boolean).map(t => (
-                               <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="pestana" onClick={() => setTab(t.id)}>
+                               <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="pestana pestana--color" data-color={t.color} onClick={() => setTab(t.id)}>
                                    <LucideIcon iconName={t.icono} size={16}/> {t.texto}
                                </button>
                            ))}
@@ -11511,36 +12509,36 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                    <div>
                     <div className="pestanas mb-6" role="tablist" aria-label="Administración académica">
                         {[
-                            { grupo: 'Día a día', items: [
+                            { grupo: 'Día a día', color: 'naranjo', items: [
                                 ['aprobaciones', 'Aprobar evaluaciones', 'CheckSquare'],
                                 ['materiales', 'Fotocopias e insumos', 'Printer'],
                                 ['req_especiales', 'Salidas y requerimientos', 'Bus'],
                                 ['reporte_ia', 'Informe de resultados', 'Brain']
                             ]},
-                            { grupo: 'Estructura del año', items: [
+                            { grupo: 'Estructura del año', color: 'azul', items: [
                                 ['anios', 'Años de trabajo', 'CalendarRange'],
                                 ['carga', 'Carga académica', 'UserCheck'],
                                 ['crear', 'Usuarios, cursos y asignaturas', 'Users'],
                                 ['base_curricular', 'Base curricular', 'Library'],
                                 ['folios', 'Folios', 'Hash']
                             ]},
-                            { grupo: 'Calendario y reglas', items: [
+                            { grupo: 'Calendario y reglas', color: 'verde', items: [
                                 ['calendario', 'Calendario escolar', 'CalendarDays'],
                                 ['bloqueos', 'Días bloqueados', 'CalendarX'],
                                 ['config_evaluaciones', 'Límites de evaluación', 'SlidersHorizontal']
                             ]},
-                            { grupo: 'Sello institucional', items: [
+                            { grupo: 'Sello institucional', color: 'uva', items: [
                                 ['sellos', 'Sellos', 'Award'],
                                 ['instrumentos', 'Instrumentos', 'ClipboardList'],
                                 ['glosario_config', 'Glosario 6C', 'Book'],
                                 (user.depto === 'PIE' || user.role === ROLES.UTP || user.role === ROLES.ADMIN || user.role === ROLES.COORDINADOR) && ['gestion_pie', 'Reporte PIE', 'HeartHandshake']
                             ].filter(Boolean) }
                         ].map(g => (
-                            <div key={g.grupo} className="pestanas__grupo">
+                            <div key={g.grupo} className="pestanas__grupo pestanas__grupo--color" data-color={g.color}>
                                 <span className="pestanas__titulo">{g.grupo}</span>
                                 <div className="pestanas__fila">
                                     {g.items.map(([id, texto, icono]) => (
-                                        <button key={id} type="button" role="tab" aria-selected={gestionTab === id} className="pestana" onClick={() => setGestionTab(id)}>
+                                        <button key={id} type="button" role="tab" aria-selected={gestionTab === id} className="pestana pestana--color" onClick={() => setGestionTab(id)}>
                                             <LucideIcon iconName={icono} size={15}/> {texto}
                                         </button>
                                     ))}
@@ -14490,6 +15488,33 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         .replace(/\{usuario\}/g, `${u.name || ''}${u.depto ? ` · ${u.depto}` : ''}`)
         .replace(/\{enlace\}/g, enlace || '');
     const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c || '').trim());
+    const DOMINIO_COLEGIO = 'andaliensur.cl';
+    /**
+     * Correo institucional según el formato del colegio: nombre.apellido@andaliensur.cl
+     * (primer nombre y primer apellido, sin tildes; la ñ queda como n).
+     * «Leandro Antonio Bascuñan Valdebenito» → leandro.bascunan · «Alejandro Hidalgo Luarte» → alejandro.hidalgo
+     */
+    const correoInstitucional = (nombre, dominio = DOMINIO_COLEGIO) => {
+        const p = String(nombre || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+        if (p.length < 2) return '';
+        const apellido = p.length >= 3 ? p[p.length - 2] : p[1]; // los dos últimos son los apellidos
+        return `${p[0]}.${apellido}@${dominio}`;
+    };
+    /** Completa los correos que faltan. Devuelve los usuarios nuevos y los correos que se repiten (para revisar). */
+    const completarCorreos = (usuarios, dominio = DOMINIO_COLEGIO) => {
+        const usados = {};
+        (usuarios || []).forEach(u => { const c = String(u.email || '').trim().toLowerCase(); if (c) usados[c] = (usados[c] || 0) + 1; });
+        const nuevos = (usuarios || []).map(u => {
+            if (String(u.email || '').trim() || u.role === ROLES.ADMIN) return u;
+            const c = correoInstitucional(u.name, dominio);
+            if (!c) return u;
+            usados[c] = (usados[c] || 0) + 1;
+            return { ...u, email: c, emailGenerado: true };
+        });
+        const repetidos = Object.keys(usados).filter(c => usados[c] > 1);
+        return { nuevos, generados: nuevos.filter((u, i) => u !== (usuarios || [])[i]).length, repetidos };
+    };
 
     const AccesoPanel = ({ dbData, setDbData, setNotification }) => {
         const acceso = dbData.config?.acceso || {};
@@ -14508,6 +15533,19 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [dialogo, setDialogo] = useState(null);
 
         const correoDe = (u) => (u.uid in correos ? correos[u.uid] : (u.email || '')).trim();
+        const dominio = acceso.dominio || DOMINIO_COLEGIO;
+
+        // Al abrir el panel, los correos que faltan se completan solos con el formato del colegio
+        const completado = useRef(false);
+        useEffect(() => {
+            if (completado.current || !usuarios.length) return;
+            completado.current = true;
+            const r = completarCorreos(dbData.users || [], dominio);
+            if (!r.generados) return;
+            setDbData(prev => ({ ...prev, users: completarCorreos(prev.users || [], dominio).nuevos, config: { ...prev.config, acceso: { ...(prev.config?.acceso || {}), dominio, correosGenerados: new Date().toLocaleDateString('es-CL') } } }));
+            if (setNotification) setNotification({ message: `Se completaron ${r.generados} correos con el formato nombre.apellido@${dominio}.`, type: 'success' });
+        }, [usuarios.length]);
+        const repetidos = new Set(completarCorreos(dbData.users || [], dominio).repetidos);
         const guardarAcceso = (cambios, aviso) => {
             setDbData(prev => ({ ...prev, config: { ...prev.config, acceso: { ...(prev.config?.acceso || {}), ...cambios } } }));
             if (aviso && setNotification) setNotification({ message: aviso, type: 'success' });
@@ -14517,7 +15555,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const guardarCorreos = () => {
             const malos = Object.entries(correos).filter(([, c]) => c.trim() && !correoValido(c));
             if (malos.length) { setNotification && setNotification({ message: `Hay ${malos.length} correo(s) con formato inválido.`, type: 'error' }); return; }
-            setDbData(prev => ({ ...prev, users: (prev.users || []).map(u => u.uid in correos ? { ...u, email: correos[u.uid].trim().toLowerCase() } : u) }));
+            setDbData(prev => ({ ...prev, users: (prev.users || []).map(u => u.uid in correos ? { ...u, email: correos[u.uid].trim().toLowerCase(), emailGenerado: false } : u) }));
             setCorreos({});
             setNotification && setNotification({ message: 'Correos guardados', type: 'success' });
         };
@@ -14527,6 +15565,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             if (t && !normalizarTexto(`${u.name} ${u.depto || ''} ${u.role} ${u.email || ''}`).includes(t)) return false;
             if (filtro === 'pendientes') return !u.soloGoogle;
             if (filtro === 'sinCorreo') return !correoDe(u);
+            if (filtro === 'revisar') return !correoDe(u) || repetidos.has(String(u.email || '').toLowerCase());
             if (filtro === 'google') return !!u.soloGoogle;
             return true;
         });
@@ -14608,12 +15647,16 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                 {/* 2. Personas y correos */}
                 <section className="panel space-y-3">
                     <div className="flex flex-wrap items-end justify-between gap-3">
-                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">2</span> Correos de las personas</h3>
+                        <div>
+                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2"><span className="paso-numero">2</span> Correos de las personas</h3>
+                            <p className="text-sm text-slate-600 mt-1">Se completan solos con el formato <strong>nombre.apellido@{dominio}</strong>. Si alguien tiene otro correo, corríjalo aquí; y si entra con Google con un correo distinto, la plataforma lo reconoce por su nombre y actualiza el correo.</p>
+                        </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <input className="border border-slate-300 rounded-full px-4 py-2 text-sm bg-white min-w-[220px]" placeholder="Buscar nombre, departamento o correo…" value={busqueda} onChange={e => setBusqueda(e.target.value)} aria-label="Buscar personas"/>
                             <select className="border border-slate-300 rounded-full px-3 py-2 text-sm bg-white" value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Filtrar personas">
                                 <option value="pendientes">Aún con usuario</option>
                                 <option value="sinCorreo">Sin correo</option>
+                                <option value="revisar">Para revisar (repetidos o sin correo)</option>
                                 <option value="google">Ya entran con Google</option>
                                 <option value="todos">Todas</option>
                             </select>
@@ -14641,6 +15684,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                                             <td className="p-2 text-xs whitespace-nowrap">
                                                 {u.soloGoogle ? <span className="font-bold bg-green-100 text-green-800 px-2 py-1 rounded-full">Google{u.googleDesde ? ` · ${u.googleDesde}` : ''}</span> : <span className="font-bold bg-slate-100 text-slate-700 px-2 py-1 rounded-full">Usuario y clave</span>}
                                                 {u.correoTraspaso && <div className="text-slate-600 mt-1">Aviso enviado {u.correoTraspaso}</div>}
+                                                {repetidos.has(String(u.email || '').toLowerCase()) && <div className="text-red-700 font-semibold mt-1">Correo repetido: revisar</div>}
+                                                {u.emailGenerado && !repetidos.has(String(u.email || '').toLowerCase()) && !u.soloGoogle && <div className="text-slate-500 mt-1">Correo según formato</div>}
                                             </td>
                                             <td className="p-2 text-right whitespace-nowrap">
                                                 <button type="button" className="text-xs font-semibold text-blue-800 hover:underline mr-3" onClick={() => setVista(u.uid)}>Vista previa</button>
@@ -14792,7 +15837,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 3</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 4</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
