@@ -15925,7 +15925,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         if (/lenguaje|lengua|lectura|literatura|comunicacion|escritura/.test(n)) a.push('Lectura', 'Escritura');
         if (/matem|geometr|algebra|limites|probabilidad|estadistica|calculo/.test(n)) a.push('Matemática');
         if (/historia|ciudadan|sociales|geografia/.test(n)) a.push('Historia y Formación Ciudadana');
-        if (/ciencia|biolog|fisica|quimica/.test(n)) a.push('Ciencias Naturales');
+        if (/ciencia|biolog|quimica/.test(n) || (/fisica/.test(n) && !/educacion fisica|ed fisica/.test(n))) a.push('Ciencias Naturales');
         if (/ingles|english/.test(n)) a.push('Inglés');
         return a;
     };
@@ -16819,7 +16819,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 10</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 11</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
