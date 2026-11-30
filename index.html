@@ -15915,7 +15915,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     // ==========================================
     // INFORMES DIA (Diagnóstico Integral de Aprendizajes): UTP los carga por curso; el docente y la IA los usan al planificar
     // ==========================================
-    const AREAS_DIA = ['Lectura', 'Escritura', 'Matemática', 'Historia y Formación Ciudadana', 'Socioemocional', 'Otra'];
+    const AREAS_DIA = ['Lectura', 'Escritura', 'Matemática', 'Historia y Formación Ciudadana', 'Ciencias Naturales', 'Inglés', 'Socioemocional', 'Otra'];
     const PERIODOS_DIA = ['Diagnóstico', 'Monitoreo intermedio', 'Evaluación de cierre'];
     const refDIA = () => db.collection('artifacts').doc(appId).collection('public').doc('data').collection('data_dia');
     /** Áreas del DIA que sirven a una asignatura (Socioemocional sirve a todas). */
@@ -15925,6 +15925,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         if (/lenguaje|lengua|lectura|literatura|comunicacion|escritura/.test(n)) a.push('Lectura', 'Escritura');
         if (/matem|geometr|algebra|limites|probabilidad|estadistica|calculo/.test(n)) a.push('Matemática');
         if (/historia|ciudadan|sociales|geografia/.test(n)) a.push('Historia y Formación Ciudadana');
+        if (/ciencia|biolog|fisica|quimica/.test(n)) a.push('Ciencias Naturales');
+        if (/ingles|english/.test(n)) a.push('Inglés');
         return a;
     };
     const lineasTexto = (t) => String(t || '').split('\n').map(l => l.trim()).filter(Boolean);
@@ -16164,6 +16166,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         if (/lectura|lenguaje/.test(n)) return 'Lectura';
         if (/matem/.test(n)) return 'Matemática';
         if (/historia|ciudadan/.test(n)) return 'Historia y Formación Ciudadana';
+        if (/ciencia|biolog|fisica|quimica/.test(n)) return 'Ciencias Naturales';
+        if (/ingles|english/.test(n)) return 'Inglés';
         return 'Otra';
     };
     /** Pide a Trayectoria los DIA de los años indicados (una vez por sesión). */
@@ -16815,7 +16819,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 9</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 10</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
