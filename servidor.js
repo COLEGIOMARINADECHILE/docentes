@@ -433,6 +433,8 @@
         body: JSON.stringify({ accion: 'ping', clave: String(clave).trim() }), redirect: 'follow'
       }).then(function (r) { return r.json(); });
     },
+    /** Llama a una acción del servidor que no es de datos (por ejemplo, leer un Excel desde un enlace). */
+    consultar: function (cuerpo) { return llamar(Object.assign({}, cuerpo)); },
     alCambiarEstado: function (fn) { estado.avisos.push(fn); avisar(); return function () { estado.avisos = estado.avisos.filter(function (x) { return x !== fn; }); }; },
     sincronizar: traerCambios,
     /** Todo lo guardado, en el mismo formato que produce migrar.html */

@@ -8614,42 +8614,6 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                            </div>
                        )}
 
-                   {selAsignatura && (
-                       <div ref={zonaTrabajoRef} className="pestanas mt-6 pt-5 border-t border-slate-200" style={{ scrollMarginTop: '8px' }} role="tablist" aria-label="Herramientas del curso">
-                           {[
-                               { grupo: 'Planificar', items: [
-                                   { id: 'cronograma', label: 'Cronograma', icon: 'Calendar' },
-                                   { id: 'planificacion', label: 'Planificación', icon: 'BookOpen' },
-                                   { id: 'cobertura', label: 'Cobertura', icon: 'CheckCircle' }
-                               ]},
-                               { grupo: 'Evaluar', items: [
-                                   { id: 'evaluaciones', label: 'Evaluaciones', icon: 'ClipboardList' },
-                                   { id: 'resultados', label: 'Resultados', icon: 'BarChart2' },
-                                   { id: 'estadisticas', label: 'Estadísticas', icon: 'PieChart' }
-                               ]},
-                               { grupo: 'Mi seguimiento', items: [
-                                   { id: 'monitoreo', label: 'Revisión de UTP', icon: 'ListChecks' },
-                                   { id: 'portafolio', label: 'Mi portafolio', icon: 'Briefcase' },
-                                   { id: 'materiales', label: 'Mis fotocopias', icon: 'Layers' }
-                               ]},
-                               { grupo: 'Colegio', items: [
-                                   { id: 'calendario', label: 'Calendario escolar', icon: 'CalendarDays' },
-                                   { id: 'glosario', label: 'Glosario 6C', icon: 'Book' }
-                               ]}
-                           ].map(g => (
-                               <div key={g.grupo} className="pestanas__grupo">
-                                   <span className="pestanas__titulo">{g.grupo}</span>
-                                   <div className="pestanas__fila">
-                                       {g.items.map(tab => (
-                                           <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} className="pestana" onClick={() => setActiveTab(tab.id)}>
-                                               <LucideIcon iconName={tab.icon} size={15}/> {tab.label}
-                                           </button>
-                                       ))}
-                                   </div>
-                               </div>
-                           ))}
-                       </div>
-                   )}
                    </section>
                </div>
 
@@ -8657,7 +8621,42 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                    {!selAsignatura ? (
                        <div className="flex flex-col items-center justify-center h-80 text-teal-400/50 border-2 border-dashed border-teal-100 rounded-xl bg-white/50 no-print-pdf"><div className="mb-4 bg-white p-4 rounded-full shadow-sm"><LucideIcon iconName="BookOpen" size={48} className="text-orange-300"/></div><p className="text-lg font-medium text-teal-600">Seleccione un curso arriba para gestionar.</p></div>
                    ) : (
-                                              <div className="bg-white p-6 rounded-xl shadow-sm border border-orange-100">
+                       <div className="espacio-curso" ref={zonaTrabajoRef} style={{ scrollMarginTop: '76px' }}>
+                       {/* Herramientas del curso, al costado y con un color por tipo de trabajo */}
+                       <nav className="herramientas no-print-pdf" aria-label="Herramientas del curso">
+                           {[
+                               { grupo: 'Planificar', color: 'azul', items: [
+                                   { id: 'cronograma', label: 'Cronograma', icon: 'Calendar' },
+                                   { id: 'planificacion', label: 'Planificación', icon: 'BookOpen' },
+                                   { id: 'cobertura', label: 'Cobertura', icon: 'CheckCircle' }
+                               ]},
+                               { grupo: 'Evaluar', color: 'verde', items: [
+                                   { id: 'evaluaciones', label: 'Evaluaciones', icon: 'ClipboardList' },
+                                   { id: 'resultados', label: 'Resultados', icon: 'BarChart2' },
+                                   { id: 'estadisticas', label: 'Estadísticas', icon: 'PieChart' }
+                               ]},
+                               { grupo: 'Mi seguimiento', color: 'naranjo', items: [
+                                   { id: 'monitoreo', label: 'Revisión de UTP', icon: 'ListChecks' },
+                                   { id: 'portafolio', label: 'Mi portafolio', icon: 'Briefcase' },
+                                   { id: 'materiales', label: 'Mis fotocopias', icon: 'Layers' }
+                               ]},
+                               { grupo: 'Colegio', color: 'uva', items: [
+                                   { id: 'calendario', label: 'Calendario escolar', icon: 'CalendarDays' },
+                                   { id: 'glosario', label: 'Glosario 6C', icon: 'Book' }
+                               ]}
+                           ].map(g => (
+                               <div key={g.grupo} className="herramientas__grupo" data-color={g.color}>
+                                   <span className="herramientas__titulo">{g.grupo}</span>
+                                   {g.items.map(tab => (
+                                       <button key={tab.id} type="button" className="herramienta" aria-current={activeTab === tab.id ? 'page' : undefined} onClick={() => setActiveTab(tab.id)}>
+                                           <span className="herramienta__icono"><LucideIcon iconName={tab.icon} size={17}/></span>
+                                           <span className="herramienta__texto">{tab.label}</span>
+                                       </button>
+                                   ))}
+                               </div>
+                           ))}
+                       </nav>
+                                              <div className="bg-white p-6 rounded-xl shadow-sm border border-orange-100 min-w-0">
                            {/* BARRA DE UBICACIÓN: el docente siempre sabe dónde está parado */}
                            <div className="sticky top-0 z-30 -mx-6 -mt-6 mb-6 px-5 py-3 bg-gradient-to-r from-slate-800 to-teal-800 text-white rounded-t-xl flex flex-wrap items-center justify-between gap-3 shadow-md">
                                <div className="flex items-center gap-3 min-w-0">
@@ -8775,6 +8774,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         </div>
     </div>
 )}
+                       </div>
                        </div>
                    )}
                </div>
@@ -10211,16 +10211,112 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         document.head.appendChild(s);
     });
 
-    /** Lee el Excel de la base curricular y lo ordena en programas con sus unidades. */
-    const leerExcelBase = async (archivo) => {
+    // ---- Pestaña «Carga plataforma»: una fila = una unidad, columnas fijas ----
+    const HOJA_CARGA = 'Carga plataforma';
+    const COLUMNAS_CARGA = [
+        // [campo interno, título de la columna en el Excel, cómo reconocerla]
+        ['asignatura', 'Asignatura', n => n === 'asignatura'],
+        ['nivel', 'Nivel', n => n === 'nivel'],
+        ['programa', 'Programa', n => n === 'programa' || n.startsWith('programa ')],
+        ['unidad', 'Unidad n.º', n => /^unidad n( |$)/.test(n) || n === 'unidad' || n.startsWith('unidad numero')],
+        ['oaGlobal', 'Objetivos de Aprendizaje (copiar)', n => n.startsWith('objetivos de aprendizaje')],
+        ['contenidosBase', 'Contenidos Base (copiar; uno por línea)', n => n.startsWith('contenidos base')],
+        ['actividadesBase', 'Actividades Base (copiar; una por línea)', n => n.startsWith('actividades base')],
+        ['habilidadesBase', 'Habilidades de la Unidad (una por línea)', n => n.startsWith('habilidades de la unidad')],
+        ['actitudesBase', 'Actitudes de la Unidad (una por línea)', n => n.startsWith('actitudes de la unidad')],
+        ['indicadoresBase', 'Indicadores de Evaluación (uno por línea)', n => n.startsWith('indicadores de evaluacion')]
+    ];
+    const CAMPOS_CARGA = COLUMNAS_CARGA.slice(4);
+    const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    /** Cada línea de la celda queda como un elemento: se respeta el texto, solo se quitan espacios al borde y líneas vacías. */
+    const lineasCelda = (v) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+    const codigosOA = (t) => new Set([...String(t || '').matchAll(/\bOA\s*[-:]?\s*0*(\d+)/gi)].map(m => `OA${m[1]}`));
+
+    const leerCargaPlataforma = (wb) => {
+        const hoja = wb.Sheets[HOJA_CARGA];
+        const inicio = hoja['!ref'] ? window.XLSX.utils.decode_range(hoja['!ref']).s.r : 0;
+        const matriz = window.XLSX.utils.sheet_to_json(hoja, { header: 1, defval: '', raw: false, blankrows: true });
+        // Fila de títulos: la primera que tenga «Asignatura» y «Unidad n.º»
+        let iTit = -1, cols = {};
+        for (let i = 0; i < Math.min(matriz.length, 20) && iTit < 0; i++) {
+            const nombres = matriz[i].map(c => normalizarTexto(c));
+            const encontrado = {};
+            COLUMNAS_CARGA.forEach(([campo, , es]) => { const j = nombres.findIndex(es); if (j >= 0) encontrado[campo] = j; });
+            if ('asignatura' in encontrado && 'unidad' in encontrado) { iTit = i; cols = encontrado; }
+        }
+        if (iTit < 0) throw new Error(`La pestaña «${HOJA_CARGA}» no tiene la fila de títulos (Asignatura, Nivel, Programa, Unidad n.º…).`);
+        const faltanCols = COLUMNAS_CARGA.filter(([campo]) => !(campo in cols)).map(([, titulo]) => `«${titulo}»`);
+        if (faltanCols.length) throw new Error(`En «${HOJA_CARGA}» faltan las columnas ${faltanCols.join(', ')}. Revise los títulos y vuelva a cargar.`);
+
+        const informe = { formato: 'carga', filasLeidas: 0, omitidas: [], duplicados: [], incompletas: [], dudas: [] };
+        const vistos = {}, programas = {};
+        matriz.slice(iTit + 1).forEach((r, k) => {
+            const fila = inicio + iTit + 2 + k; // número de fila tal como se ve en Excel
+            const celda = (campo) => String(r[cols[campo]] == null ? '' : r[cols[campo]]).trim();
+            if (!r.some(c => String(c).trim())) return; // fila en blanco
+            informe.filasLeidas++;
+            const asig = celda('asignatura'), nivel = celda('nivel'), prog = celda('programa'), unidadTxt = celda('unidad');
+            const vacios = [['Asignatura', asig], ['Nivel', nivel], ['Programa', prog], ['Unidad n.º', unidadTxt]].filter(([, v]) => !v).map(([t]) => t);
+            if (vacios.length) { informe.omitidas.push({ fila, campo: vacios.join(', '), motivo: 'falta para identificar la unidad' }); return; }
+            if (!/^\d+$/.test(unidadTxt) || Number(unidadTxt) < 1) { informe.omitidas.push({ fila, campo: 'Unidad n.º', motivo: `«${unidadTxt}» no es un número de unidad` }); return; }
+            const niveles = nivelesDesdeExcel(nivel);
+            if (!niveles.length) { informe.omitidas.push({ fila, campo: 'Nivel', motivo: `«${nivel}» no es un nivel de 1° básico a 4° medio` }); return; }
+            const n = Number(unidadTxt);
+            const id = `${asig}|${nivel}|${prog}|${n}`;
+            if (vistos[id]) { informe.duplicados.push({ fila, igualA: vistos[id], detalle: `${asig} · ${nivel} · ${prog} · Unidad ${n}` }); return; }
+            vistos[id] = fila;
+
+            const valores = {};
+            CAMPOS_CARGA.forEach(([campo]) => { valores[campo] = lineasCelda(r[cols[campo]]).join('\n'); });
+            const faltan = CAMPOS_CARGA.filter(([campo]) => !valores[campo]).map(([, titulo]) => titulo);
+            if (faltan.length) informe.incompletas.push({ fila, detalle: `${asig} · ${nivel} · Unidad ${n}`, campos: faltan });
+
+            // Asociaciones con los OA: solo se revisan e informan, nunca se cambia el texto
+            const oas = codigosOA(valores.oaGlobal);
+            if (valores.oaGlobal && !oas.size) informe.dudas.push({ fila, campo: 'Objetivos de Aprendizaje', detalle: 'no se encontraron códigos OA en el texto' });
+            if (oas.size) {
+                lineasCelda(valores.indicadoresBase).forEach(l => {
+                    const etiqueta = l.match(/^\[([^\]]+)\]/);
+                    if (!etiqueta) return;
+                    const ajenos = [...codigosOA(etiqueta[1])].filter(c => !oas.has(c));
+                    if (ajenos.length) informe.dudas.push({ fila, campo: 'Indicadores de Evaluación', detalle: `[${etiqueta[1]}] no está entre los OA de la unidad` });
+                });
+                lineasCelda(valores.actividadesBase).forEach(l => {
+                    const prefijo = l.match(/^(OA\s*[-:]?\s*\d+(?:\s*[,y]\s*(?:OA\s*)?\d+)*)/i);
+                    if (!prefijo) return;
+                    const ajenos = [...codigosOA(prefijo[1].replace(/(?:,|\by\b)\s*(\d)/g, ', OA $1'))].filter(c => !oas.has(c));
+                    if (ajenos.length) informe.dudas.push({ fila, campo: 'Actividades Base', detalle: `${ajenos.join(', ')} no está entre los OA de la unidad` });
+                });
+            }
+
+            const kp = `${asig}|${nivel}|${prog}`;
+            const p = programas[kp] = programas[kp] || { asignaturaExcel: asig, nivelExcel: nivel, programa: prog, tipo: '', unidades: [], niveles, propuesta: /propuesta/i.test(asig + ' ' + prog) };
+            p.unidades.push({ numero: n, descripcion: `Unidad ${n}`, ...valores, sesionesSugeridas: 0, fila, incompleta: faltan.length > 0, faltan });
+        });
+        const lista = Object.values(programas);
+        lista.forEach(p => p.unidades.sort((a, b) => a.numero - b.numero));
+        return { programas: lista, informe };
+    };
+
+    /** Convierte el base64 que entrega el servidor en bytes para el lector de Excel. */
+    const bytesDeBase64 = (b64) => { const s = atob(b64); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
+
+    /** Lee el Excel de la base curricular. Usa solo «Carga plataforma» si existe; si no, el formato anterior. */
+    const leerExcelBase = async (datos) => {
         await cargarSheetJS();
-        const wb = window.XLSX.read(await archivo.arrayBuffer());
+        const wb = window.XLSX.read(datos);
+        if (wb.Sheets[HOJA_CARGA]) return leerCargaPlataforma(wb);
+        return { programas: leerFormatoAnterior(wb), informe: { formato: 'anterior', filasLeidas: 0, omitidas: [], duplicados: [], incompletas: [], dudas: [] } };
+    };
+
+    /** Formato anterior (hojas «Unidades y contenidos», OA, por unidad y actividades). */
+    const leerFormatoAnterior = (wb) => {
         const filas = (hoja) => window.XLSX.utils.sheet_to_json(wb.Sheets[hoja], { range: 3, defval: '' });
         const texto = (v) => String(v == null ? '' : v).trim();
         const unir = (lista) => [...new Set(lista.map(texto).filter(Boolean))].join('\n');
         const sinIA = (t) => texto(t).replace(/^Identificado por IA:\s*/i, '');
 
-        if (!wb.Sheets['Unidades y contenidos']) throw new Error('El archivo no tiene la hoja «Unidades y contenidos».');
+        if (!wb.Sheets['Unidades y contenidos']) throw new Error(`El archivo no tiene la pestaña «${HOJA_CARGA}». Revise que sea la matriz de bases curriculares.`);
 
         // Índices de las hojas por asignatura
         const oaTexto = {}, detalle = {}, actividades = {};
@@ -10294,7 +10390,13 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         const [anio, setAnio] = useState(getAcademicYear());
         const [programas, setProgramas] = useState(null);
         const [mapa, setMapa] = useState({});
-        const [reemplazar, setReemplazar] = useState(true); // actualizar: lo cargado queda como la base definitiva
+        // Nada existente se reemplaza ni se borra sin que UTP lo marque
+        const [reemplazar, setReemplazar] = useState(false);
+        const [quitarObsoletas, setQuitarObsoletas] = useState(false);
+        const [incluirIncompletas, setIncluirIncompletas] = useState(false);
+        const [informe, setInforme] = useState(null);     // lo que se vio al leer el Excel
+        const [resultado, setResultado] = useState(null); // lo que se hizo al cargar
+        const [enlace, setEnlace] = useState(() => localStorage.getItem('marina_enlace_base') || '');
         const [leyendo, setLeyendo] = useState(false);
         const [cargando, setCargando] = useState(null);
         const [error, setError] = useState('');
@@ -10342,90 +10444,155 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         const docentesSinBase = [...new Set(filas.filter(f => f.estado !== 'completa').flatMap(f => f.docentes))];
 
         // ---- Carga desde Excel ----
+        const prepararLectura = (lectura, origen) => {
+            const m = {};
+            lectura.programas.forEach(p => p.niveles.forEach(n => {
+                const k = `${p.asignaturaExcel}|${tramoDeNivel(n)}`;
+                if (!(k in m)) m[k] = sugerirAsignatura(p.asignaturaExcel, tramoDeNivel(n), asignaturas);
+            }));
+            setMapa(m); setProgramas(lectura.programas); setInforme({ ...lectura.informe, origen });
+        };
         const elegirArchivo = async (e) => {
             const f = e.target.files && e.target.files[0];
             e.target.value = '';
             if (!f) return;
-            setLeyendo(true); setError(''); setProgramas(null);
+            setLeyendo(true); setError(''); setProgramas(null); setResultado(null);
+            try { prepararLectura(await leerExcelBase(await f.arrayBuffer()), f.name); }
+            catch (err) { setError(err.message); } finally { setLeyendo(false); }
+        };
+        const leerEnlace = async () => {
+            const url = enlace.trim();
+            if (!/^https:\/\//i.test(url)) { setError('Pegue un enlace que comience con https:// (Hoja de cálculo de Google, Excel en Drive o enlace de descarga directa).'); return; }
+            setLeyendo(true); setError(''); setProgramas(null); setResultado(null);
             try {
-                const lista = await leerExcelBase(f);
-                const m = {};
-                lista.forEach(p => p.niveles.forEach(n => {
-                    const k = `${p.asignaturaExcel}|${tramoDeNivel(n)}`;
-                    if (!(k in m)) m[k] = sugerirAsignatura(p.asignaturaExcel, tramoDeNivel(n), asignaturas);
-                }));
-                setMapa(m); setProgramas(lista);
-            } catch (err) { setError(err.message); } finally { setLeyendo(false); }
+                if (!window.ServidorMarina || !window.ServidorMarina.consultar) throw new Error('Esta versión de la página no puede leer enlaces.');
+                const r = await window.ServidorMarina.consultar({ accion: 'excelDesdeEnlace', enlace: url });
+                localStorage.setItem('marina_enlace_base', url);
+                prepararLectura(await leerExcelBase(bytesDeBase64(r.base64)), r.nombre || 'Excel del enlace');
+            } catch (err) {
+                const m = err && err.message ? err.message : String(err);
+                setError(/Acción desconocida/.test(m) ? 'El servidor de Apps Script aún no tiene la lectura por enlace: pegue el Code.gs nuevo y cree una nueva versión de la implementación.' : m);
+            } finally { setLeyendo(false); }
         };
 
         const gruposMapa = programas ? Object.keys(mapa).sort() : [];
+        const mismoContenido = (a, b) => ['descripcion', ...CAMPOS_UNIDAD.map(([c]) => c)].every(c => String(a[c] || '').trim() === String(b[c] || '').trim());
 
-        // Documentos que se van a escribir (sin repetir asignatura/nivel; el programa oficial gana a la propuesta)
-        const armarDocumentos = () => {
+        // Plan de carga: qué se crea, qué se reemplaza, qué queda igual y qué se omite (con su fila del Excel)
+        const armarPlan = () => {
+            const plan = { docs: [], nuevas: 0, reemplazos: 0, sinCambios: [], omitidas: [], obsoletas: [] };
+            const fila = (u) => u.fila ? `Fila ${u.fila}` : `Unidad ${u.numero}`;
             const destino = {};
             (programas || []).slice().sort((a, b) => Number(a.propuesta) - Number(b.propuesta)).forEach(p => p.niveles.forEach(nivel => {
                 const asigId = mapa[`${p.asignaturaExcel}|${tramoDeNivel(nivel)}`];
-                if (!asigId) return;
+                if (!asigId) {
+                    p.unidades.forEach(u => plan.omitidas.push({ donde: fila(u), motivo: `${p.asignaturaExcel} · ${nivel}: sin asignatura de la plataforma elegida («No cargar»)` }));
+                    return;
+                }
                 const k = `${asigId}|${nivel}`;
-                if (destino[k]) return;
+                if (destino[k]) {
+                    p.unidades.forEach(u => plan.omitidas.push({ donde: fila(u), motivo: `${nombreAsig(asigId)} · ${nivel} ya la cubre el programa «${destino[k].programa}»` }));
+                    return;
+                }
                 destino[k] = { asignaturaId: asigId, nivel, programa: p.programa, unidades: p.unidades };
             }));
-            const docs = [];
+            const vistos = new Set();
             Object.values(destino).forEach(d => {
                 const asig = asignaturas.find(a => a.id === d.asignaturaId);
                 const cronos = [`${d.asignaturaId}-${d.nivel}-${anio}`];
                 if (asig?.esElectivo && /[34]° Medio/.test(d.nivel)) cronos.push(`${d.asignaturaId}-GLOBAL-${anio}`);
-                d.unidades.forEach(u => cronos.forEach(ck => {
-                    const key = `${ck}-U${u.numero}`;
-                    const existente = (dbData.planificaciones || []).find(p => p.key === key);
-                    if (existente && !reemplazar) return;
-                    docs.push({
-                        key, cronogramaKey: ck, unidadNumero: u.numero,
-                        descripcion: u.descripcion, oaGlobal: u.oaGlobal, contenidosBase: u.contenidosBase,
-                        actividadesBase: u.actividadesBase, indicadoresBase: u.indicadoresBase,
-                        habilidadesBase: u.habilidadesBase, actitudesBase: u.actitudesBase,
-                        sesionesSugeridas: u.sesionesSugeridas, numEvals: 2,
-                        sesiones: [], letras: [], comments: [], estado: 'Aprobado', approver: 'Base curricular',
-                        baseCurricular: true, fuenteBase: d.programa, cargadoPor: user?.name || '', fechaCarga: new Date().toLocaleDateString('es-CL')
+                d.unidades.forEach(u => {
+                    if (u.incompleta && !incluirIncompletas) { plan.omitidas.push({ donde: fila(u), motivo: `incompleta: falta ${u.faltan.join(', ')}` }); return; }
+                    cronos.forEach(ck => {
+                        const key = `${ck}-U${u.numero}`;
+                        if (vistos.has(key)) return; // los electivos de 3° y 4° comparten la unidad GLOBAL
+                        vistos.add(key);
+                        const nuevo = {
+                            key, cronogramaKey: ck, unidadNumero: u.numero,
+                            descripcion: u.descripcion, oaGlobal: u.oaGlobal, contenidosBase: u.contenidosBase,
+                            actividadesBase: u.actividadesBase, indicadoresBase: u.indicadoresBase,
+                            habilidadesBase: u.habilidadesBase, actitudesBase: u.actitudesBase,
+                            baseCurricular: true, fuenteBase: d.programa, cargadoPor: user?.name || '', fechaCarga: new Date().toLocaleDateString('es-CL')
+                        };
+                        const existente = (dbData.planificaciones || []).find(p => p.key === key);
+                        if (existente) {
+                            if (mismoContenido(existente, nuevo)) { plan.sinCambios.push(key); return; }
+                            if (!reemplazar) { plan.omitidas.push({ donde: fila(u), motivo: `${nombreAsig(d.asignaturaId)} · ${d.nivel} · Unidad ${u.numero} ya existe con otro contenido (no se reemplazó)` }); return; }
+                            // Se conserva lo que el Excel no trae (sesiones sugeridas, título editado por UTP, etc.)
+                            plan.docs.push({ ...existente, ...nuevo, descripcion: existente.descripcion && nuevo.descripcion === `Unidad ${u.numero}` ? existente.descripcion : nuevo.descripcion });
+                            plan.reemplazos++;
+                        } else {
+                            plan.docs.push({ ...nuevo, sesionesSugeridas: u.sesionesSugeridas || 0, numEvals: 2, sesiones: [], letras: [], comments: [], estado: 'Aprobado', approver: 'Base curricular' });
+                            plan.nuevas++;
+                        }
                     });
-                }));
+                });
             });
-            // Sin repetir la misma clave (los electivos de 3° y 4° comparten la unidad GLOBAL)
-            const vistos = new Set();
-            return docs.filter(x => vistos.has(x.key) ? false : (vistos.add(x.key), true));
+            // Unidades base que ya no vienen en el Excel: solo se quitan si UTP lo marca.
+            // Las planificaciones de los docentes (llevan la letra del curso) nunca se tocan.
+            if (quitarObsoletas) {
+                const claves = new Set([...plan.docs.map(x => x.key), ...plan.sinCambios]);
+                const cronos = new Set([...vistos].map(k => k.replace(/-U\d+$/, '')));
+                plan.obsoletas = (dbData.planificaciones || []).filter(p => esUnidadBase(p) && cronos.has(p.cronogramaKey) && !claves.has(p.key) && !vistos.has(p.key)).map(p => p.key);
+            }
+            return plan;
         };
+        const plan = programas ? armarPlan() : null;
 
-        // Al actualizar, las unidades base de esas asignaturas y niveles que ya no vienen en el Excel se quitan.
-        // Solo unidades base: las planificaciones de los docentes (que llevan la letra del curso) nunca se tocan.
-        const unidadesObsoletas = (docs) => {
-            if (!reemplazar) return [];
-            const claves = new Set(docs.map(d => d.key));
-            const cronos = new Set(docs.map(d => d.cronogramaKey));
-            return (dbData.planificaciones || []).filter(p => esUnidadBase(p) && cronos.has(p.cronogramaKey) && !claves.has(p.key)).map(p => p.key);
+        const textoInforme = (r) => {
+            const l = [`Informe de carga de la base curricular ${r.anio}`, `Archivo: ${r.origen} · ${r.formato === 'carga' ? `pestaña «${HOJA_CARGA}»` : 'formato anterior'} · ${r.fecha}`, ''];
+            l.push(`Unidades cargadas: ${r.nuevas} nuevas y ${r.reemplazos} reemplazadas.`);
+            l.push(`Sin cambios (ya estaban iguales): ${r.sinCambios}.`);
+            if (r.obsoletas) l.push(`Unidades base quitadas porque ya no están en el Excel: ${r.obsoletas}.`);
+            l.push('', `Omitidas (${r.omitidas.length}):`, ...r.omitidas.map(o => `- ${o.donde || `Fila ${o.fila}`}${o.campo ? ` · ${o.campo}` : ''}: ${o.motivo}`));
+            l.push('', `Duplicados en el Excel (${r.duplicados.length}):`, ...r.duplicados.map(d => `- Fila ${d.fila} repite la fila ${d.igualA} (${d.detalle}); no se cargó`));
+            l.push('', `Filas incompletas (${r.incompletas.length}):`, ...r.incompletas.map(x => `- Fila ${x.fila} (${x.detalle}): falta ${x.campos.join(', ')}`));
+            l.push('', `Asociaciones para revisar (${r.dudas.length}):`, ...r.dudas.map(x => `- Fila ${x.fila} · ${x.campo}: ${x.detalle}`));
+            if (r.errores.length) l.push('', 'Errores:', ...r.errores.map(e => `- ${e}`));
+            return l.join('\n');
+        };
+        const descargarInforme = (r) => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([textoInforme(r)], { type: 'text/plain;charset=utf-8' }));
+            a.download = `informe-base-curricular-${r.anio}.txt`;
+            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         };
 
         const cargarBase = async () => {
-            const docs = armarDocumentos();
-            const obsoletas = unidadesObsoletas(docs);
-            if (!docs.length) { setError('No hay unidades para cargar: revise que cada asignatura del Excel tenga su asignatura de la plataforma elegida.'); return; }
-            setError(''); setCargando({ hechos: 0, total: docs.length });
+            const p = armarPlan();
+            const base = {
+                anio, origen: informe?.origen || 'Excel', formato: informe?.formato, fecha: new Date().toLocaleString('es-CL'),
+                nuevas: 0, reemplazos: 0, sinCambios: p.sinCambios.length, obsoletas: 0,
+                omitidas: [...(informe?.omitidas || []), ...p.omitidas], duplicados: informe?.duplicados || [],
+                incompletas: informe?.incompletas || [], dudas: informe?.dudas || [], errores: []
+            };
+            if (!p.docs.length && !p.obsoletas.length) { setResultado(base); setProgramas(null); return; }
+            setError(''); setCargando({ hechos: 0, total: p.docs.length });
+            let hechos = 0;
             try {
                 const ref = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('data_planificaciones');
-                for (let i = 0; i < docs.length; i += 40) {
+                for (let i = 0; i < p.docs.length; i += 40) {
                     const lote = db.batch();
-                    docs.slice(i, i + 40).forEach(d => lote.set(ref.doc(d.key), d));
+                    p.docs.slice(i, i + 40).forEach(d => lote.set(ref.doc(d.key), d));
                     await lote.commit();
-                    setCargando({ hechos: Math.min(i + 40, docs.length), total: docs.length });
+                    hechos = Math.min(i + 40, p.docs.length);
+                    setCargando({ hechos, total: p.docs.length });
                 }
-                for (let i = 0; i < obsoletas.length; i += 60) {
+                for (let i = 0; i < p.obsoletas.length; i += 60) {
                     const lote = db.batch();
-                    obsoletas.slice(i, i + 60).forEach(k => lote.delete(ref.doc(k)));
+                    p.obsoletas.slice(i, i + 60).forEach(k => lote.delete(ref.doc(k)));
                     await lote.commit();
                 }
-                if (setNotification) setNotification({ message: `Base ${anio} actualizada: ${docs.length} unidades${obsoletas.length ? `, ${obsoletas.length} quitadas porque ya no están en el Excel` : ''}. Las planificaciones de los docentes no cambiaron.`, type: 'success' });
+                base.nuevas = p.nuevas; base.reemplazos = p.reemplazos; base.obsoletas = p.obsoletas.length;
+                if (setNotification) setNotification({ message: `Base ${anio}: ${p.nuevas} unidades nuevas y ${p.reemplazos} reemplazadas. Las planificaciones de los docentes no cambiaron.`, type: 'success' });
                 setProgramas(null);
-            } catch (err) { setError('La carga se detuvo: ' + err.message); }
-            finally { setTimeout(() => setCargando(null), 1500); }
+            } catch (err) {
+                base.errores.push(`La carga se detuvo después de ${hechos} de ${p.docs.length} unidades: ${err.message}`);
+                setError('La carga se detuvo: ' + err.message);
+            } finally {
+                setResultado(base);
+                setTimeout(() => setCargando(null), 1500);
+            }
         };
 
         const chip = (estado) => ({
@@ -10457,17 +10624,48 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h4 className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="FileSpreadsheet" size={18}/> Cargar o actualizar la base desde Excel</h4>
-                            <p className="text-sm text-slate-600">Archivo «Base de datos curricular» (hojas Unidades y contenidos, OA, por unidad y actividades).</p>
+                            <p className="text-sm text-slate-600 max-w-2xl">Matriz de bases curriculares: se lee solo la pestaña «{HOJA_CARGA}», una fila por unidad. Puede subir el archivo o pegar su enlace.</p>
                         </div>
                         <input ref={entrada} type="file" accept=".xlsx,.xls" className="hidden" onChange={elegirArchivo} />
                         <button type="button" onClick={() => entrada.current && entrada.current.click()} disabled={leyendo || !!cargando} className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-5 py-2.5 rounded-full disabled:opacity-50 flex items-center gap-2">
-                            <LucideIcon iconName="Upload" size={16}/> {leyendo ? 'Leyendo el Excel…' : 'Elegir archivo Excel'}
+                            <LucideIcon iconName="Upload" size={16}/> {leyendo ? 'Leyendo el Excel…' : 'Subir archivo Excel'}
                         </button>
                     </div>
+                    <form className="mt-4 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); leerEnlace(); }}>
+                        <label className="sr-only" htmlFor="enlace-base">Enlace del Excel</label>
+                        <input id="enlace-base" type="url" inputMode="url" autoComplete="off" spellCheck="false" value={enlace} onChange={e => setEnlace(e.target.value)}
+                            placeholder="…o pegue el enlace: Hoja de cálculo de Google, Excel en Drive o descarga directa"
+                            className="flex-1 min-w-[260px] border border-slate-300 rounded-full px-4 py-2 text-sm bg-white" />
+                        <button type="submit" disabled={leyendo || !!cargando || !enlace.trim()} className="bg-white border border-orange-600 text-orange-700 hover:bg-orange-50 font-bold px-4 py-2 rounded-full text-sm disabled:opacity-50 flex items-center gap-2">
+                            <LucideIcon iconName="Link" size={15}/> Leer enlace
+                        </button>
+                    </form>
+                    <p className="mt-1 text-xs text-slate-600 px-4">El enlace lo abre el servidor de Apps Script: la hoja debe estar compartida con la cuenta dueña del servidor o con «Cualquier persona con el enlace».</p>
 
-                    {programas && (
-                        <div className="mt-5 bg-white rounded-xl p-4">
-                            <p className="text-sm text-slate-700 mb-3">Se encontraron <strong>{programas.length}</strong> programas con <strong>{programas.reduce((n, p) => n + p.unidades.length, 0)}</strong> unidades. Revise a qué asignatura de la plataforma corresponde cada una (deje «No cargar» si no la usan):</p>
+                    {programas && informe && (
+                        <div className="mt-5 bg-white rounded-xl p-4 space-y-3">
+                            <p className="text-sm text-slate-700">
+                                <strong>{informe.origen}</strong> · {informe.formato === 'carga' ? <>pestaña «{HOJA_CARGA}», {informe.filasLeidas} filas leídas</> : 'formato anterior (no tiene la pestaña «Carga plataforma»)'}.
+                            </p>
+                            {(informe.omitidas.length + informe.duplicados.length + informe.incompletas.length + informe.dudas.length) > 0 && (
+                                <details className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+                                    <summary className="cursor-pointer font-semibold text-amber-900">
+                                        Para revisar: {[
+                                            informe.omitidas.length && plural(informe.omitidas.length, 'fila con error', 'filas con error'),
+                                            informe.duplicados.length && plural(informe.duplicados.length, 'duplicada', 'duplicadas'),
+                                            informe.incompletas.length && plural(informe.incompletas.length, 'incompleta', 'incompletas'),
+                                            informe.dudas.length && plural(informe.dudas.length, 'asociación dudosa', 'asociaciones dudosas')
+                                        ].filter(Boolean).join(' · ')}
+                                    </summary>
+                                    <ul className="mt-2 space-y-1 text-slate-800 max-h-64 overflow-y-auto">
+                                        {informe.omitidas.map((o, i) => <li key={'o' + i}><strong>Fila {o.fila}</strong> · {o.campo}: {o.motivo}. No se carga.</li>)}
+                                        {informe.duplicados.map((d, i) => <li key={'d' + i}><strong>Fila {d.fila}</strong> repite la fila {d.igualA} ({d.detalle}). No se carga.</li>)}
+                                        {informe.incompletas.map((x, i) => <li key={'i' + i}><strong>Fila {x.fila}</strong> ({x.detalle}): falta {x.campos.join(', ')}.</li>)}
+                                        {informe.dudas.map((x, i) => <li key={'q' + i}><strong>Fila {x.fila}</strong> · {x.campo}: {x.detalle}. Se carga tal cual.</li>)}
+                                    </ul>
+                                </details>
+                            )}
+                            <p className="text-sm text-slate-700">Se encontraron <strong>{plural(programas.length, 'programa', 'programas')}</strong> con <strong>{plural(programas.reduce((n, p) => n + p.unidades.length, 0), 'unidad', 'unidades')}</strong>. Revise a qué asignatura de la plataforma corresponde cada una (deje «No cargar» si no la usan):</p>
                             <div className="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-lg">
                                 <table className="w-full text-sm">
                                     <thead className="sticky top-0 bg-slate-100"><tr className="text-left text-slate-600"><th className="p-2 font-semibold">Asignatura en el Excel</th><th className="p-2 font-semibold">Niveles</th><th className="p-2 font-semibold">Asignatura en la plataforma</th></tr></thead>
@@ -10490,16 +10688,64 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                     </tbody>
                                 </table>
                             </div>
-                            <div className="flex flex-wrap items-center gap-4 mt-4">
-                                <label className="text-sm text-slate-700 flex items-center gap-2">
-                                    <input type="checkbox" className="w-4 h-4 accent-orange-600" checked={reemplazar} onChange={e => setReemplazar(e.target.checked)} />
-                                    Actualizar: lo que trae este Excel queda como la base definitiva de {anio} (las planificaciones de los docentes no se tocan)
+                            <fieldset className="space-y-2 pt-1">
+                                <legend className="sr-only">Opciones de carga</legend>
+                                <label className="text-sm text-slate-700 flex items-start gap-2">
+                                    <input type="checkbox" className="w-4 h-4 mt-0.5 accent-orange-600" checked={reemplazar} onChange={e => setReemplazar(e.target.checked)} />
+                                    <span>Reemplazar las unidades base de {anio} que ya existen y cambiaron en el Excel. Si no lo marca, solo se agregan las que faltan.</span>
                                 </label>
+                                <label className="text-sm text-slate-700 flex items-start gap-2">
+                                    <input type="checkbox" className="w-4 h-4 mt-0.5 accent-orange-600" checked={quitarObsoletas} onChange={e => setQuitarObsoletas(e.target.checked)} />
+                                    <span>Quitar las unidades base de esas asignaturas y niveles que ya no vienen en el Excel.</span>
+                                </label>
+                                {informe.incompletas.length > 0 && (
+                                    <label className="text-sm text-slate-700 flex items-start gap-2">
+                                        <input type="checkbox" className="w-4 h-4 mt-0.5 accent-orange-600" checked={incluirIncompletas} onChange={e => setIncluirIncompletas(e.target.checked)} />
+                                        <span>Cargar también las {informe.incompletas.length} filas incompletas (los campos vacíos quedan vacíos).</span>
+                                    </label>
+                                )}
+                                <p className="text-xs text-slate-600">Las planificaciones de los docentes nunca se modifican.</p>
+                            </fieldset>
+                            {plan && (
+                                <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                                    <span className="bg-green-100 text-green-800 px-2.5 py-1 rounded-full">{plural(plan.nuevas, 'nueva', 'nuevas')}</span>
+                                    <span className={`px-2.5 py-1 rounded-full ${plan.reemplazos ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}`}>{plan.reemplazos} {plan.reemplazos === 1 ? 'se reemplaza' : 'se reemplazan'}</span>
+                                    <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">{plan.sinCambios.length} sin cambios</span>
+                                    <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">{plural(plan.omitidas.length + informe.omitidas.length + informe.duplicados.length, 'omitida', 'omitidas')}</span>
+                                    {plan.obsoletas.length > 0 && <span className="bg-red-100 text-red-800 px-2.5 py-1 rounded-full">{plan.obsoletas.length} {plan.obsoletas.length === 1 ? 'se quita' : 'se quitan'}</span>}
+                                </div>
+                            )}
+                            <div className="flex flex-wrap items-center gap-4">
                                 <button type="button" onClick={cargarBase} disabled={!!cargando} className="ml-auto bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-full disabled:opacity-50">
-                                    {reemplazar ? 'Actualizar' : 'Cargar'} {armarDocumentos().length} unidades en {anio}{reemplazar && unidadesObsoletas(armarDocumentos()).length ? ` · quita ${unidadesObsoletas(armarDocumentos()).length}` : ''}
+                                    Cargar {plan ? plan.docs.length : 0} unidades en {anio}{plan && plan.obsoletas.length ? ` · quitar ${plan.obsoletas.length}` : ''}
                                 </button>
-                                <button type="button" onClick={() => setProgramas(null)} className="text-sm font-semibold text-slate-600 hover:underline">Cancelar</button>
+                                <button type="button" onClick={() => { setProgramas(null); setInforme(null); }} className="text-sm font-semibold text-slate-600 hover:underline">Cancelar</button>
                             </div>
+                        </div>
+                    )}
+                    {resultado && !programas && (
+                        <div className="mt-5 bg-white rounded-xl p-4 space-y-2" role="status">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h5 className="font-bold text-slate-900">Informe de la carga · {resultado.anio}</h5>
+                                <div className="flex gap-3">
+                                    <button type="button" onClick={() => descargarInforme(resultado)} className="text-sm font-semibold text-blue-800 hover:underline flex items-center gap-1"><LucideIcon iconName="Download" size={14}/> Descargar informe</button>
+                                    <button type="button" onClick={() => setResultado(null)} className="text-sm font-semibold text-slate-600 hover:underline">Cerrar</button>
+                                </div>
+                            </div>
+                            <dl className="grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
+                                <div className="cifra-caja" data-tono="ok"><dt>Cargadas</dt><dd>{resultado.nuevas + resultado.reemplazos}</dd></div>
+                                <div className="cifra-caja"><dt>Sin cambios</dt><dd>{resultado.sinCambios}</dd></div>
+                                <div className="cifra-caja"><dt>Omitidas</dt><dd>{resultado.omitidas.length}</dd></div>
+                                <div className="cifra-caja"><dt>Duplicados</dt><dd>{resultado.duplicados.length}</dd></div>
+                                <div className="cifra-caja" data-tono={resultado.errores.length || resultado.dudas.length ? 'alerta' : undefined}><dt>Errores y dudas</dt><dd>{resultado.errores.length + resultado.dudas.length + resultado.incompletas.length}</dd></div>
+                            </dl>
+                            <p className="text-sm text-slate-700">{resultado.nuevas} nuevas y {resultado.reemplazos} reemplazadas{resultado.obsoletas ? `; ${resultado.obsoletas} unidades base quitadas` : ''}. El detalle por fila y campo está en el informe descargable.</p>
+                            {resultado.omitidas.length > 0 && (
+                                <details className="text-sm"><summary className="cursor-pointer font-semibold text-slate-800">Ver las {resultado.omitidas.length} omitidas</summary>
+                                    <ul className="mt-1 space-y-0.5 text-slate-700 max-h-56 overflow-y-auto">{resultado.omitidas.map((o, i) => <li key={i}>{o.donde || `Fila ${o.fila}`}{o.campo ? ` · ${o.campo}` : ''}: {o.motivo}</li>)}</ul>
+                                </details>
+                            )}
+                            {resultado.errores.map((e, i) => <p key={i} className="text-sm font-semibold text-red-700">{e}</p>)}
                         </div>
                     )}
                     {cargando && (
@@ -14129,7 +14375,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const pasoAtras = () => setStep(step === 3 && (selectedProfileType.id === 'docente' || selectedProfileType.id === 'coord') ? 2 : 1);
 
         return (
-            <div className="min-h-screen grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="ingreso min-h-screen grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 {/* Columna institucional */}
                 <PortadaAnimada fotos={fotos}>
                     <div className="flex items-center gap-4">
@@ -14152,7 +14398,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
-                <section className="flex items-center justify-center p-6 md:p-12">
+                <section className="ingreso__lado flex items-center justify-center p-6 md:p-12">
                     <div className="w-full max-w-md">
                         <h2 className="text-3xl font-extrabold text-slate-900">Ingresar</h2>
                         <p className="text-slate-600 mt-1 mb-6">
