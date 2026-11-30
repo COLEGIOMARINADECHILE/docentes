@@ -1202,6 +1202,16 @@ button:disabled { cursor: not-allowed; }
 .elegir-funcion__icono { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 16px; background: var(--c); color: var(--color-accent-ink); box-shadow: 0 8px 18px -10px var(--c); }
 @media (prefers-reduced-motion: reduce) { .elegir-funcion__caja { animation: none; } .elegir-funcion__opcion:hover { transform: none; } }
 
+/* ===== Pie del menú lateral compacto: más espacio para el panel de herramientas ===== */
+.shell__pie { padding: 6px 10px 8px; gap: 0; }
+.shell__pie .nav-item { min-height: 32px; padding: 6px 10px; gap: 10px; font-size: var(--text-xs); font-weight: 600; border-radius: 10px; }
+.shell__pie .nav-item svg { width: 16px; height: 16px; }
+.shell__pie .estado-servidor { padding: 4px 10px; font-size: 11px; min-height: 0; }
+.shell__pie .estado-servidor svg { width: 14px; height: 14px; }
+.shell__marca { padding: 14px 16px 10px; }
+.shell__persona { padding: 8px 10px; }
+.shell__menu { padding-top: 4px; }
+
 </style>
 </head>
 <body>
@@ -4760,7 +4770,9 @@ const toggleLetra = (l) => { if(readOnly) return; userHasEditedCronoRef.current 
             const clave = `${context.asignaturaId}|${context.nivel}|${context.year}`;
             if (aplicado.current === clave) return;
             aplicado.current = clave;
-            if (!String(notas || '').trim()) onAplicar(textoCompleto, true);
+            // Se agrega solo si el contexto está vacío o solo tiene informes DIA (nunca sobre lo que escribió el docente)
+            const bloques = String(notas || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+            if (bloques.every(b => b.startsWith('Informe DIA'))) onAplicar(textoCompleto, true);
         }, [estado, textoCompleto]);
 
         if (estado === 'no-aplica') return null;
@@ -5399,9 +5411,191 @@ userHasEditedRef.current = false;
         `;
     };
 
+    // ==========================================
+    // CLASE ALINEADA: OA → indicador → objetivo (verbo + contenido + condición [+ actitud]) → evidencia de logro
+    // Una sola oración centrada en lo que el estudiantado demostrará al final de la clase.
+    // ==========================================
+    const quitarTildes = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+    // Verbos frecuentes en indicadores (3.ª persona plural) → infinitivo
+    const VERBO_INFINITIVO = {
+        identifican: 'Identificar', reconocen: 'Reconocer', distinguen: 'Distinguir', senalan: 'Señalar', nombran: 'Nombrar', localizan: 'Localizar',
+        describen: 'Describir', explican: 'Explicar', clasifican: 'Clasificar', interpretan: 'Interpretar', ejemplifican: 'Ejemplificar', resumen: 'Resumir',
+        comparan: 'Comparar', relacionan: 'Relacionar', infieren: 'Inferir', analizan: 'Analizar', ordenan: 'Ordenar', organizan: 'Organizar', caracterizan: 'Caracterizar',
+        aplican: 'Aplicar', resuelven: 'Resolver', calculan: 'Calcular', representan: 'Representar', utilizan: 'Utilizar', usan: 'Usar', emplean: 'Emplear', miden: 'Medir', estiman: 'Estimar',
+        argumentan: 'Argumentar', justifican: 'Justificar', fundamentan: 'Fundamentar', evaluan: 'Evaluar', opinan: 'Opinar', valoran: 'Valorar', predicen: 'Predecir', formulan: 'Formular',
+        elaboran: 'Elaborar', crean: 'Crear', disenan: 'Diseñar', construyen: 'Construir', producen: 'Producir', escriben: 'Escribir', redactan: 'Redactar', proponen: 'Proponer',
+        leen: 'Leer', comprenden: 'Comprender', expresan: 'Expresar', comunican: 'Comunicar', exponen: 'Exponer', dialogan: 'Dialogar', investigan: 'Investigar', observan: 'Observar',
+        registran: 'Registrar', demuestran: 'Demostrar', ejecutan: 'Ejecutar', practican: 'Practicar', interpretan_: 'Interpretar', experimentan: 'Experimentar', recitan: 'Recitar', cantan: 'Cantar'
+    };
+    // Nivel cognitivo (Bloom) de cada verbo
+    const NIVEL_VERBO = (v) => {
+        const x = quitarTildes(v).toLowerCase();
+        if (/^(crear|disenar|elaborar|construir|producir|proponer|escribir|redactar)/.test(x)) return 6;
+        if (/^(argumentar|justificar|fundamentar|evaluar|opinar|valorar)/.test(x)) return 5;
+        if (/^(comparar|relacionar|inferir|analizar|organizar|caracterizar|investigar|predecir|formular)/.test(x)) return 4;
+        if (/^(aplicar|resolver|calcular|representar|utilizar|usar|emplear|medir|estimar|demostrar|ejecutar|practicar|experimentar)/.test(x)) return 3;
+        if (/^(describir|explicar|clasificar|interpretar|ejemplificar|resumir|comprender|expresar|comunicar|exponer|dialogar|leer|ordenar)/.test(x)) return 2;
+        return 1;
+    };
+    /** Infinitivo del primer verbo de una frase (indicador u OA). */
+    const infinitivoDe = (frase) => {
+        const palabra = String(frase || '').trim().split(/[\s,]+/)[0] || '';
+        const x = quitarTildes(palabra).toLowerCase();
+        if (VERBO_INFINITIVO[x]) return VERBO_INFINITIVO[x];
+        if (/^[a-z]{2,}(ar|er|ir)$/.test(x) && NIVEL_VERBO(x) > 1) return palabra.charAt(0).toUpperCase() + palabra.slice(1).toLowerCase();
+        if (/^[a-z]{3,}an$/.test(x)) return palabra.charAt(0).toUpperCase() + palabra.slice(1, -2).toLowerCase() + 'ar';
+        return '';
+    };
+    /** «Explican cómo…» → «Explica cómo…» (evidencia en singular). */
+    const enSingular = (frase) => {
+        const t = String(frase || '').trim();
+        const m = t.match(/^(\S+)(.*)$/);
+        if (!m) return t;
+        const x = quitarTildes(m[1]).toLowerCase();
+        const verbo = (VERBO_INFINITIVO[x] || /an$|en$/.test(x)) && /n$/.test(m[1]) ? m[1].slice(0, -1) : m[1];
+        return verbo + m[2];
+    };
+    const conjugar3 = (inf) => { const x = String(inf || ''); return /ar$/.test(x) ? x.slice(0, -2) + 'a' : /er$|ir$/.test(x) ? x.slice(0, -2) + 'e' : x; };
+    const minuscInicial = (t) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t) && !/^(Chile|América|Europa|Estado|Internet)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+    const limpiarLinea = (t) => String(t || '').replace(/^\s*\d+[\.\-\)]\s*/, '').replace(/^[-•*]\s*/, '').replace(/\s+/g, ' ').trim();
+    const codigoOA = (t) => { const m = String(t || '').match(/\bOA\s*[-:]?\s*0*(\d+)/i); return m ? `OA ${m[1]}` : ''; };
+    const quitarEtiquetaOA = (t) => String(t || '').replace(/^\s*\[[^\]]*\]\s*/, '').replace(/^\s*OA\s*\d+\s*[–—:-]\s*/i, '').trim();
+
+    /** Área de la asignatura (para la condición del objetivo). */
+    const areaDeAsignaturaNombre = (nombre) => {
+        const n = quitarTildes(nombre).toLowerCase();
+        if (/educacion fisica|ed\.? fisica|deporte/.test(n)) return 'efi';
+        if (/lenguaje|lengua|literatura|lectura|comunicacion|escritura/.test(n)) return 'len';
+        if (/matem|geometr|algebra|limites|probabilidad|estadistica|calculo/.test(n)) return 'mat';
+        if (/ciencia|biolog|fisica|quimica/.test(n)) return 'cie';
+        if (/historia|ciudadan|sociales|geografia|filosof/.test(n)) return 'his';
+        if (/ingles|english/.test(n)) return 'ing';
+        if (/artes|musica|danza|teatro|visuales/.test(n)) return 'art';
+        if (/tecnolog/.test(n)) return 'tec';
+        return 'gen';
+    };
+    /** Condición o contexto que precisa el desempeño (según área y verbo). */
+    const condicionObjetivo = (area, verbo, basica, giro = 0) => {
+        const v = quitarTildes(verbo).toLowerCase();
+        const elegir = (l) => l[giro % l.length];
+        if (area === 'len') {
+            if (/^(escribir|redactar|producir|elaborar)/.test(v)) return elegir(['aplicando la estructura del tipo de texto y revisando su escritura', 'organizando sus ideas en párrafos con un propósito claro']);
+            if (/^(leer|recitar)/.test(v)) return elegir(['con fluidez y respetando los signos de puntuación', 'a partir de un texto breve leído en clase']);
+            if (/^(expresar|comunicar|exponer|dialogar)/.test(v)) return elegir(['de forma oral, usando el vocabulario de la unidad', 'respetando los turnos y el tema de la conversación']);
+            return elegir(['justificando la respuesta con pistas o información del texto', 'fundamentando con ejemplos tomados del texto leído']);
+        }
+        if (area === 'mat') {
+            if (/^(resolver|aplicar|calcular)/.test(v)) return elegir(['en problemas de la vida cotidiana, explicando la estrategia utilizada', 'explicando el procedimiento con una representación concreta, pictórica o simbólica']);
+            return elegir(['mediante una representación concreta, pictórica o simbólica', 'justificando su respuesta con un ejemplo o un dibujo']);
+        }
+        if (area === 'cie') return elegir(['a partir de la observación de un fenómeno o modelo, usando vocabulario científico', basica ? 'a partir de ejemplos de su entorno cercano' : 'apoyándose en evidencia de una experiencia o de datos']);
+        if (area === 'his') return elegir(['apoyándose en fuentes y ejemplos del contexto chileno', 'a partir de la lectura de una fuente escrita o visual']);
+        if (area === 'ing') return elegir(['en situaciones comunicativas breves, usando el vocabulario de la unidad', 'a partir de un texto oral o escrito simple en inglés']);
+        if (area === 'efi') return elegir(['en situaciones de juego, aplicando las reglas acordadas', 'en circuitos de práctica, ajustando su movimiento a la tarea']);
+        if (area === 'art') return elegir(['a partir de la experimentación con materiales y elementos del lenguaje artístico', 'a partir de la observación de obras y la expresión de sus ideas']);
+        if (area === 'tec') return elegir(['a partir del análisis de un objeto o servicio de su entorno', 'siguiendo las etapas de un proceso de diseño']);
+        return elegir(['fundamentando con ejemplos concretos', 'a partir de situaciones cercanas a su experiencia']);
+    };
+    /** Actitud de la unidad expresada como conducta observable (para el objetivo y la evidencia). */
+    const conductaActitud = (actitud) => {
+        const a = quitarTildes(actitud).toLowerCase();
+        if (/respet|escuch|toleran|diversidad/.test(a)) return { gerundio: 'escuchando las ideas de sus pares sin interrumpir', evidencia: 'escucha las ideas de sus pares y respeta los turnos' };
+        if (/colabor|equipo|cooper/.test(a)) return { gerundio: 'colaborando con sus compañeros en la tarea común', evidencia: 'aporta a la tarea del equipo y cumple su rol' };
+        if (/responsab|compromis/.test(a)) return { gerundio: 'cumpliendo con su rol en el trabajo asignado', evidencia: 'cumple con su parte del trabajo en el tiempo dado' };
+        if (/curios|interes|asombro|indag/.test(a)) return { gerundio: 'formulando preguntas sobre lo que observa', evidencia: 'formula al menos una pregunta pertinente sobre el tema' };
+        if (/perseveran|esfuerzo|rigur|riguros|autonom/.test(a)) return { gerundio: 'revisando y corrigiendo su propio trabajo', evidencia: 'revisa su trabajo y corrige al menos un error' };
+        if (/honest|veraz/.test(a)) return { gerundio: 'citando con honestidad las fuentes que utiliza', evidencia: 'indica de dónde obtuvo la información que usa' };
+        return null;
+    };
+
+    /** Decisiones concretas según la ficha de traspaso, las notas del docente y el DIA. */
+    const ajustesDelContexto = (notas, focosDIA = []) => {
+        const t = quitarTildes(notas).toLowerCase();
+        const a = [];
+        if (/ritmo[^\n.]{0,25}(lento|pausado|bajo|heterogeneo|diverso)|requiere (mas )?apoyo|rezag|dificultad(es)? (de|en) aprendizaje|descendid|nivel insatisfactorio/.test(t)) a.push('Divida la tarea en pasos cortos y modele un ejemplo completo antes de la práctica; verifique la comprensión antes de pasar al trabajo autónomo.');
+        if (/atencion|concentra|disperso|inquiet|hiperactiv/.test(t)) a.push('Alterne momentos breves de explicación (5 a 8 minutos) con práctica activa, y deje las instrucciones visibles en la pizarra.');
+        if (/convivencia|conflict|disrup|conducta|agresi|normas/.test(t)) a.push('Recuerde las normas al inicio y organice el trabajo con roles claros en cada pareja o grupo.');
+        if (/lector|lectura|comprension lectora|decodific/.test(t)) a.push('Lea en voz alta las instrucciones y los textos clave, y destaque las palabras nuevas con apoyo visual.');
+        if (/ritmo[^\n.]{0,25}(rapido|alto|avanzado)|alto rendimiento|motivad|participativ|autonom/.test(t)) a.push('Prepare un desafío adicional para quienes terminen antes, sobre el mismo objetivo con mayor complejidad.');
+        if (/ansiedad|autoestima|socioemocional|bienestar|emocional/.test(t)) a.push('Valide el error como parte del aprendizaje y ofrezca retroalimentación privada y oportuna.');
+        if (/trabajo en equipo|colaborativ|grupal/.test(t) && !a.some(x => /roles/.test(x))) a.push('Aproveche el trabajo en parejas con roles definidos para que todos expliquen su razonamiento.');
+        if (focosDIA.some(f => (f.insatisfactorio || 0) >= 40 || (f.ejesPct || []).some(e => e.pct < 50))) a.push('Según el DIA, una parte del curso necesita más apoyo: priorice modelado, práctica guiada y retroalimentación inmediata.');
+        return [...new Set(a)];
+    };
+
+    /**
+     * Arma una clase coherente. Devuelve el OA, el indicador, la actividad, el objetivo y la evidencia de logro.
+     * Las clases se reparten en bloques: cada OA recibe clases seguidas, con sus propios indicadores y actividades.
+     */
+    const planificarClaseAlineada = ({ idx, total, listOA, listCont, listAct, listInd, listHab, listActitudes, asignatura, nivel, giro = 0 }) => {
+        const bloque = (lista) => lista.length ? lista[Math.min(lista.length - 1, Math.floor(idx * lista.length / Math.max(1, total)))] : '';
+        const oa = bloque(listOA);
+        const cod = codigoOA(oa);
+        // Posición de la clase dentro de su OA (para rotar indicadores y actividades de ese OA)
+        const clasesDelOA = listOA.length ? [...Array(total).keys()].filter(i => Math.floor(i * listOA.length / total) === Math.floor(idx * listOA.length / total)) : [...Array(total).keys()];
+        const pos = Math.max(0, clasesDelOA.indexOf(idx));
+        const propios = (lista) => { const l = cod ? lista.filter(x => codigoOA(x) === cod) : []; return l.length ? l : null; };
+        const indicadores = propios(listInd);
+        const actividades = propios(listAct);
+        const indicador = indicadores ? indicadores[(pos + giro) % indicadores.length] : bloque(listInd);
+        const actividad = actividades ? actividades[pos % actividades.length] : bloque(listAct);
+        // Contenido: el que más se relaciona con el OA, el indicador y la actividad de la clase
+        const palabras = (t) => new Set(quitarTildes(t).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length > 3).map(w => w.slice(0, 6)));
+        const ref = palabras(`${oa} ${indicador} ${actividad}`);
+        let contenidoElegido = bloque(listCont);
+        if (listCont.length > 1 && ref.size) {
+            const puntaje = (c) => [...palabras(c)].filter(w => ref.has(w)).length;
+            const mejor = listCont.reduce((m, c) => puntaje(c) > puntaje(m) ? c : m, contenidoElegido);
+            if (puntaje(mejor) > puntaje(contenidoElegido)) contenidoElegido = mejor;
+        }
+        const contenido = minuscInicial(limpiarLinea(contenidoElegido).replace(/[.;:\s]+$/, '')) || 'los contenidos de la unidad';
+        const habilidad = listHab.length ? limpiarLinea(listHab[idx % listHab.length]) : '';
+        const area = areaDeAsignaturaNombre(asignatura);
+        const basica = /b[aá]sico/i.test(nivel);
+
+        // Verbo: el del indicador (lo observable); si no, el de la habilidad o el del OA
+        const indLimpio = quitarEtiquetaOA(indicador).replace(/[.\s]+$/, '');
+        const verbo = infinitivoDe(indLimpio) || infinitivoDe(habilidad) || infinitivoDe(String(oa).replace(/^\s*OA\s*\d+\s*[:.\-–]?\s*/i, '')) || 'Explicar';
+
+        // Qué se demuestra: el núcleo del indicador («cómo se siente un personaje»); si no hay, el contenido
+        let nucleo = '', condicionIndicador = '';
+        if (indLimpio && infinitivoDe(indLimpio)) {
+            const resto = indLimpio.replace(/^\S+\s*/, '');
+            const corte = resto.search(/,\s*|\s+(usando|utilizando|mediante|a partir de|apoy[aá]ndose|señalando|justificando|considerando)\s/i);
+            nucleo = (corte > 0 ? resto.slice(0, corte) : resto).trim();
+            condicionIndicador = corte > 0 ? resto.slice(corte).replace(/^,\s*/, '').trim() : '';
+        }
+        // Evita «Comparar comparación de…»: se quita el sustantivo del mismo verbo al inicio del contenido
+        const contenidoSinVerbo = contenido.replace(new RegExp(`^${quitarTildes(verbo).toLowerCase().slice(0, 5)}\\S*\\s+(de\\s+(la\\s+|los\\s+|las\\s+|el\\s+)?|del\\s+)?`, 'i'), '');
+        const objetoTexto = nucleo || (quitarTildes(contenido).toLowerCase().startsWith(quitarTildes(verbo).toLowerCase().slice(0, 5)) ? contenidoSinVerbo : contenido);
+        // Si el indicador se repite en otra clase del mismo OA, cambia la condición para que la clase avance
+        const repetido = indicadores && pos >= indicadores.length;
+        const condicion = (!repetido && condicionIndicador) || condicionObjetivo(area, verbo, basica, giro + (indicadores ? pos + (condicionIndicador ? 1 : 0) : idx));
+        const contextoContenido = '';
+
+        // Actitud: solo cuando se trabaja de forma intencionada (clases colaborativas o una de cada tres)
+        const colaborativa = /grupo|equipo|pareja|compañer|debat|plenario|comparten|exponen/i.test(actividad);
+        const actitud = listActitudes.length && (colaborativa || idx % 3 === 2) ? conductaActitud(listActitudes[idx % listActitudes.length]) : null;
+
+        const objetivo = `${verbo} ${objetoTexto}${contextoContenido}, ${condicion}${actitud ? ` y ${actitud.gerundio}` : ''}.`.replace(/\s{2,}/g, ' ').replace(/\.\.$/, '.');
+        // Evidencia: conducta observable en singular («Explica… y señala…»)
+        const gerundioAPresente = (t) => t.replace(/^(\S+?)(ando)\b/i, '$1a').replace(/^(\S+?)(iendo|yendo)\b/i, '$1e');
+        let evidencia = indLimpio
+            ? (condicionIndicador && /^\S+(ando|iendo|yendo)\b/i.test(condicionIndicador)
+                ? `${enSingular(`${indLimpio.split(/\s+/)[0]} ${nucleo}`)} y ${gerundioAPresente(condicionIndicador)}`
+                : enSingular(indLimpio)).replace(/[.\s]+$/, '') + '.'
+            : `${conjugar3(verbo)} ${objetoTexto} y explica cómo llegó a su respuesta.`;
+        if (actitud) evidencia += ` Durante el trabajo, ${actitud.evidencia}.`;
+        return {
+            oa: oa || '', alineacion: oa ? (cod || 'OA') : 'Alineación curricular por confirmar (no hay OA en la unidad)',
+            contenido, actividad: actividad || '', indicador: indLimpio || '', habilidad, verbo, nivel: NIVEL_VERBO(verbo),
+            objetivo, evidencia, partes: { verbo, contenido: `${objetoTexto}${contextoContenido}`, condicion, actitud: actitud ? actitud.gerundio : '', texto: objetivo }
+        };
+    };
+
             // NUEVO: el objetivo se arma siempre con la estructura
     // VERBO EN INFINITIVO + CONTENIDO + CONDICIÓN (cómo o mediante qué) + FINALIDAD (para qué o nivel de logro)
-    const generarObjetivoInteligente = (contenidoCrudo, actividadCruda, idx, totalClases, habilidadCruda = '', semilla = 0) => {
+    const generarObjetivoInteligente =(contenidoCrudo, actividadCruda, idx, totalClases, habilidadCruda = '', semilla = 0) => {
         const act = String(actividadCruda || '').toLowerCase();
         const hab = String(habilidadCruda || '').toLowerCase().trim();
         const giro = Math.abs(parseInt(semilla, 10) || 0);
@@ -5557,14 +5751,22 @@ userHasEditedRef.current = false;
             const hab = s.habilidadFoco || (listaHab.length > 0 ? listaHab[pos % listaHab.length] : '');
             // Una sola clase: avanza a la siguiente variante para que siempre cambie la redacción
             const semilla = soloIdx !== null ? (parseInt(s.objetivoVariante, 10) || 0) + 1 : semillaUnidad;
-            const obj = generarObjetivoInteligente(s.contenido, s.actividadBase || s.actividadCentral || '', pos, normales.length, hab, semilla);
+            // Se respeta el OA, el indicador y la actividad que ya tiene la clase
+            const clase = planificarClaseAlineada({
+                idx: pos, total: normales.length,
+                listOA: s.oa ? [String(s.oa).replace(/\n/g, ' ')] : [], listCont: [s.contenido], listAct: [s.actividadBase || ''],
+                listInd: s.indicador ? [s.indicador] : [], listHab: hab ? [hab] : [],
+                listActitudes: String(planData.actitudesBase || '').split('\n').map(l => l.trim()).filter(l => l.length > 2),
+                asignatura: (dbData.asignaturas || []).find(a => a.id === context.asignaturaId)?.nombre || '', nivel: context.nivel, giro: semilla
+            });
             cambiados++;
             return {
                 ...s,
-                objetivoClase: obj.texto,
-                objetivoPartes: obj.partes,
+                objetivoClase: clase.objetivo,
+                objetivoPartes: clase.partes,
+                evidenciaLogro: clase.evidencia,
                 objetivoVariante: semilla,
-                habilidadBloom: (BLOOM_VERBS[obj.nivel] || BLOOM_VERBS[2]).nombre,
+                habilidadBloom: (BLOOM_VERBS[clase.nivel] || BLOOM_VERBS[2]).nombre,
                 habilidadFoco: hab
             };
         });
@@ -5779,6 +5981,11 @@ userHasEditedRef.current = false;
         const listAct = cleanActividades(planData.actividadesBase || "Actividad práctica general.");
         const listInd = clean(planData.indicadoresBase || "Participa activamente en clases.");
         const listHab = clean(planData.habilidadesBase || "");
+        const listActitudes = clean(planData.actitudesBase || "");
+        const listOAReal = clean(planData.oaGlobal || "");
+        const nombreAsignaturaPlan = (dbData.asignaturas || []).find(a => a.id === context.asignaturaId)?.nombre || '';
+        // Ajustes al contexto del curso (ficha de traspaso + notas + DIA): se aplican en todas las clases
+        const ajustesCurso = ajustesDelContexto(planData.contextoCursoNotas || '', focosDIA);
 
         const numEvals = planData.numEvals || 0;
         const numSesionesTotales = planData.sesiones.length;
@@ -5807,15 +6014,15 @@ userHasEditedRef.current = false;
                 };
             }
 
-            const oaCrudo = listOA[idx % listOA.length] || listOA[0] || "OA Base";
-            const oaFormateado = formatOA(oaCrudo);
-            
-            // LIMPIEZA: Quitamos números (1. 2. - ) del contenido
-            const contenidoCrudo = listCont[idx % listCont.length] || listCont[0] || "Contenido Base";
-            const contenido = contenidoCrudo.replace(/^\d+[\.-]\s*/, '').replace(/^-\s*/, '').trim();
-            
-            const actividadSugeridaCruda = listAct[idx % listAct.length] || listAct[0] || "Desarrollo de actividad práctica";
-            const indicador = listInd[idx % listInd.length] || listInd[0] || "Demuestra comprensión del tema abordado.";
+            // Clase alineada: el OA, su indicador, su actividad y el objetivo van juntos (no por listas sueltas)
+            const clase = planificarClaseAlineada({
+                idx, total: numSesionesNormales, listOA: listOAReal, listCont, listAct, listInd, listHab, listActitudes,
+                asignatura: nombreAsignaturaPlan, nivel: context.nivel
+            });
+            const oaFormateado = clase.oa ? formatOA(clase.oa) : 'Alineación curricular por confirmar: la unidad no tiene OA registrados.';
+            const contenido = clase.contenido;
+            const actividadSugeridaCruda = clase.actividad || "Desarrollo de una actividad práctica sobre el contenido de la clase";
+            const indicador = clase.indicador || clase.evidencia;
 
             let actividadSugeridaLimpia = actividadSugeridaCruda;
             let recursosExtraidos = "Pizarra, proyector (si aplica), cuaderno del estudiante, set de guías o textos de apoyo.";
@@ -5829,13 +6036,11 @@ userHasEditedRef.current = false;
             // LIMPIEZA: Quitamos números iniciales de la actividad para que no salgan "1. Leer..." en todas las clases
             actividadSugeridaLimpia = actividadSugeridaLimpia.replace(/^\d+[\.-]\s*/, '').replace(/^-\s*/, '').trim();
 
-                        // La habilidad rota clase a clase para que el objetivo sea coherente con lo que se debe desarrollar
-            const habilidadClase = listHab.length > 0 
-                ? listHab[idx % listHab.length].replace(/^\d+[\.\-\)]\s*/, '').replace(/^[-•*]\s*/, '').trim() 
-                : '';
-            const objData = generarObjetivoInteligente(contenido, actividadSugeridaLimpia, idx, numSesionesNormales, habilidadClase);
-            const objetivoGenerado = objData.texto;
-            const bloomInfo = BLOOM_VERBS[objData.nivel] || BLOOM_VERBS[2];
+            // Quitamos la etiqueta «OA n –» de la actividad (ya se muestra el OA de la clase)
+            actividadSugeridaLimpia = quitarEtiquetaOA(actividadSugeridaLimpia);
+            const habilidadClase = clase.habilidad;
+            const objetivoGenerado = clase.objetivo;
+            const bloomInfo = BLOOM_VERBS[clase.nivel] || BLOOM_VERBS[2];
             
             const enlacesDisponibles = planData.enlacesRecursos || [];
             const enlaceAsignado = enlacesDisponibles.length > 0 ? enlacesDisponibles[idx % enlacesDisponibles.length] : "";
@@ -5916,7 +6121,7 @@ userHasEditedRef.current = false;
                     ? (cursoEsBasica ? "en pequeños grupos (con roles simples asignados)" : "de forma colaborativa (fomentando la interdependencia)")
                     : (cursoEsBasica ? "de manera individual, con monitoreo cercano" : "de forma autónoma e individual");
                     
-                const desarrollo = `\n\n📌 Desarrollo de la Clase (${nivelActual}):\nDurante la fase central, los estudiantes trabajarán ${tipoTrabajo} para internalizar la temática de "${contenidoAct}". Específicamente deberán:\n\n👉 "${actividadAct}"\n\nEl docente se movilizará por la sala formulando preguntas de sondeo para asegurar que los alumnos fortalezcan su capacidad de ${competenciaAct}.`;
+                const desarrollo = `\n\n📌 Desarrollo de la Clase (${nivelActual}):\nPropósito: ${objetivoGenerado.charAt(0).toLowerCase() + objetivoGenerado.slice(1)}\nLos estudiantes trabajarán ${tipoTrabajo}. Específicamente deberán:\n\n👉 "${actividadAct}"\n\nAl realizarla, cada estudiante debe llegar a demostrar: ${clase.evidencia.charAt(0).toLowerCase() + clase.evidencia.slice(1)}\nEl docente recorre la sala con preguntas que lleven a esa evidencia${clase.habilidad ? ` y a la habilidad de la unidad (${clase.habilidad.charAt(0).toLowerCase() + clase.habilidad.slice(1)})` : ''}.`;
 
                 // C. SUGERENCIAS DE IMPLEMENTACIÓN ROTATIVAS
                 let sugerenciaContextual = "";
@@ -6002,8 +6207,9 @@ userHasEditedRef.current = false;
                                 <li><strong>Proyección:</strong> ${q3}</li>
                                 <li><strong>Recuerdo:</strong> ${q4}</li>
                             </ul>
-                            <strong style="display: block; margin-bottom: 4px; color: #15803d; font-size: 11px;">Acción de Enganche Docente:</strong>
-                            <p style="margin: 0; text-align: justify; line-height: 1.5;">Socializar el objetivo de la clase anotándolo en un lugar visible de la pizarra. Asegurar, mediante preguntas de chequeo rápido, que todos los estudiantes comprenden claramente cuál es la meta y qué producto o evidencia exacta se espera que construyan al finalizar la hora.</p>
+                            <strong style="display: block; margin-bottom: 4px; color: #15803d; font-size: 11px;">Presentar el objetivo y lo que se espera lograr:</strong>
+                            <p style="margin: 0 0 4px; line-height: 1.5;">Escriba en la pizarra: <strong>«${objetivoGenerado.replace(/</g, '&lt;')}»</strong></p>
+                            <p style="margin: 0; line-height: 1.5;">Explique con palabras simples qué demostrarán al final: <em>${clase.evidencia.replace(/</g, '&lt;')}</em></p>
                         </div>
                     </div>
 
@@ -6027,9 +6233,11 @@ userHasEditedRef.current = false;
                             <span style="font-size: 14px;">✅</span> CIERRE - SÍNTESIS, CONSOLIDACIÓN Y REFLEXIÓN
                         </div>
                         <div style="padding: 12px; background: #ffffff; font-size: 10px; color: #334155;">
-                            <strong style="display: block; margin-bottom: 6px; color: #6d28d9; font-size: 11px;">Mecanismos de Síntesis Sugeridos (Elija uno):</strong>
+                            <strong style="display: block; margin-bottom: 6px; color: #6d28d9; font-size: 11px;">Verificar el logro del objetivo (evidencia):</strong>
+                            <p style="margin: 0 0 10px; line-height: 1.5; color: #4c1d95; background: #f5f3ff; padding: 6px 8px; border-radius: 4px;">Cada estudiante, de forma individual: <strong>${clase.evidencia.replace(/</g, '&lt;')}</strong> Registre quiénes lo logran, quiénes lo logran con apoyo y quiénes aún no, para ajustar la clase siguiente.</p>
+                            <strong style="display: block; margin-bottom: 6px; color: #6d28d9; font-size: 11px;">Síntesis (elija una):</strong>
                             <ul style="margin: 0 0 10px 0; padding-left: 18px; line-height: 1.5; color: #4c1d95;">
-                                <li><strong>Ticket de Salida Estructurado:</strong> Solicitar a los estudiantes que escriban en su cuaderno o en un papel adhesivo: 1 idea principal aprendida hoy, 1 duda que aún persiste, y 1 conexión directa con un problema real.</li>
+                                <li><strong>Ticket de salida:</strong> una respuesta breve que muestre la evidencia de logro de hoy, más una duda que aún tenga.</li>
                                 <li><strong>Plenario Flash:</strong> Escoger al azar a tres estudiantes para que resuman en 30 segundos el núcleo del concepto estudiado y cómo resolvieron la actividad.</li>
                                 <li><strong>Cierre Visual:</strong> Construir en conjunto un pequeño mapa conceptual en la pizarra con las ideas aportadas por el curso sobre el tema del día.</li>
                             </ul>
@@ -6041,6 +6249,14 @@ userHasEditedRef.current = false;
                 </div>
             `;
 
+            // Ajustes al contexto del curso (ficha de traspaso, notas y DIA)
+            if (ajustesCurso.length) {
+                htmlEstructura += `
+                <div style="margin-top:10px; background:#fff7ed; padding:10px; border-radius:6px; border-left:3px solid #ea580c; font-size:11px; color:#7c2d12; line-height:1.5;">
+                    <strong>🧭 Ajustes según el contexto del curso:</strong>
+                    <ul style="margin:4px 0 0; padding-left:18px;">${ajustesCurso.map(a => `<li>${a}</li>`).join('')}</ul>
+                </div>`;
+            }
             // Refuerzo DIA: cada clase trabaja uno de los ejes descendidos (van rotando)
             const ejeClase = ejesDIA.length ? ejesDIA[idx % ejesDIA.length] : '';
             const htmlRefuerzoDIA = ejeClase ? `
@@ -6054,7 +6270,9 @@ userHasEditedRef.current = false;
                 oa: oaFormateado,
                 contenido: contenido,
                                 objetivoClase: objetivoGenerado,
-                objetivoPartes: objData.partes,
+                objetivoPartes: clase.partes,
+                evidenciaLogro: clase.evidencia,
+                alineacionOA: clase.alineacion,
                 actividadBase: actividadSugeridaLimpia,
                 habilidadBloom: bloomInfo.nombre,
                 habilidadFoco: habilidadClase,
@@ -6544,10 +6762,14 @@ userHasEditedRef.current = false;
                                 </div>
                             </div>
                             <textarea className="w-full border-2 border-slate-100 rounded-lg p-3 text-sm h-20 resize-none mt-2" value={planData.contextoCursoNotas || ''} onChange={e=>setPlanData({...planData, contextoCursoNotas: e.target.value})} disabled={isDocente && planData.estado === 'Aprobado'} placeholder="Notas adicionales sobre el contexto del curso..." />
-                            <FichaTraspasoCurso context={context} letras={cursosPlan} dbData={dbData} notas={planData.contextoCursoNotas} readOnly={readOnly || isPIE || (isDocente && planData.estado === 'Aprobado')} onAplicar={(texto) => setPlanData(p => ({ ...p, contextoCursoNotas: texto }))} />
-                            <DIACurso context={context} letras={cursosPlan} dbData={dbData} focos={planData.diaFocos || []}
+                            <FichaTraspasoCurso context={context} letras={cursosPlan} dbData={dbData} notas={planData.contextoCursoNotas} readOnly={readOnly || isPIE || (isDocente && planData.estado === 'Aprobado')} onAplicar={(texto, auto) => setPlanData(p => {
+                                // Automático: la ficha se antepone a lo que ya hay (por ejemplo, el DIA), sin borrarlo
+                                if (auto) return String(p.contextoCursoNotas || '').includes('Ficha de traspaso') ? p : { ...p, contextoCursoNotas: [texto, String(p.contextoCursoNotas || '').trim()].filter(Boolean).join('\n\n') };
+                                return { ...p, contextoCursoNotas: texto };
+                            })} />
+                            <DIACurso context={context} letras={cursosPlan} dbData={dbData} focos={planData.diaFocos || []} autoAplicado={!!planData.diaAuto}
                                 readOnly={readOnly || isPIE || (isDocente && planData.estado === 'Aprobado')}
-                                onUsar={(foco, texto) => setPlanData(p => ({ ...p, diaFocos: [...(p.diaFocos || []).filter(f => f.id !== foco.id), foco], contextoCursoNotas: (String(p.contextoCursoNotas || '').trim() ? `${String(p.contextoCursoNotas).trim()}\n\n` : '') + texto }))}
+                                onUsar={(foco, texto) => setPlanData(p => (p.diaFocos || []).some(f => f.id === foco.id) ? p : ({ ...p, diaAuto: true, diaFocos: [...(p.diaFocos || []), foco], contextoCursoNotas: (String(p.contextoCursoNotas || '').trim() ? `${String(p.contextoCursoNotas).trim()}\n\n` : '') + texto }))}
                                 onQuitar={(id) => setPlanData(p => ({ ...p, diaFocos: (p.diaFocos || []).filter(f => f.id !== id) }))} />
                         </div>
                         <div>
@@ -6724,8 +6946,10 @@ userHasEditedRef.current = false;
                                                         </button>
                                                     )}
                                                 </div>
-                                                <p className="text-[10px] text-orange-700 mb-2 italic">Estructura: Verbo en infinitivo + Contenido + Condición (cómo o mediante qué) + Finalidad (para qué).</p>
+                                                <p className="text-[10px] text-orange-700 mb-2 italic">Una oración: verbo en infinitivo (habilidad del OA) + contenido específico + condición o contexto (+ actitud observable, si se trabaja).</p>
                                                 <AutoResizeTextArea className="w-full border rounded p-3 text-sm font-medium text-orange-900 shadow-inner bg-white focus:border-orange-500 outline-none" value={s.objetivoClase || ''} onChange={e=>updateSesion(idx,'objetivoClase',e.target.value)} rows={2} disabled={isPIE}/>
+                                                <label className="text-[11px] font-black uppercase text-emerald-800 mb-1 mt-3 flex items-center gap-1"><LucideIcon iconName="BadgeCheck" size={16}/> Evidencia de logro</label>
+                                                <AutoResizeTextArea className="w-full border rounded p-3 text-sm bg-white shadow-inner focus:border-emerald-500 outline-none" value={s.evidenciaLogro || ''} onChange={e=>updateSesion(idx,'evidenciaLogro',e.target.value)} rows={2} disabled={isPIE} placeholder="Conducta, respuesta o producto observable que muestra el logro del objetivo"/>
                                                 
                                                 <label className="text-[11px] font-black uppercase text-slate-700 mb-2 mt-4 flex items-center gap-1"><LucideIcon iconName="Activity" size={16}/> Actividad Central</label>
                                                 <AutoResizeTextArea className="w-full border border-slate-300 bg-white shadow-inner focus:border-slate-500 outline-none text-sm p-3 rounded-lg" value={s.actividadCentral || ''} onChange={e=>updateSesion(idx,'actividadCentral',e.target.value)} rows={4} disabled={isPIE}/>
@@ -6826,16 +7050,23 @@ userHasEditedRef.current = false;
 
                                                 {s.objetivoClase && (
                                                     <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
-                                                        <span className="text-[10px] font-black text-blue-800 block mb-2 uppercase tracking-widest">🎯 Objetivo SMART de la Clase</span>
+                                                        <span className="text-[10px] font-black text-blue-800 block mb-2 uppercase tracking-widest">🎯 Objetivo de la clase</span>
                                                         <p className="text-sm font-bold leading-snug text-slate-800">{s.objetivoClase}</p>
+                                                        {s.evidenciaLogro && (
+                                                            <div className="mt-3 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                                                                <span className="text-[10px] font-black text-emerald-800 block mb-1 uppercase tracking-widest">✅ Evidencia de logro</span>
+                                                                <p className="text-sm leading-snug text-emerald-950">{s.evidenciaLogro}</p>
+                                                            </div>
+                                                        )}
                                                         {s.objetivoPartes && s.objetivoPartes.texto === s.objetivoClase && (
                                                             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 no-print-pdf">
                                                                 {[
-                                                                    ['1. Verbo (acción)', s.objetivoPartes.verbo, 'bg-blue-50 border-blue-200 text-blue-900'],
-                                                                    ['2. Contenido (objeto de estudio)', s.objetivoPartes.contenido, 'bg-amber-50 border-amber-200 text-amber-900'],
-                                                                    ['3. Condición (cómo o mediante qué)', s.objetivoPartes.condicion, 'bg-teal-50 border-teal-200 text-teal-900'],
-                                                                    ['4. Finalidad (para qué)', s.objetivoPartes.finalidad, 'bg-purple-50 border-purple-200 text-purple-900']
-                                                                ].map(([titulo, valor, clases]) => (
+                                                                    ['1. Verbo (habilidad)', s.objetivoPartes.verbo, 'bg-blue-50 border-blue-200 text-blue-900'],
+                                                                    ['2. Contenido específico', s.objetivoPartes.contenido, 'bg-amber-50 border-amber-200 text-amber-900'],
+                                                                    ['3. Condición o contexto', s.objetivoPartes.condicion, 'bg-teal-50 border-teal-200 text-teal-900'],
+                                                                    s.objetivoPartes.actitud ? ['4. Actitud (observable)', s.objetivoPartes.actitud, 'bg-purple-50 border-purple-200 text-purple-900']
+                                                                        : s.objetivoPartes.finalidad ? ['4. Finalidad (para qué)', s.objetivoPartes.finalidad, 'bg-purple-50 border-purple-200 text-purple-900'] : null
+                                                                ].filter(Boolean).map(([titulo, valor, clases]) => (
                                                                     <div key={titulo} className={`border rounded-lg p-2 text-[10px] leading-snug ${clases}`}>
                                                                         <span className="font-black uppercase block mb-0.5">{titulo}</span>{valor}
                                                                     </div>
@@ -16227,9 +16458,24 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     ].filter(Boolean).join('\n');
 
     /** En la planificación: informes DIA del curso (este año) y del curso anterior (año pasado). */
-    const DIACurso = ({ context, letras, dbData, focos = [], readOnly, onUsar, onQuitar }) => {
+    const DIACurso = ({ context, letras, dbData, focos = [], readOnly, onUsar, onQuitar, autoAplicado }) => {
         const anio = Number(context.year);
         const tray = useDIATrayectoria(dbData, [anio - 1, anio]);
+        // La primera vez, se usan solos los DIA del mismo curso y área de este año (el docente puede quitarlos)
+        const aplicadoRef = useRef('');
+        useEffect(() => {
+            if (readOnly || autoAplicado || focos.length || context.esElectivo || context.esMixto) return;
+            const clave = `${context.asignaturaId}|${context.nivel}|${anio}|${(letras || []).join(',')}`;
+            if (aplicadoRef.current === clave) return;
+            const asigN = (dbData.asignaturas || []).find(a => a.id === context.asignaturaId)?.nombre || '';
+            const areasA = areasDeAsignatura(asigN).filter(a => a !== 'Socioemocional');
+            const normC = (s) => normalizarTexto(s).replace(/\s+/g, '');
+            const cursosHoy = (letras || []).map(l => normC(`${context.nivel} ${l}`));
+            const propios = [...(dbData.dia || []), ...tray.lista].filter(r => Number(r.anio) === anio && cursosHoy.includes(normC(r.curso)) && areasA.includes(r.area));
+            if (!propios.length) return;
+            aplicadoRef.current = clave;
+            propios.forEach(r => onUsar({ id: r.id, titulo: `${r.asignaturaOriginal || r.area} · ${r.periodo} ${r.anio} · ${r.curso}`, ejes: lineasTexto(r.ejes), fortalezas: lineasTexto(r.fortalezas), insatisfactorio: Number(r.insatisfactorio) || 0, intermedio: Number(r.intermedio) || 0, satisfactorio: Number(r.satisfactorio) || 0, ejesPct: r.areasPct || [] }, r.origen === 'Trayectoria' ? textoDIATrayectoria(r) : textoDIA(r)));
+        }, [tray.estado, (dbData.dia || []).length, readOnly, autoAplicado, focos.length]);
         if (context.esElectivo || context.esMixto) return null;
         const asig = (dbData.asignaturas || []).find(a => a.id === context.asignaturaId);
         const areas = areasDeAsignatura(asig?.nombre || '');
@@ -16819,7 +17065,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 11</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 12</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
