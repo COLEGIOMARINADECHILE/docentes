@@ -1151,6 +1151,39 @@ button:disabled { cursor: not-allowed; }
 .pct-ejes li[data-nivel="2"] .pct-ejes__barra span { background: var(--color-ok); }
 .pct-ejes__valor { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 
+/* ===== Menú lateral: panel del curso / de gestión y elemento activo en color claro ===== */
+.nav-panel { margin: 10px 0 6px; padding: 8px; border: 0; border-radius: 16px; background: var(--color-nav-2); box-shadow: inset 0 0 0 1px var(--color-on-ink-rule); }
+.nav-panel__cabecera { display: flex; align-items: center; gap: 10px; padding: 6px 6px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--color-on-ink-rule); }
+.nav-panel__cabecera .nav-curso__curso { display: grid; gap: 1px; padding: 0; min-width: 0; }
+.nav-panel__cabecera .nav-curso__nombre { display: block; }
+.nav-panel__icono { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--c, var(--color-accent)); color: var(--color-accent-ink); box-shadow: 0 6px 14px -8px var(--c, var(--color-accent)); }
+.nav-panel .nav-curso__titulo { padding: 12px 8px 4px; }
+.nav-panel__sub { margin: 2px 0 6px 14px; padding-left: 8px; border-left: 2px solid var(--color-on-ink-rule); }
+.nav-panel__subitem { min-height: 36px; padding: 7px 10px; font-size: var(--text-xs); }
+.nav-panel__flecha { opacity: 0.7; }
+
+/* Elemento activo: fondo claro con el color de su grupo y una franja a la izquierda (en todo el menú) */
+.nav-item[aria-current="page"],
+.nav-curso__item[aria-current="page"] {
+  background: color-mix(in oklch, var(--c, var(--color-accent)) 16%, var(--color-sheet));
+  color: var(--color-nav);
+  box-shadow: inset 4px 0 0 var(--c, var(--color-accent));
+}
+.nav-item[aria-current="page"] svg,
+.nav-curso__item[aria-current="page"] svg { color: var(--c, var(--color-accent)); opacity: 1; }
+.nav-item[aria-current="page"] > span { font-weight: 700; }
+
+@media (min-width: 60.0625rem) {
+  .shell[data-nav="plegado"] .nav-panel { padding: 6px 4px; }
+  .shell[data-nav="plegado"] .nav-panel__cabecera { justify-content: center; padding: 4px 0 8px; }
+  .shell[data-nav="plegado"] .nav-panel__cabecera > .min-w-0,
+  .shell[data-nav="plegado"] .nav-panel__flecha { display: none; }
+  .shell[data-nav="plegado"] .nav-panel__sub { margin-left: 0; padding-left: 0; border-left: 0; }
+}
+
+/* Menú lateral un poco más ancho para las secciones anidadas */
+@media (min-width: 60.0625rem) { .shell:not([data-nav="plegado"]) .shell__nav { width: 18rem; } }
+
 </style>
 </head>
 <body>
@@ -9784,11 +9817,14 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                            const asigNombre = (dbData.asignaturas || []).find(a => a.id === selAsignatura)?.nombre || '';
                            const cursoTexto = selEsElectivo ? selNombreGrupo : `${selNivel} ${selLetra}`;
                            return ReactDOM.createPortal(
-                               <div className="nav-curso" aria-label="Herramientas del curso">
-                                   <div className="nav-curso__curso">
-                                       <span className="nav-curso__nombre" title={`${asigNombre} · ${cursoTexto}`}>{asigNombre}</span>
-                                       <span className="nav-curso__nivel">{cursoTexto}</span>
-                                       <button type="button" className="nav-curso__cambiar" onClick={() => { if (cursosRef.current) cursosRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.dispatchEvent(new Event('marina:cerrar-menu')); }}>Cambiar curso</button>
+                               <div className="nav-curso nav-panel" aria-label="Herramientas del curso">
+                                   <div className="nav-panel__cabecera">
+                                       {(() => { const e = estiloAsignatura(asigNombre); return <span className="nav-panel__icono" data-color={e.color}><LucideIcon iconName={e.icono} size={20}/></span>; })()}
+                                       <span className="min-w-0 nav-curso__curso">
+                                           <span className="nav-curso__nombre" title={`${asigNombre} · ${cursoTexto}`}>{asigNombre}</span>
+                                           <span className="nav-curso__nivel">{cursoTexto}</span>
+                                           <button type="button" className="nav-curso__cambiar" onClick={() => { if (cursosRef.current) cursosRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.dispatchEvent(new Event('marina:cerrar-menu')); }}>Cambiar curso</button>
+                                       </span>
                                    </div>
                                    {gruposHerramientas.map(g => (
                                        <div key={g.grupo} className="nav-curso__grupo" data-color={g.color}>
@@ -12159,6 +12195,9 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
     const UTPDirectorDashboard = ({ user, dbData, setDbData, isCoordinator = false }) => {
         const [tab, setTab] = useState('monitoreo');
         const [menuGestionAbierto, setMenuGestionAbierto] = useState(true);
+        // Las secciones se muestran en el menú lateral principal (mismo lugar que las herramientas del curso)
+        const [navDestinoGestion, setNavDestinoGestion] = useState(null);
+        useEffect(() => { setNavDestinoGestion(document.getElementById('nav-curso')); }, []);
         useDestino(d => {
             if (d.tab) setTab(d.tab);
             if (d.gestionTab) { setTab('gestion'); setGestionTab(d.gestionTab); setMenuGestionAbierto(false); }
@@ -12603,26 +12642,94 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         };
         const statsData = getStatsData();
 
+        // Secciones de gestión (van en el menú lateral principal)
+        const seccionesGestion = [
+            { id: 'monitoreo', texto: 'Monitoreo', icono: 'ListChecks', color: 'turquesa' },
+            !isCoordinator && { id: 'gestion', texto: 'Administración académica', icono: 'Settings2', color: 'azul' },
+            { id: 'reportes', texto: 'Reportes', icono: 'FileText', color: 'naranjo' },
+            { id: 'estadisticas', texto: 'Estadísticas', icono: 'PieChart', color: 'verde' },
+            { id: 'config', texto: 'Configuración', icono: 'Settings', color: 'uva' }
+        ].filter(Boolean);
+        const gruposGestion = [
+            { grupo: 'Día a día', color: 'naranjo', items: [
+                ['aprobaciones', 'Aprobar evaluaciones', 'CheckSquare'],
+                ['materiales', 'Fotocopias e insumos', 'Printer'],
+                ['req_especiales', 'Salidas y requerimientos', 'Bus'],
+                ['reporte_ia', 'Informe de resultados', 'Brain']
+            ]},
+            { grupo: 'Estructura del año', color: 'azul', items: [
+                ['anios', 'Años de trabajo', 'CalendarRange'],
+                ['carga', 'Carga académica', 'UserCheck'],
+                ['crear', 'Usuarios, cursos y asignaturas', 'Users'],
+                ['base_curricular', 'Base curricular', 'Library'],
+                ['informes_dia', 'Informes DIA', 'FileSpreadsheet'],
+                ['folios', 'Folios', 'Hash']
+            ]},
+            { grupo: 'Calendario y reglas', color: 'verde', items: [
+                ['calendario', 'Calendario escolar', 'CalendarDays'],
+                ['bloqueos', 'Días bloqueados', 'CalendarX'],
+                ['config_evaluaciones', 'Límites de evaluación', 'SlidersHorizontal']
+            ]},
+            { grupo: 'Sello institucional', color: 'uva', items: [
+                ['sellos', 'Sellos', 'Award'],
+                ['instrumentos', 'Instrumentos', 'ClipboardList'],
+                ['glosario_config', 'Glosario 6C', 'Book'],
+                (user.depto === 'PIE' || user.role === ROLES.UTP || user.role === ROLES.ADMIN || user.role === ROLES.COORDINADOR) && ['gestion_pie', 'Reporte PIE', 'HeartHandshake']
+            ].filter(Boolean) }
+        ];
+        const seccionActiva = seccionesGestion.find(s => s.id === tab) || seccionesGestion[0];
+        const cerrarMenuMovil = () => window.dispatchEvent(new Event('marina:cerrar-menu'));
+        const menuLateralGestion = navDestinoGestion && ReactDOM.createPortal(
+            <div className="nav-curso nav-panel" aria-label="Secciones de gestión">
+                <div className="nav-panel__cabecera">
+                    <span className="nav-panel__icono" data-color={seccionActiva.color}><LucideIcon iconName={isCoordinator ? 'Users' : 'GraduationCap'} size={20}/></span>
+                    <span className="min-w-0"><span className="nav-curso__nombre">{isCoordinator ? 'Departamento' : 'Gestión académica'}</span><span className="nav-curso__nivel">{isCoordinator ? (user.depto || '') : 'Secciones'}</span></span>
+                </div>
+                {seccionesGestion.map(s => (
+                    <div key={s.id} className="nav-curso__grupo" data-color={s.color}>
+                        <button type="button" className="nav-item nav-curso__item" title={s.texto} aria-current={tab === s.id ? 'page' : undefined}
+                            aria-expanded={s.id === 'gestion' ? tab === 'gestion' : undefined}
+                            onClick={() => { setTab(s.id); if (s.id !== 'gestion') cerrarMenuMovil(); }}>
+                            <LucideIcon iconName={s.icono} size={18}/> <span>{s.texto}</span>
+                            {s.id === 'gestion' && <LucideIcon iconName={tab === 'gestion' ? 'ChevronDown' : 'ChevronRight'} size={16} className="ml-auto nav-panel__flecha"/>}
+                        </button>
+                        {s.id === 'gestion' && tab === 'gestion' && (
+                            <div className="nav-panel__sub">
+                                {gruposGestion.map(g => (
+                                    <div key={g.grupo} className="nav-curso__grupo" data-color={g.color}>
+                                        <div className="shell__grupo nav-curso__titulo">{g.grupo}</div>
+                                        {g.items.map(([id, texto, icono]) => (
+                                            <button key={id} type="button" className="nav-item nav-curso__item nav-panel__subitem" title={texto} aria-current={gestionTab === id ? 'page' : undefined}
+                                                onClick={() => { setGestionTab(id); cerrarMenuMovil(); }}>
+                                                <LucideIcon iconName={icono} size={16}/> <span>{texto}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </div>, navDestinoGestion);
+
         return (
             <div className="bg-white rounded-lg shadow-lg p-6 min-h-[600px]">
                {notification && <NotificationPopup message={notification.message} type={notification.type} onClose={() => setNotification(null)} />}
+               {menuLateralGestion}
                <div className="mb-6">
                    <h2 className="text-3xl font-extrabold text-slate-900">{isCoordinator ? `Gestión del departamento ${user.depto || ''}` : 'Gestión académica'}</h2>
+                   {/* Sin menú lateral disponible, las secciones quedan arriba */}
+                   {!navDestinoGestion && (
                    <div className="pestanas mt-4" role="tablist" aria-label="Secciones de gestión">
                        <div className="pestanas__fila">
-                           {[
-                               { id: 'monitoreo', texto: 'Monitoreo', icono: 'ListChecks', color: 'turquesa' },
-                               !isCoordinator && { id: 'gestion', texto: 'Administración académica', icono: 'Settings2', color: 'azul' },
-                               { id: 'reportes', texto: 'Reportes', icono: 'FileText', color: 'naranjo' },
-                               { id: 'estadisticas', texto: 'Estadísticas', icono: 'PieChart', color: 'verde' },
-                               { id: 'config', texto: 'Configuración', icono: 'Settings', color: 'uva' }
-                           ].filter(Boolean).map(t => (
+                           {seccionesGestion.map(t => (
                                <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="pestana pestana--color" data-color={t.color} onClick={() => setTab(t.id)}>
                                    <LucideIcon iconName={t.icono} size={16}/> {t.texto}
                                </button>
                            ))}
                        </div>
                    </div>
+                   )}
                </div>
                
                {tab === 'monitoreo' && (
@@ -12673,33 +12780,6 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                 )}
                
                {tab === 'gestion' && !isCoordinator && (() => {
-                   const gruposGestion = [
-                            { grupo: 'Día a día', color: 'naranjo', items: [
-                                ['aprobaciones', 'Aprobar evaluaciones', 'CheckSquare'],
-                                ['materiales', 'Fotocopias e insumos', 'Printer'],
-                                ['req_especiales', 'Salidas y requerimientos', 'Bus'],
-                                ['reporte_ia', 'Informe de resultados', 'Brain']
-                            ]},
-                            { grupo: 'Estructura del año', color: 'azul', items: [
-                                ['anios', 'Años de trabajo', 'CalendarRange'],
-                                ['carga', 'Carga académica', 'UserCheck'],
-                                ['crear', 'Usuarios, cursos y asignaturas', 'Users'],
-                                ['base_curricular', 'Base curricular', 'Library'],
-                                ['informes_dia', 'Informes DIA', 'FileSpreadsheet'],
-                                ['folios', 'Folios', 'Hash']
-                            ]},
-                            { grupo: 'Calendario y reglas', color: 'verde', items: [
-                                ['calendario', 'Calendario escolar', 'CalendarDays'],
-                                ['bloqueos', 'Días bloqueados', 'CalendarX'],
-                                ['config_evaluaciones', 'Límites de evaluación', 'SlidersHorizontal']
-                            ]},
-                            { grupo: 'Sello institucional', color: 'uva', items: [
-                                ['sellos', 'Sellos', 'Award'],
-                                ['instrumentos', 'Instrumentos', 'ClipboardList'],
-                                ['glosario_config', 'Glosario 6C', 'Book'],
-                                (user.depto === 'PIE' || user.role === ROLES.UTP || user.role === ROLES.ADMIN || user.role === ROLES.COORDINADOR) && ['gestion_pie', 'Reporte PIE', 'HeartHandshake']
-                            ].filter(Boolean) }
-                   ];
                    const grupoActivo = gruposGestion.find(g => g.items.some(([id]) => id === gestionTab)) || gruposGestion[0];
                    const itemActivo = grupoActivo.items.find(([id]) => id === gestionTab) || grupoActivo.items[0];
                    return (
@@ -12711,11 +12791,13 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                             <LucideIcon iconName="ChevronRight" size={16}/>
                             <span className="seccion-actual__nombre"><LucideIcon iconName={itemActivo[2]} size={18}/> {itemActivo[1]}</span>
                         </span>
+                        {!navDestinoGestion && (
                         <button type="button" className="seccion-actual__boton" aria-expanded={menuGestionAbierto} aria-controls="menu-gestion" onClick={() => setMenuGestionAbierto(v => !v)}>
                             <LucideIcon iconName={menuGestionAbierto ? 'ChevronUp' : 'LayoutGrid'} size={16}/> {menuGestionAbierto ? 'Ocultar secciones' : 'Cambiar de sección'}
                         </button>
+                        )}
                     </div>
-                    {menuGestionAbierto && (
+                    {!navDestinoGestion && menuGestionAbierto && (
                     <div id="menu-gestion" className="pestanas mb-6" role="tablist" aria-label="Administración académica">
                         {gruposGestion.map(g => (
                             <div key={g.grupo} className="pestanas__grupo pestanas__grupo--color" data-color={g.color} data-activo={g === grupoActivo ? 'si' : undefined}>
@@ -16608,7 +16690,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 7</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 8</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
