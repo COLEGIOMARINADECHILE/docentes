@@ -3520,6 +3520,194 @@ const toggleLetra = (l) => { if(readOnly) return; userHasEditedCronoRef.current 
 
 
    // --- MÓDULO DE PLANIFICACIÓN AVANZADO (VISTA TARJETAS + BLOOM INTELIGENTE + IMPRESIÓN POR CLASE + VARIACIÓN IA) ---
+    // ==========================================
+    // FICHA DE TRASPASO (plataforma de Convivencia): contexto del curso para planificar
+    // ==========================================
+    const CONVIVENCIA_URL_DEFECTO = 'https://script.google.com/macros/s/AKfycbxjoqs7IXH2ZMUZ-d1TwnSIa5_PE3qmSWEDizesyQQM0AqOYUHtFvlwouADxfDtSToC/exec';
+    const SECCIONES_FICHA = {
+        tray_ped: 'Trayectoria pedagógica', fort_ped: 'Fortalezas pedagógicas', des_ped: 'Desafíos pedagógicos',
+        tray_conv: 'Trayectoria en convivencia', fort_conv: 'Fortalezas en convivencia', des_conv: 'Desafíos en convivencia',
+        convivencia: 'Convivencia del curso', talleres: 'Talleres'
+    };
+    const configConvivencia = (dbData) => ({ url: (dbData.config?.convivencia?.url || CONVIVENCIA_URL_DEFECTO).trim(), clave: (dbData.config?.convivencia?.clave || '').trim() });
+
+    /** Pide las fichas de un año a Convivencia (una sola vez por año en cada sesión). */
+    const pedirFichas = (cfg, anio) => {
+        window.__fichasTraspaso = window.__fichasTraspaso || {};
+        const k = `${cfg.url}|${anio}`;
+        if (!window.__fichasTraspaso[k]) {
+            window.__fichasTraspaso[k] = fetch(cfg.url, {
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'contextoPlanificacion', clave: cfg.clave, anio }), redirect: 'follow'
+            }).then(r => r.json()).then(j => {
+                if (!j.ok) throw new Error(j.error || 'La plataforma de Convivencia no respondió.');
+                return j.data || [];
+            }).catch(e => { delete window.__fichasTraspaso[k]; throw e; });
+        }
+        return window.__fichasTraspaso[k];
+    };
+    const cursoAnterior = (nivel, letra) => {
+        const i = NIVELES_DEFAULT.indexOf(nivel);
+        return i > 0 ? `${NIVELES_DEFAULT[i - 1]} ${letra}` : '';
+    };
+    const textoFicha = (f) => {
+        const lineas = [`Ficha de traspaso ${f.curso} (${f.anio})`];
+        if (f.ritmo) lineas.push(`Ritmo de trabajo: ${f.ritmo}`);
+        Object.keys(SECCIONES_FICHA).forEach(k => { if (f.secciones?.[k]) lineas.push(`${SECCIONES_FICHA[k]}: ${f.secciones[k]}`); });
+        return lineas.join('\n');
+    };
+
+    /** Todos los OA del programa (base curricular) de una asignatura y nivel, para sumarlos a la unidad. */
+    const BancoOA = ({ asignaturaId, nivel, dbData, oaActual, onAgregar }) => {
+        const [abierto, setAbierto] = useState(false);
+        const prefijo = `${asignaturaId}-${nivel}-`;
+        const vistos = new Set();
+        const oas = [];
+        (dbData.planificaciones || [])
+            .filter(p => esUnidadBase(p) && String(p.cronogramaKey || '').startsWith(prefijo))
+            .sort((a, b) => String(b.cronogramaKey).localeCompare(String(a.cronogramaKey)) || (a.unidadNumero || 0) - (b.unidadNumero || 0))
+            .forEach(p => String(p.oaGlobal || '').split('\n\n').map(x => x.trim()).filter(Boolean).forEach(oa => {
+                const codigo = (oa.match(/^(OA\s*\d+[a-z]?)/i) || [oa.slice(0, 40)])[0].toUpperCase().replace(/\s+/g, ' ');
+                if (vistos.has(codigo)) return;
+                vistos.add(codigo);
+                oas.push({ codigo, texto: oa, unidad: p.unidadNumero });
+            }));
+        if (!oas.length) return null;
+        oas.sort((a, b) => (parseInt(a.codigo.replace(/\D/g, '')) || 0) - (parseInt(b.codigo.replace(/\D/g, '')) || 0));
+        const yaEsta = (o) => String(oaActual || '').toUpperCase().includes(o.codigo);
+        return (
+            <div className="mb-3 rounded-xl border border-blue-200 bg-blue-50">
+                <button type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} className="w-full flex items-center gap-2 p-3 text-left text-sm font-bold text-blue-900">
+                    <LucideIcon iconName="Library" size={16}/> Banco de OA del programa ({oas.length})
+                    <span className="ml-auto text-xs font-semibold text-blue-700">{abierto ? 'Ocultar' : 'Ver y agregar'}</span>
+                </button>
+                {abierto && (
+                    <div className="px-3 pb-3 space-y-2 max-h-72 overflow-y-auto">
+                        {oas.map(o => (
+                            <div key={o.codigo} className="flex items-start gap-3 bg-white rounded-lg p-2.5">
+                                <div className="flex-1 min-w-0 text-xs text-slate-700 whitespace-pre-wrap"><strong className="text-slate-900">{o.texto.split(':')[0]}</strong>{o.texto.includes(':') ? ':' + o.texto.split(':').slice(1).join(':') : ''}<span className="block text-[11px] text-slate-400 mt-1">Programa: unidad {o.unidad}</span></div>
+                                <button type="button" disabled={yaEsta(o)} onClick={() => onAgregar(o.texto)} className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full bg-blue-700 text-white hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-500">
+                                    {yaEsta(o) ? 'Ya está' : 'Agregar'}
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+    const FichaTraspasoCurso = ({ context, letras, dbData, notas, onAplicar, readOnly }) => {
+        const cfg = configConvivencia(dbData);
+        const anioFicha = Number(context.year) - 1;
+        const cursos = context.esElectivo || context.esMixto ? [] : (letras || []).map(l => cursoAnterior(context.nivel, l)).filter(Boolean);
+        const [estado, setEstado] = useState('cargando');
+        const [fichas, setFichas] = useState([]);
+        const [error, setError] = useState('');
+        const [abierta, setAbierta] = useState(false);
+        const aplicado = useRef('');
+
+        useEffect(() => {
+            if (!cursos.length) { setEstado('no-aplica'); return; }
+            if (!cfg.clave) { setEstado('sin-conexion'); return; }
+            let vivo = true;
+            setEstado('cargando');
+            pedirFichas(cfg, anioFicha).then(lista => {
+                if (!vivo) return;
+                const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+                const encontradas = cursos.map(c => lista.find(f => norm(f.curso) === norm(c))).filter(f => f && (f.ritmo || Object.keys(f.secciones || {}).length));
+                setFichas(encontradas);
+                setEstado(encontradas.length ? 'lista' : 'vacia');
+            }).catch(e => { if (vivo) { setError(e.message); setEstado('error'); } });
+            return () => { vivo = false; };
+        }, [context.nivel, context.year, (letras || []).join(','), cfg.url, cfg.clave]);
+
+        const textoCompleto = fichas.map(textoFicha).join('\n\n');
+
+        // Traspaso automático: si la unidad aún no tiene contexto escrito, se completa con la ficha
+        useEffect(() => {
+            if (readOnly || estado !== 'lista' || !textoCompleto) return;
+            const clave = `${context.asignaturaId}|${context.nivel}|${context.year}`;
+            if (aplicado.current === clave) return;
+            aplicado.current = clave;
+            if (!String(notas || '').trim()) onAplicar(textoCompleto, true);
+        }, [estado, textoCompleto]);
+
+        if (estado === 'no-aplica') return null;
+        return (
+            <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="FileStack" size={16} className="text-blue-700"/> Ficha de traspaso del curso</span>
+                    {estado === 'lista' && <button type="button" onClick={() => setAbierta(v => !v)} className="text-xs font-semibold text-blue-800 hover:underline">{abierta ? 'Ocultar ficha' : 'Ver ficha'}</button>}
+                </div>
+                {estado === 'cargando' && <p className="text-xs text-slate-600 mt-1">Buscando la ficha de {cursos.join(' y ')} {anioFicha}…</p>}
+                {estado === 'sin-conexion' && <p className="text-xs text-slate-600 mt-1">La conexión con Convivencia aún no está activada. UTP la activa en «Respaldo de datos».</p>}
+                {estado === 'error' && <p className="text-xs text-red-700 mt-1">No se pudo leer la ficha: {error}</p>}
+                {estado === 'vacia' && <p className="text-xs text-slate-600 mt-1">No hay ficha de traspaso de {cursos.join(' ni ')} del año {anioFicha} en Convivencia.</p>}
+                {estado === 'lista' && (
+                    <>
+                        <p className="text-xs text-slate-600 mt-1">
+                            {fichas.map(f => f.curso).join(' y ')} ({anioFicha}). {String(notas || '').includes('Ficha de traspaso') ? 'Ya está en el contexto de esta unidad.' : 'Puede agregarla al contexto de la unidad.'}
+                        </p>
+                        {abierta && (
+                            <div className="mt-2 space-y-2 max-h-72 overflow-y-auto">
+                                {fichas.map(f => (
+                                    <div key={f.curso} className="bg-white rounded-lg p-3 text-xs text-slate-700 space-y-1.5">
+                                        <div className="font-bold text-slate-900">{f.curso} · {f.anio}</div>
+                                        {f.ritmo && <div><strong>Ritmo de trabajo:</strong> {f.ritmo}</div>}
+                                        {Object.keys(SECCIONES_FICHA).filter(k => f.secciones?.[k]).map(k => (
+                                            <div key={k}><strong>{SECCIONES_FICHA[k]}:</strong> <span className="whitespace-pre-wrap">{f.secciones[k]}</span></div>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        {!readOnly && !String(notas || '').includes('Ficha de traspaso') && (
+                            <button type="button" onClick={() => onAplicar(String(notas || '').trim() ? `${String(notas).trim()}\n\n${textoCompleto}` : textoCompleto)} className="mt-2 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-full">
+                                Agregar la ficha al contexto
+                            </button>
+                        )}
+                    </>
+                )}
+            </div>
+        );
+    };
+
+    /** Configuración de la conexión con Convivencia (en «Respaldo de datos»). */
+    const ConexionConvivencia = ({ dbData, setDbData, setNotification }) => {
+        const actual = configConvivencia(dbData);
+        const [url, setUrl] = useState(actual.url);
+        const [clave, setClave] = useState(actual.clave);
+        const [estado, setEstado] = useState('');
+        const [probando, setProbando] = useState(false);
+        const probarYGuardar = async () => {
+            setProbando(true); setEstado('');
+            try {
+                const r = await (await fetch(url.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'contextoPlanificacion', clave: clave.trim(), anio: getAcademicYear() - 1 }), redirect: 'follow' })).json();
+                if (!r.ok) throw new Error(r.error || 'La plataforma de Convivencia rechazó la conexión.');
+                setDbData(prev => ({ ...prev, config: { ...prev.config, convivencia: { url: url.trim(), clave: clave.trim() } } }));
+                window.__fichasTraspaso = {};
+                setEstado(`Conectado. Hay ${r.data.length} ficha(s) de traspaso de ${getAcademicYear() - 1}.`);
+                if (setNotification) setNotification({ message: 'Conexión con Convivencia guardada', type: 'success' });
+            } catch (e) {
+                setEstado('Error: ' + (e.message === 'Failed to fetch' ? 'no se pudo conectar. Revise la URL.' : e.message));
+            } finally { setProbando(false); }
+        };
+        return (
+            <div className="space-y-3">
+                <label className="block text-sm text-slate-600">URL de la plataforma de Convivencia (termina en /exec)
+                    <input className="mt-1 w-full border border-slate-300 rounded-lg p-2 text-sm font-mono bg-white" value={url} onChange={e => setUrl(e.target.value)} autoComplete="off"/>
+                </label>
+                <label className="block text-sm text-slate-600">Clave de planificación (función «crearClavePlanificacion» en el Apps Script de Convivencia)
+                    <input className="mt-1 w-full border border-slate-300 rounded-lg p-2 text-sm font-mono bg-white" value={clave} onChange={e => setClave(e.target.value)} autoComplete="off" spellCheck="false"/>
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={probarYGuardar} disabled={probando || !url || !clave} className="bg-orange-600 text-white px-4 py-2 rounded-full font-semibold text-sm hover:bg-orange-700 disabled:opacity-50">{probando ? 'Probando…' : 'Probar y guardar'}</button>
+                    {estado && <span className={`text-sm ${estado.startsWith('Error') ? 'text-red-700' : 'text-green-700'}`}>{estado}</span>}
+                </div>
+            </div>
+        );
+    };
+
 const PlanificacionModule = ({ context, dbData, setDbData, readOnly, currentUser, ownerUser, setNotification, unidadInicial = null, onUnidadActiva = null }) => {
     const [unidadSel, setUnidadSel] = useState((unidadInicial && unidadInicial.n) || 1);
 
@@ -4939,6 +5127,7 @@ userHasEditedRef.current = false;
 
                             <div>
                                 <label className="text-xs font-black text-blue-800 uppercase tracking-wide mb-2 flex items-center gap-2"><LucideIcon iconName="Target" size={16}/> Objetivos de Aprendizaje (OA Base)</label>
+                                {(!isDocente || planData.estado !== 'Aprobado') && <BancoOA asignaturaId={context.asignaturaId} nivel={context.nivel} dbData={dbData} oaActual={planData.oaGlobal} onAgregar={(oa) => setPlanData(p => ({ ...p, oaGlobal: p.oaGlobal ? p.oaGlobal + '\n\n' + oa : oa }))} />}
                                 <div className="space-y-2 mb-2 max-h-40 overflow-y-auto">
                                     {(planData.oaGlobal ? planData.oaGlobal.split('\n\n').filter(x => x.trim()) : []).map((oaItem, i) => (
                                         <div key={i} className="flex justify-between items-start bg-blue-50 p-2 rounded border border-blue-100 shadow-sm">
@@ -5194,6 +5383,7 @@ userHasEditedRef.current = false;
                                 </div>
                             </div>
                             <textarea className="w-full border-2 border-slate-100 rounded-lg p-3 text-sm h-20 resize-none mt-2" value={planData.contextoCursoNotas || ''} onChange={e=>setPlanData({...planData, contextoCursoNotas: e.target.value})} disabled={isDocente && planData.estado === 'Aprobado'} placeholder="Notas adicionales sobre el contexto del curso..." />
+                            <FichaTraspasoCurso context={context} letras={cursosPlan} dbData={dbData} notas={planData.contextoCursoNotas} readOnly={readOnly || isPIE || (isDocente && planData.estado === 'Aprobado')} onAplicar={(texto) => setPlanData(p => ({ ...p, contextoCursoNotas: texto }))} />
                         </div>
                         <div>
                             <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1 block">Sellos Institucionales</label>
@@ -9730,12 +9920,124 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
     // ==========================================
     // AÑOS DE TRABAJO: crear el año siguiente, copiar la carga y elegir el año activo
     // ==========================================
+    /** Traspaso de la carga académica de un año a otro: todo marcado; se desmarca lo que no sigue o se cambia el docente. */
+    const TraspasoCarga = ({ dbData, setDbData, setNotification, anios }) => {
+        const ultimo = Math.max(...anios);
+        const [origen, setOrigen] = useState(anios.length > 1 ? anios[anios.length - 2] : ultimo);
+        const [destino, setDestino] = useState(ultimo);
+        const [quitados, setQuitados] = useState({});     // id de asignación → true
+        const [cambios, setCambios] = useState({});       // id de asignación → docente nuevo
+        const [busqueda, setBusqueda] = useState('');
+        const [dialogo, setDialogo] = useState(null);
+
+        const docentes = (dbData.users || []).filter(u => [ROLES.DOCENTE, ROLES.COORDINADOR, ROLES.UTP].includes(u.role)).sort((a, b) => a.name.localeCompare(b.name));
+        const nombre = (uid) => (dbData.users || []).find(u => u.uid === uid)?.name || 'Docente sin cuenta';
+        const nombreAsig = (id) => (dbData.asignaturas || []).find(a => a.id === id)?.nombre || id;
+        const firma = (x, docenteId) => `${docenteId}|${x.asignaturaId}|${x.nivel}|${x.letra}|${x.nombreGrupo || ''}`;
+        const yaEnDestino = new Set((dbData.asignaciones || []).filter(x => Number(x.year || 2025) === Number(destino)).map(x => firma(x, x.docenteId)));
+        const deOrigen = (dbData.asignaciones || []).filter(x => Number(x.year || 2025) === Number(origen));
+
+        const grupos = {};
+        deOrigen.forEach(x => { (grupos[x.docenteId] = grupos[x.docenteId] || []).push(x); });
+        const t = normalizarTexto(busqueda);
+        const listaDocentes = Object.keys(grupos)
+            .filter(id => !t || normalizarTexto(nombre(id) + ' ' + grupos[id].map(x => nombreAsig(x.asignaturaId) + ' ' + x.nivel).join(' ')).includes(t))
+            .sort((a, b) => nombre(a).localeCompare(nombre(b)));
+
+        const elegidas = deOrigen.filter(x => !quitados[x.id]);
+        const nuevas = elegidas
+            .map(x => ({ x, docenteId: cambios[x.id] || x.docenteId }))
+            .filter(({ x, docenteId }) => !yaEnDestino.has(firma(x, docenteId)));
+
+        const alternarDocente = (id, sigue) => setQuitados(q => { const n = { ...q }; grupos[id].forEach(x => { if (sigue) delete n[x.id]; else n[x.id] = true; }); return n; });
+
+        const traspasar = () => {
+            if (Number(origen) === Number(destino)) { if (setNotification) setNotification({ message: 'Elija años distintos.', type: 'error' }); return; }
+            if (!nuevas.length) { if (setNotification) setNotification({ message: `No hay asignaciones nuevas para traspasar a ${destino}.`, type: 'error' }); return; }
+            setDialogo({
+                id: Date.now(), titulo: `Traspasar la carga a ${destino}`,
+                mensaje: `Se crearán ${nuevas.length} asignaciones en ${destino}.\nLo que ya existe en ${destino} no se duplica. Después puede ajustar cualquier curso en «Carga académica».`,
+                textoBoton: 'Traspasar', color: 'green',
+                alConfirmar: () => {
+                    const marca = Date.now();
+                    const agregar = nuevas.map(({ x, docenteId }, i) => ({ ...x, id: `as_${destino}_${marca}_${i}`, docenteId, year: Number(destino) }));
+                    setDbData(prev => ({
+                        ...prev,
+                        asignaciones: [...(prev.asignaciones || []), ...agregar],
+                        config: { ...prev.config, añosLectivos: [...new Set([...(prev.config?.añosLectivos || []), Number(destino)])].sort((a, b) => a - b) }
+                    }));
+                    setQuitados({}); setCambios({});
+                    if (setNotification) setNotification({ message: `${agregar.length} asignaciones traspasadas a ${destino}.`, type: 'success' });
+                }
+            });
+        };
+
+        return (
+            <section className="panel">
+                {dialogo && <DialogoConfirmacion key={dialogo.id} datos={dialogo} onCerrar={() => setDialogo(null)} />}
+                <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+                    <div>
+                        <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="ArrowRightLeft" size={18} className="text-orange-600"/> Traspasar la carga académica</h4>
+                        <p className="text-sm text-slate-600">Todo viene marcado. Desmarque a quien no sigue, o cambie el docente de un curso, y pulse Traspasar.</p>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <select className="border border-slate-300 rounded-lg p-2 bg-white font-bold" value={origen} onChange={e => { setOrigen(Number(e.target.value)); setQuitados({}); setCambios({}); }}>{anios.map(a => <option key={a} value={a}>{a}</option>)}</select>
+                        <LucideIcon iconName="ArrowRight" size={18}/>
+                        <select className="border border-slate-300 rounded-lg p-2 bg-white font-bold" value={destino} onChange={e => setDestino(Number(e.target.value))}>{[...new Set([...anios, ultimo + 1])].map(a => <option key={a} value={a}>{a}</option>)}</select>
+                    </div>
+                </div>
+
+                {deOrigen.length === 0 ? (
+                    <p className="text-sm text-slate-600 p-4 border-2 border-dashed border-slate-300 rounded-xl">{origen} no tiene carga académica para traspasar.</p>
+                ) : (
+                    <>
+                        <div className="flex flex-wrap items-center gap-3 mb-3">
+                            <input className="border border-slate-300 rounded-full px-4 py-2 text-sm flex-1 min-w-[220px] bg-white" placeholder="Buscar docente, asignatura o curso…" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+                            <button type="button" onClick={() => setQuitados({})} className="text-sm font-semibold text-slate-700 hover:underline">Marcar todo</button>
+                            <span className="text-sm text-slate-600">{elegidas.length} de {deOrigen.length} seleccionadas</span>
+                        </div>
+                        <div className="max-h-[32rem] overflow-y-auto space-y-2 pr-1">
+                            {listaDocentes.map(id => {
+                                const asigs = grupos[id];
+                                const sigue = asigs.some(x => !quitados[x.id]);
+                                return (
+                                    <details key={id} className="rounded-xl border border-slate-200 bg-white">
+                                        <summary className="flex items-center gap-3 p-3 cursor-pointer">
+                                            <input type="checkbox" className="w-5 h-5 accent-orange-600" checked={sigue} onClick={e => e.stopPropagation()} onChange={e => alternarDocente(id, e.target.checked)} aria-label={`Traspasar la carga de ${nombre(id)}`} />
+                                            <span className={`font-semibold flex-1 ${sigue ? 'text-slate-900' : 'text-slate-400 line-through'}`}>{nombre(id)}</span>
+                                            <span className="text-xs text-slate-500">{asigs.filter(x => !quitados[x.id]).length} de {asigs.length} cursos</span>
+                                        </summary>
+                                        <div className="px-3 pb-3 space-y-1.5">
+                                            {asigs.map(x => (
+                                                <div key={x.id} className="flex flex-wrap items-center gap-3 text-sm pl-8">
+                                                    <input type="checkbox" className="w-4 h-4 accent-orange-600" checked={!quitados[x.id]} onChange={e => setQuitados(q => ({ ...q, [x.id]: !e.target.checked }))} aria-label="Incluir este curso" />
+                                                    <span className={`flex-1 min-w-[180px] ${quitados[x.id] ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{nombreAsig(x.asignaturaId)} · {x.esElectivo ? x.nombreGrupo : `${x.nivel} ${x.letra}`}</span>
+                                                    <select className="border border-slate-300 rounded-lg p-1.5 text-xs bg-white max-w-[240px]" value={cambios[x.id] || x.docenteId} disabled={!!quitados[x.id]} onChange={e => setCambios(c => ({ ...c, [x.id]: e.target.value }))} aria-label="Docente en el año nuevo">
+                                                        {docentes.map(d => <option key={d.uid} value={d.uid}>{d.uid === x.docenteId ? `${d.name} (mismo)` : d.name}</option>)}
+                                                    </select>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </details>
+                                );
+                            })}
+                        </div>
+                        <div className="flex flex-wrap items-center justify-end gap-3 mt-4">
+                            <span className="text-sm text-slate-600">{nuevas.length} asignaciones nuevas en {destino}</span>
+                            <button type="button" onClick={traspasar} className="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-full">Traspasar a {destino}</button>
+                        </div>
+                    </>
+                )}
+            </section>
+        );
+    };
+
     const AniosTrabajoPanel = ({ dbData, setDbData, setNotification }) => {
         const anios = [...new Set([...(dbData.config?.añosLectivos || []), anioCalendario()].map(Number))].sort((a, b) => a - b);
         const activo = Number(dbData.config?.anioActivo || anioCalendario());
         const [nuevo, setNuevo] = useState(Math.max(...anios) + 1);
         const [copiarDe, setCopiarDe] = useState(Math.max(...anios));
-        const [copiarCarga, setCopiarCarga] = useState(true);
+        const [copiarCarga, setCopiarCarga] = useState(false);
         const [dialogo, setDialogo] = useState(null);
 
         const resumen = (a) => ({
@@ -9821,7 +10123,6 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                         <td className="py-3 px-3 text-right tabular-nums">{r.evaluaciones}</td>
                                         <td className="py-3 pl-3 text-right whitespace-nowrap">
                                             {a !== activo && <button type="button" onClick={() => usarComoActivo(a)} className="text-sm font-semibold text-orange-700 hover:underline mr-3">Usar como activo</button>}
-                                            {r.carga === 0 && a !== Number(copiarDe) && <button type="button" onClick={() => copiarCargaA(a)} className="text-sm font-semibold text-slate-700 hover:underline">Copiar carga de {copiarDe}</button>}
                                         </td>
                                     </tr>
                                 );
@@ -9830,22 +10131,18 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                     </table>
                 </div>
 
+                <TraspasoCarga dbData={dbData} setDbData={setDbData} setNotification={setNotification} anios={anios} />
+
                 <div className="bg-blue-50 rounded-2xl p-5">
                     <h4 className="font-bold text-slate-900 mb-3 flex items-center gap-2"><LucideIcon iconName="CalendarPlus" size={18}/> Crear un año nuevo</h4>
                     <div className="flex flex-wrap items-end gap-4">
                         <label className="text-sm text-slate-700">Año
                             <input type="number" className="mt-1 block w-28 border border-slate-300 rounded-lg p-2 font-bold bg-white" value={nuevo} onChange={e => setNuevo(e.target.value)} />
                         </label>
-                        <label className="text-sm text-slate-700 flex items-center gap-2 pb-2">
-                            <input type="checkbox" className="w-4 h-4 accent-orange-600" checked={copiarCarga} onChange={e => setCopiarCarga(e.target.checked)} />
-                            Copiar la carga académica de
-                        </label>
-                        <select className="border border-slate-300 rounded-lg p-2 bg-white font-semibold mb-0.5" value={copiarDe} onChange={e => setCopiarDe(Number(e.target.value))}>
-                            {anios.map(a => <option key={a} value={a}>{a}</option>)}
-                        </select>
+                        
                         <button type="button" onClick={crearAnio} className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-5 py-2.5 rounded-full">Crear año</button>
                     </div>
-                    <p className="text-xs text-slate-600 mt-3">La carga copiada se puede ajustar después en «Carga académica». Para trabajar en el año nuevo, elíjalo en el selector «Año de trabajo» del menú.</p>
+                    <p className="text-xs text-slate-600 mt-3">Después de crearlo, traspase la carga con el panel de arriba. Para trabajar en el año nuevo, elíjalo en el selector de año de la barra superior.</p>
                 </div>
             </div>
         );
@@ -9997,7 +10294,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         const [anio, setAnio] = useState(getAcademicYear());
         const [programas, setProgramas] = useState(null);
         const [mapa, setMapa] = useState({});
-        const [reemplazar, setReemplazar] = useState(false);
+        const [reemplazar, setReemplazar] = useState(true); // actualizar: lo cargado queda como la base definitiva
         const [leyendo, setLeyendo] = useState(false);
         const [cargando, setCargando] = useState(null);
         const [error, setError] = useState('');
@@ -10098,8 +10395,18 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
             return docs.filter(x => vistos.has(x.key) ? false : (vistos.add(x.key), true));
         };
 
+        // Al actualizar, las unidades base de esas asignaturas y niveles que ya no vienen en el Excel se quitan.
+        // Solo unidades base: las planificaciones de los docentes (que llevan la letra del curso) nunca se tocan.
+        const unidadesObsoletas = (docs) => {
+            if (!reemplazar) return [];
+            const claves = new Set(docs.map(d => d.key));
+            const cronos = new Set(docs.map(d => d.cronogramaKey));
+            return (dbData.planificaciones || []).filter(p => esUnidadBase(p) && cronos.has(p.cronogramaKey) && !claves.has(p.key)).map(p => p.key);
+        };
+
         const cargarBase = async () => {
             const docs = armarDocumentos();
+            const obsoletas = unidadesObsoletas(docs);
             if (!docs.length) { setError('No hay unidades para cargar: revise que cada asignatura del Excel tenga su asignatura de la plataforma elegida.'); return; }
             setError(''); setCargando({ hechos: 0, total: docs.length });
             try {
@@ -10110,7 +10417,12 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                     await lote.commit();
                     setCargando({ hechos: Math.min(i + 40, docs.length), total: docs.length });
                 }
-                if (setNotification) setNotification({ message: `${docs.length} unidades cargadas para ${anio}.`, type: 'success' });
+                for (let i = 0; i < obsoletas.length; i += 60) {
+                    const lote = db.batch();
+                    obsoletas.slice(i, i + 60).forEach(k => lote.delete(ref.doc(k)));
+                    await lote.commit();
+                }
+                if (setNotification) setNotification({ message: `Base ${anio} actualizada: ${docs.length} unidades${obsoletas.length ? `, ${obsoletas.length} quitadas porque ya no están en el Excel` : ''}. Las planificaciones de los docentes no cambiaron.`, type: 'success' });
                 setProgramas(null);
             } catch (err) { setError('La carga se detuvo: ' + err.message); }
             finally { setTimeout(() => setCargando(null), 1500); }
@@ -10144,7 +10456,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                 <section className="bg-blue-50 rounded-2xl p-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h4 className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="FileSpreadsheet" size={18}/> Cargar los programas desde Excel</h4>
+                            <h4 className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="FileSpreadsheet" size={18}/> Cargar o actualizar la base desde Excel</h4>
                             <p className="text-sm text-slate-600">Archivo «Base de datos curricular» (hojas Unidades y contenidos, OA, por unidad y actividades).</p>
                         </div>
                         <input ref={entrada} type="file" accept=".xlsx,.xls" className="hidden" onChange={elegirArchivo} />
@@ -10181,10 +10493,10 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                             <div className="flex flex-wrap items-center gap-4 mt-4">
                                 <label className="text-sm text-slate-700 flex items-center gap-2">
                                     <input type="checkbox" className="w-4 h-4 accent-orange-600" checked={reemplazar} onChange={e => setReemplazar(e.target.checked)} />
-                                    Reemplazar las unidades base que ya existen en {anio}
+                                    Actualizar: lo que trae este Excel queda como la base definitiva de {anio} (las planificaciones de los docentes no se tocan)
                                 </label>
                                 <button type="button" onClick={cargarBase} disabled={!!cargando} className="ml-auto bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-full disabled:opacity-50">
-                                    Cargar {armarDocumentos().length} unidades en {anio}
+                                    {reemplazar ? 'Actualizar' : 'Cargar'} {armarDocumentos().length} unidades en {anio}{reemplazar && unidadesObsoletas(armarDocumentos()).length ? ` · quita ${unidadesObsoletas(armarDocumentos()).length}` : ''}
                                 </button>
                                 <button type="button" onClick={() => setProgramas(null)} className="text-sm font-semibold text-slate-600 hover:underline">Cancelar</button>
                             </div>
@@ -13615,7 +13927,168 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     );
 };
 
-       const LoginScreen = ({ users, onLogin, logoUrl, onPublicAccess }) => {
+    // ==========================================
+    // PORTADA ANIMADA: la foto se arma en cuadros sobre un fondo difuso y luego pasan las demás
+    // ==========================================
+    const MOSAICO_COLUMNAS = 6, MOSAICO_FILAS = 4;
+    const MosaicoPortada = ({ foto }) => {
+        const piezas = [];
+        for (let r = 0; r < MOSAICO_FILAS; r++) for (let c = 0; c < MOSAICO_COLUMNAS; c++) {
+            const i = r * MOSAICO_COLUMNAS + c;
+            piezas.push(
+                <span key={i} className="mosaico__pieza" style={{
+                    backgroundImage: `url(${foto})`,
+                    backgroundPosition: `${(c * 100) / (MOSAICO_COLUMNAS - 1)}% ${(r * 100) / (MOSAICO_FILAS - 1)}%`,
+                    '--dx': `${(((i * 37) % 11) - 5) * 16}px`, '--dy': `${(((i * 53) % 9) - 4) * 18}px`,
+                    '--r': `${(((i * 29) % 7) - 3) * 7}deg`, '--d': `${(c + r) * 70 + ((i * 17) % 5) * 30}ms`
+                }}></span>
+            );
+        }
+        return <div className="mosaico" aria-hidden="true">{piezas}</div>;
+    };
+
+    const PortadaAnimada = ({ fotos, children }) => {
+        const [indice, setIndice] = useState(0);
+        const [pausa, setPausa] = useState(false);
+        useEffect(() => {
+            (fotos || []).forEach(f => { const im = new Image(); im.src = f; });
+        }, [(fotos || []).length]);
+        useEffect(() => {
+            if (pausa || (fotos || []).length < 2) return;
+            const t = setInterval(() => setIndice(i => (i + 1) % fotos.length), 7000);
+            return () => clearInterval(t);
+        }, [pausa, (fotos || []).length]);
+        const hay = (fotos || []).length > 0;
+        const actual = hay ? fotos[indice % fotos.length] : null;
+        return (
+            <section className={`portada relative text-white flex flex-col justify-between p-8 md:p-12 ${hay ? 'portada--fotos' : 'bg-teal-800'}`}>
+                {hay && (
+                    <>
+                        {fotos.map((f, i) => <div key={i} className="portada__fondo" style={{ backgroundImage: `url(${f})`, opacity: i === indice % fotos.length ? 1 : 0 }} aria-hidden="true"></div>)}
+                        <div className="portada__velo" aria-hidden="true"></div>
+                    </>
+                )}
+                <div className="franja-pais absolute inset-x-0 top-0 z-10" aria-hidden="true"></div>
+                {React.Children.map(children, (hijo, i) => i === 1 && hay ? (
+                    <div className="relative z-10 my-8 md:my-0">
+                        <div className="portada__marco">
+                            <MosaicoPortada key={`${indice}-${actual.length}`} foto={actual} />
+                        </div>
+                        {fotos.length > 1 && (
+                            <div className="portada__controles">
+                                {fotos.map((_, i) => (
+                                    <button key={i} type="button" className="portada__punto" aria-label={`Ver foto ${i + 1}`} aria-current={i === indice % fotos.length} onClick={() => setIndice(i)}></button>
+                                ))}
+                                <button type="button" className="portada__pausa" onClick={() => setPausa(v => !v)} aria-label={pausa ? 'Reanudar las fotos' : 'Pausar las fotos'}>
+                                    <LucideIcon iconName={pausa ? 'Play' : 'Pause'} size={14}/>
+                                </button>
+                            </div>
+                        )}
+                        {hijo}
+                    </div>
+                ) : <div className="relative z-10">{hijo}</div>)}
+            </section>
+        );
+    };
+
+    /** Comprime una foto en el navegador (máximo 1600 px de ancho, JPEG) para que la portada cargue rápido. */
+    const comprimirFoto = (archivo) => new Promise((ok, err) => {
+        const lector = new FileReader();
+        lector.onerror = () => err(new Error('No se pudo leer ' + archivo.name));
+        lector.onload = () => {
+            const im = new Image();
+            im.onerror = () => err(new Error(archivo.name + ' no es una imagen válida'));
+            im.onload = () => {
+                const escala = Math.min(1, 1600 / im.width, 1100 / im.height);
+                const lienzo = document.createElement('canvas');
+                lienzo.width = Math.round(im.width * escala); lienzo.height = Math.round(im.height * escala);
+                lienzo.getContext('2d').drawImage(im, 0, 0, lienzo.width, lienzo.height);
+                ok(lienzo.toDataURL('image/jpeg', 0.8));
+            };
+            im.src = lector.result;
+        };
+        lector.readAsDataURL(archivo);
+    });
+
+    const PortadaPanel = ({ dbData, setNotification }) => {
+        const fotos = (dbData.portada || []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0));
+        const [subiendo, setSubiendo] = useState(null);
+        const [dialogo, setDialogo] = useState(null);
+        const entrada = useRef(null);
+        const ref = () => db.collection('artifacts').doc(appId).collection('public').doc('data').collection('data_portada');
+
+        const agregar = async (e) => {
+            const archivos = [...(e.target.files || [])].filter(f => f.type.startsWith('image/'));
+            e.target.value = '';
+            if (!archivos.length) return;
+            const base = Math.max(0, ...fotos.map(f => f.orden || 0)) + 1;
+            try {
+                for (let i = 0; i < archivos.length; i++) {
+                    setSubiendo({ hechos: i, total: archivos.length });
+                    const imagen = await comprimirFoto(archivos[i]);
+                    const id = `foto_${Date.now()}_${i}`;
+                    await ref().doc(id).set({ id, orden: base + i, imagen, nombre: archivos[i].name, fecha: new Date().toLocaleDateString('es-CL') });
+                }
+                if (setNotification) setNotification({ message: `${archivos.length} foto(s) agregada(s) a la portada`, type: 'success' });
+            } catch (err) {
+                if (setNotification) setNotification({ message: 'No se pudo subir: ' + err.message, type: 'error' });
+            } finally { setSubiendo(null); }
+        };
+        const mover = async (i, dir) => {
+            const j = i + dir;
+            if (j < 0 || j >= fotos.length) return;
+            const a = fotos[i], b = fotos[j];
+            const lote = db.batch();
+            lote.set(ref().doc(a.id), { orden: b.orden || j }, { merge: true });
+            lote.set(ref().doc(b.id), { orden: a.orden || i }, { merge: true });
+            await lote.commit();
+        };
+        const quitar = (f) => setDialogo({
+            id: Date.now(), titulo: 'Quitar foto de la portada', mensaje: `«${f.nombre || 'Foto'}» dejará de aparecer en la portada.`, textoBoton: 'Quitar', color: 'red',
+            alConfirmar: async () => { await ref().doc(f.id).delete(); if (setNotification) setNotification({ message: 'Foto quitada', type: 'success' }); }
+        });
+
+        return (
+            <div className="max-w-5xl space-y-6 animate-fade-in">
+                {dialogo && <DialogoConfirmacion key={dialogo.id} datos={dialogo} onCerrar={() => setDialogo(null)} />}
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h2 className="text-3xl font-extrabold text-slate-900">Fotos de la portada</h2>
+                        <p className="text-slate-600 mt-1 max-w-2xl">Las fotos se arman en cuadros en la pantalla de ingreso, sobre un fondo difuso, y van pasando cada 7 segundos. Puede subir varias a la vez; se ajustan solas para cargar rápido.</p>
+                    </div>
+                    <input ref={entrada} type="file" accept="image/*" multiple className="hidden" onChange={agregar} />
+                    <button type="button" onClick={() => entrada.current && entrada.current.click()} disabled={!!subiendo} className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-5 py-2.5 rounded-full disabled:opacity-50 flex items-center gap-2">
+                        <LucideIcon iconName="ImagePlus" size={18}/> {subiendo ? `Subiendo ${subiendo.hechos + 1} de ${subiendo.total}…` : 'Agregar fotos'}
+                    </button>
+                </div>
+
+                {fotos.length === 0 ? (
+                    <div className="panel text-center py-12">
+                        <LucideIcon iconName="Images" size={40} className="mx-auto text-blue-500"/>
+                        <p className="mt-3 font-semibold text-slate-900">Aún no hay fotos en la portada</p>
+                        <p className="text-sm text-slate-600">Mientras tanto, el ingreso se muestra con el fondo azul institucional.</p>
+                    </div>
+                ) : (
+                    <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 14rem), 1fr))' }}>
+                        {fotos.map((f, i) => (
+                            <figure key={f.id} className="panel p-3 m-0">
+                                <img src={f.imagen} alt={f.nombre || `Foto ${i + 1}`} className="w-full aspect-[16/10] object-cover rounded-xl" />
+                                <figcaption className="mt-2 flex items-center gap-1">
+                                    <span className="text-xs text-slate-600 flex-1 truncate">{i + 1}. {f.nombre || 'Foto'}</span>
+                                    <button type="button" onClick={() => mover(i, -1)} disabled={i === 0} className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-30" aria-label="Mover antes"><LucideIcon iconName="ArrowLeft" size={16}/></button>
+                                    <button type="button" onClick={() => mover(i, 1)} disabled={i === fotos.length - 1} className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-30" aria-label="Mover después"><LucideIcon iconName="ArrowRight" size={16}/></button>
+                                    <button type="button" onClick={() => quitar(f)} className="p-1.5 rounded-lg text-red-600 hover:bg-red-50" aria-label="Quitar foto"><LucideIcon iconName="Trash2" size={16}/></button>
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
+                )}
+                {fotos.length > 12 && <p className="text-sm text-amber-800">Hay {fotos.length} fotos: cada una se descarga al abrir la portada. Con 6 a 10 la portada carga más rápido.</p>}
+            </div>
+        );
+    };
+
+       const LoginScreen = ({ users, onLogin, logoUrl, onPublicAccess, fotos = [] }) => {
         const [step, setStep] = useState(1);
         const [selectedProfileType, setSelectedProfileType] = useState(null);
         const [selectedDepto, setSelectedDepto] = useState(null);
@@ -13658,7 +14131,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         return (
             <div className="min-h-screen grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 {/* Columna institucional */}
-                <section className="relative bg-teal-800 text-white flex flex-col justify-between p-8 md:p-12"><div className="franja-pais absolute inset-x-0 top-0" aria-hidden="true"></div>
+                <PortadaAnimada fotos={fotos}>
                     <div className="flex items-center gap-4">
                         {logoUrl
                             ? <img src={logoUrl} alt="Insignia del colegio" className="w-20 h-20 object-contain rounded-2xl bg-white p-2"/>
@@ -13669,14 +14142,14 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </div>
                     </div>
                     <div className="my-10 md:my-0">
-                        <h1 className="text-4xl md:text-5xl font-extrabold leading-tight text-white max-w-md">Planifique, evalúe y siga cada curso en un solo lugar.</h1>
+                        <h1 className="text-4xl xl:text-5xl font-extrabold leading-tight text-white max-w-md">Planifique, evalúe y siga cada curso en un solo lugar.</h1>
                         <button type="button" onClick={onPublicAccess} className="mt-8 inline-flex items-center gap-2 bg-white text-teal-900 px-5 py-3 rounded-full hover:bg-teal-100 text-sm font-bold transition-colors">
                             <LucideIcon iconName="CalendarDays" size={18}/> Ver calendarios de evaluación
                         </button>
                         <p className="text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
                     <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile</div>
-                </section>
+                </PortadaAnimada>
 
                 {/* Columna de ingreso */}
                 <section className="flex items-center justify-center p-6 md:p-12">
@@ -13768,7 +14241,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [showPasswordModal, setShowPasswordModal] = useState(false);
         const [notification, setNotification] = useState(null);
         const [menuAbierto, setMenuAbierto] = useState(false);
-        const [anioElegido, setAnioElegido] = useState(null); // año de trabajo elegido en el menú
+        const [anioElegido, setAnioElegido] = useState(null); // año de trabajo elegido en la barra superior
+        const [navPlegado, setNavPlegado] = useState(() => localStorage.getItem('marina_menu_plegado') === '1'); // menú lateral solo con íconos
 
         // --- CARGA DE DATOS DIVIDIDA ---
         useEffect(() => {
@@ -13817,6 +14291,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         setupListener('data_resultados', 'resultados');
                         setupListener('data_cronogramas', 'cronogramas');
                         setupListener('data_fichas', 'fichasDocentes'); // <-- NUEVA LÍNEA AÑADIDA
+                        setupListener('data_portada', 'portada'); // fotos de la portada
 
                         // Ya no necesitamos esperar a que cargue todo de golpe
                         // La pantalla principal ya tiene los datos base
@@ -13848,6 +14323,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     delete coreData.resultados;
                     delete coreData.cronogramas;
                     delete coreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
+                    delete coreData.portada; // las fotos viven en su propia colección
 
                     const oldCoreData = { ...prevState };
                     delete oldCoreData.planificaciones;
@@ -13855,6 +14331,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     delete oldCoreData.resultados;
                     delete oldCoreData.cronogramas;
                     delete oldCoreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
+                    delete oldCoreData.portada;
 
                     // SOLUCIÓN CONCURRENCIA: SOLO GUARDAMOS MAIN SI HUBO CAMBIOS REALES
                     // Evita que 40 docentes sobreescriban la configuración del colegio al mismo tiempo
@@ -13957,6 +14434,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
             ].filter(Boolean) },
             { grupo: 'Colegio', items: [
                 { id: 'public', texto: 'Calendarios de evaluación', icono: 'CalendarDays', ir: () => setView('public'), activo: view === 'public' },
+                puedeRespaldar && { id: 'portada', texto: 'Fotos de la portada', icono: 'Images', ir: () => setView('portada'), activo: view === 'portada' },
                 puedeRespaldar && { id: 'respaldo', texto: 'Respaldo de datos', icono: 'DatabaseBackup', ir: () => setView('respaldo'), activo: view === 'respaldo' }
             ].filter(Boolean) }
         ];
@@ -13983,6 +14461,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                         logoUrl={dbDataState.config?.schoolLogo}
                         onLogin={u => { setUser(u); setView('home'); setAccesoPublico(false); }}
                         onPublicAccess={() => setAccesoPublico(true)}
+                        fotos={(dbDataState.portada || []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(f => f.imagen).filter(Boolean)}
                     />
                 ) : accesoPublico && !user ? (
                     <div className="min-h-screen flex flex-col">
@@ -14002,7 +14481,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                         </div>
                     </div>
                 ) : (
-                   <div className="shell" data-menu={menuAbierto ? 'abierto' : 'cerrado'}>
+                   <div className="shell" data-menu={menuAbierto ? 'abierto' : 'cerrado'} data-nav={navPlegado ? 'plegado' : 'abierto'}>
                        <div className="shell__fondo" onClick={() => setMenuAbierto(false)}></div>
                        <aside className="shell__nav no-print-pdf" aria-label="Menú principal">
                            <div className="franja-pais" aria-hidden="true"></div>
@@ -14027,7 +14506,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                    <React.Fragment key={g.grupo}>
                                        <div className="shell__grupo">{g.grupo}</div>
                                        {g.items.map(d => (
-                                           <button key={d.id} type="button" className="nav-item" aria-current={d.activo ? 'page' : undefined}
+                                           <button key={d.id} type="button" className="nav-item" title={d.texto} aria-current={d.activo ? 'page' : undefined}
                                                onClick={() => { d.ir(); setMenuAbierto(false); }}>
                                                <LucideIcon iconName={d.icono} size={18}/> <span>{d.texto}</span>
                                            </button>
@@ -14036,13 +14515,6 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                ))}
                            </nav>
                            <div className="shell__pie">
-                               <label className="anio-trabajo">
-                                   <LucideIcon iconName="CalendarRange" size={18}/>
-                                   <span>Año de trabajo</span>
-                                   <select value={anioTrabajo} onChange={e => { setAnioElegido(Number(e.target.value)); setMenuAbierto(false); }} aria-label="Año de trabajo">
-                                       {aniosDisponibles.map(a => <option key={a} value={a}>{a}</option>)}
-                                   </select>
-                               </label>
                                <EstadoServidor />
                                <button type="button" className="nav-item" onClick={() => { setShowPasswordModal(true); setMenuAbierto(false); }}>
                                    <LucideIcon iconName="KeyRound" size={18}/> <span>Cambiar mi clave</span>
@@ -14055,17 +14527,28 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
 
                        <div className="shell__principal">
                            <header className="shell__barra no-print-pdf">
-                               <button type="button" className="boton-icono" aria-label="Abrir menú" aria-expanded={menuAbierto} onClick={() => setMenuAbierto(v => !v)}>
-                                   <LucideIcon iconName="Menu" size={22}/>
+                               <button type="button" className="boton-icono" aria-label={navPlegado ? 'Mostrar el menú' : 'Ocultar el menú'} aria-expanded={menuAbierto || !navPlegado}
+                                   onClick={() => { if (window.matchMedia('(max-width: 60rem)').matches) setMenuAbierto(v => !v); else setNavPlegado(v => { localStorage.setItem('marina_menu_plegado', v ? '0' : '1'); return !v; }); }}>
+                                   <LucideIcon iconName={navPlegado ? 'PanelLeftOpen' : 'PanelLeftClose'} size={22}/>
                                </button>
-                               <span className="font-semibold text-sm truncate">{nombreVista}</span>
-                               <button type="button" className="boton-icono" aria-label="Salir" onClick={cerrarSesion}>
+                               <div className="shell__titulo">
+                                   <span className="shell__seccion">{nombreVista}</span>
+                                   <span className="shell__subtitulo">{user.name}</span>
+                               </div>
+                               <label className="anio-trabajo">
+                                   <LucideIcon iconName="CalendarRange" size={18}/>
+                                   <span className="anio-trabajo__texto">Año</span>
+                                   <select value={anioTrabajo} onChange={e => setAnioElegido(Number(e.target.value))} aria-label="Año de trabajo">
+                                       {aniosDisponibles.map(a => <option key={a} value={a}>{a}</option>)}
+                                   </select>
+                               </label>
+                               <button type="button" className="boton-icono shell__salir-barra" aria-label="Salir" onClick={cerrarSesion}>
                                    <LucideIcon iconName="LogOut" size={20}/>
                                </button>
                            </header>
                            <main className="shell__contenido" key={anioTrabajo}>
-                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} /> : view === 'respaldo' && puedeRespaldar ? (
-                                   <RespaldoPanel dbData={dbDataState} setNotification={setNotification} />
+                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} /> : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
+                                   <RespaldoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                ) : (
                                    <>
                                        {user.role === ROLES.DOCENTE && <DocenteDashboard user={user} dbData={dbDataState} setDbData={setDbData} />}
@@ -14125,6 +14608,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         if (!info.configurado) { estado = 'error'; texto = 'Sin servidor: los cambios quedan en este equipo'; icono = 'CloudOff'; }
         else if (info.mensaje && info.conectado === false && !info.pendientes) { estado = 'error'; texto = 'Sin conexión con el servidor'; icono = 'CloudOff'; }
         else if (info.pendientes > 0) { estado = 'pendiente'; texto = `${info.pendientes} cambio(s) esperando conexión`; icono = 'CloudUpload'; }
+        else if (info.descargando) { estado = 'pendiente'; texto = `Descargando datos${info.progreso ? ' ' + info.progreso + '%' : '…'}`; icono = 'CloudDownload'; }
         else if (info.mensaje) { estado = 'error'; texto = info.mensaje; icono = 'AlertTriangle'; }
         return (
             <div className="estado-servidor" data-estado={estado} role="status" title={info.mensaje || texto}>
@@ -14179,7 +14663,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
     // ==========================================
     // RESPALDO: DESCARGAR Y RESTAURAR TODA LA BASE DE DATOS
     // ==========================================
-    const RespaldoPanel = ({ dbData, setNotification }) => {
+    const RespaldoPanel = ({ dbData, setDbData, setNotification }) => {
         const [subiendo, setSubiendo] = useState(false);
         const [avance, setAvance] = useState(null);
         const [error, setError] = useState('');
@@ -14194,7 +14678,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 return r;
             };
             const base = { ...dbData };
-            ['planificaciones', 'evaluaciones', 'resultados', 'cronogramas', 'fichasDocentes'].forEach(k => delete base[k]);
+            ['planificaciones', 'evaluaciones', 'resultados', 'cronogramas', 'fichasDocentes', 'portada'].forEach(k => delete base[k]);
             return {
                 formato: 'gestion-escolar-marina', version: 1, fecha: new Date().toISOString(), origen: 'plataforma',
                 colecciones: {
@@ -14203,7 +14687,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     data_evaluaciones: porClave(dbData.evaluaciones, 'id'),
                     data_resultados: porClave(dbData.resultados, 'key'),
                     data_cronogramas: porClave(dbData.cronogramas, 'key'),
-                    data_fichas: porClave(dbData.fichasDocentes, 'id')
+                    data_fichas: porClave(dbData.fichasDocentes, 'id'),
+                    data_portada: porClave(dbData.portada, 'id')
                 }
             };
         };
@@ -14301,6 +14786,11 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     <p className="mt-4 text-xs text-slate-600">El archivo incluye las claves de los usuarios: guárdelo en un lugar privado. Para traer de nuevo los datos desde Firebase, use <code className="text-xs">herramientas/migrar.html</code> en la carpeta del proyecto.</p>
                 </section>
 
+                <section className="panel">
+                    <h3 className="font-semibold text-lg text-slate-900 mb-1">Fichas de traspaso (Convivencia)</h3>
+                    <p className="text-sm text-slate-600 mb-4">Con esta conexión, la planificación de cada unidad toma el contexto del curso desde la ficha de traspaso del año anterior. Solo se leen las secciones del curso como grupo, nunca las de estudiantes.</p>
+                    <ConexionConvivencia dbData={dbData} setDbData={setDbData} setNotification={setNotification} />
+                </section>
                 <section className="panel">
                     <h3 className="font-semibold text-lg text-slate-900 mb-1">Servidor de Apps Script</h3>
                     <p className="text-sm text-slate-600 mb-4">La dirección y la clave del servidor donde se guardan los datos.</p>

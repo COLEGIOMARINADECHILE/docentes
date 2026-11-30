@@ -33,6 +33,10 @@
   --color-on-ink-hover: oklch(100% 0 0 / 0.10);
   --color-on-ink-press: oklch(100% 0 0 / 0.18);
   --color-on-ink-soft: oklch(88% 0.040 255);
+  /* Velo sobre las fotos de la portada (para leer el texto) */
+  --color-velo-1: oklch(26% 0.110 262 / 0.62);
+  --color-velo-2: oklch(20% 0.090 262 / 0.88);
+  --color-marco: oklch(100% 0 0 / 0.85);
 
   /* Colores de asignatura (tarjetas de curso) */
   --sub-azul: oklch(55% 0.170 255);   --sub-azul-bg: oklch(95% 0.035 255);

@@ -37,7 +37,7 @@
   function esObjeto(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 
   function avisar() {
-    var info = { conectado: estado.conectado, pendientes: estado.pendientes, mensaje: estado.mensaje, configurado: !!leerConfig().url };
+    var info = { conectado: estado.conectado, pendientes: estado.pendientes, mensaje: estado.mensaje, configurado: !!leerConfig().url, descargando: !estado.completo && !!leerConfig().url, progreso: window.PorcentajeCarga || 0 };
     estado.avisos.forEach(function (fn) { try { fn(info); } catch (e) { } });
   }
 
@@ -215,8 +215,15 @@
 
   /* ---------- Sincronización ---------- */
 
+  // Colecciones que se necesitan para mostrar el ingreso: llegan primero
+  var PRIORITARIAS = ['main', 'data_portada'];
+  var avisarParcial = null;
+  estado.parcial = new Promise(function (ok) { avisarParcial = ok; });
+  estado.completo = false;
+  function listoPara(col) { return PRIORITARIAS.indexOf(col) !== -1 ? estado.parcial : estado.listo; }
+
   /** Descarga completa, por partes y de a varias a la vez (la primera vez en cada equipo). */
-  function descargarPorPartes() {
+  function descargarPorPartes(alTenerPrioritarias) {
     return llamar({ accion: 'colecciones' }).then(function (r) {
       var rev = r.rev || 0;
       var datos = {};
@@ -226,9 +233,20 @@
         datos[c.nombre] = {};
         totalFilas += c.filas;
         // Partes más chicas para las planificaciones, que pesan mucho
-        var porParte = c.nombre === 'data_planificaciones' ? 15 : 150;
+        var porParte = c.nombre === 'data_planificaciones' ? 15 : (c.nombre === 'data_portada' ? 3 : 150);
         for (var inicio = 1; inicio <= c.filas; inicio += porParte) tareas.push({ col: c.nombre, inicio: inicio, cantidad: porParte });
       });
+      tareas.sort(function (a, b) { return (PRIORITARIAS.indexOf(b.col) !== -1) - (PRIORITARIAS.indexOf(a.col) !== -1); });
+      var pendientesPrioritarias = tareas.filter(function (t) { return PRIORITARIAS.indexOf(t.col) !== -1; }).length;
+      var revisarPrioritarias = function () {
+        if (pendientesPrioritarias === 0 && alTenerPrioritarias) {
+          var parcial = {};
+          PRIORITARIAS.forEach(function (c) { if (datos[c]) parcial[c] = datos[c]; });
+          alTenerPrioritarias(parcial);
+          alTenerPrioritarias = null;
+        }
+      };
+      revisarPrioritarias();
       var siguiente = 0;
       var trabajador = function () {
         if (siguiente >= tareas.length) return Promise.resolve();
@@ -243,6 +261,8 @@
           Object.keys(parte.docs).forEach(function (id) { datos[t.col][id] = parte.docs[id]; });
           leidas += t.cantidad;
           window.PorcentajeCarga = Math.min(99, Math.round(leidas * 100 / Math.max(totalFilas, 1)));
+          if (PRIORITARIAS.indexOf(t.col) !== -1) { pendientesPrioritarias--; revisarPrioritarias(); }
+          else avisar();
           return trabajador();
         });
       };
@@ -257,12 +277,15 @@
     var reaplicar = function () { leerCola().forEach(aplicarLocal); estado.pendientes = leerCola().length; };
     var cfg = leerConfig();
     localStorage.removeItem(CLAVE_CACHE); // copia antigua en localStorage: ya no se usa
+    var liberarIngreso = function () { if (avisarParcial) { avisarParcial(); avisarParcial = null; } };
     return leerIDB().then(function (c) {
       var hayCopia = c && c.datos && c.url === cfg.url && cfg.url;
       if (c && c.datos && c.url === cfg.url) { estado.datos = c.datos; estado.rev = c.rev || 0; }
-      if (!cfg.url) { reaplicar(); avisar(); return; }
+      if (!cfg.url) { reaplicar(); liberarIngreso(); avisar(); return; }
       if (hayCopia) {
-        // Ya hay copia en este equipo: solo se piden los cambios desde la última vez
+        // Ya hay copia en este equipo: el ingreso aparece al instante y luego llegan los cambios
+        reaplicar();
+        liberarIngreso();
         return llamar({ accion: 'cambios', desde: estado.rev }).then(function (r) {
           r.cambios.forEach(function (x) { (estado.datos[x.col] = estado.datos[x.col] || {})[x.id] = x.doc; });
           r.eliminados.forEach(function (x) { if (estado.datos[x.col]) delete estado.datos[x.col][x.id]; });
@@ -270,26 +293,39 @@
           estado.conectado = true;
         });
       }
-      return descargarPorPartes().then(function (r) {
+      return descargarPorPartes(function (parcial) {
+        Object.keys(parcial).forEach(function (col) { estado.datos[col] = parcial[col]; });
+        reaplicar();
+        estado.conectado = true;
+        liberarIngreso();
+        avisar();
+      }).then(function (r) {
+        // Lo escrito mientras se descargaba queda en el servidor: se trae enseguida con «cambios»
         estado.datos = r.datos;
         estado.rev = r.rev;
         estado.conectado = true;
       });
     }).then(function () {
       reaplicar();
+      estado.completo = true;
+      liberarIngreso();
       guardarCache();
+      notificar(null);
       avisar();
-      vaciarCola();
+      vaciarCola().then(traerCambios);
     }, function (err) {
       estado.conectado = false;
+      estado.completo = true;
       estado.mensaje = err.message || 'No hay conexión con el servidor.';
       reaplicar();
+      liberarIngreso();
+      notificar(null);
       avisar();
     });
   }
 
   function traerCambios() {
-    if (!leerConfig().url || document.hidden) return;
+    if (!leerConfig().url || document.hidden || !estado.completo) return;
     vaciarCola().then(function () {
       if (leerCola().length) return;
       return llamar({ accion: 'cambios', desde: estado.rev }).then(function (r) {
@@ -331,7 +367,7 @@
   RefDoc.prototype._leer = function () { return (estado.datos[this.col] || {})[this.id]; };
   RefDoc.prototype.get = function () {
     var self = this;
-    return estado.listo.then(function () { return new Instantanea(self.id, self._leer()); });
+    return listoPara(this.col).then(function () { return new Instantanea(self.id, self._leer()); });
   };
   RefDoc.prototype.set = function (data, opc) { return enviar([{ tipo: 'set', col: this.col, id: this.id, data: limpiar(data), merge: !!(opc && opc.merge) }]); };
   RefDoc.prototype.update = function (data) { return enviar([{ tipo: 'update', col: this.col, id: this.id, data: limpiar(data) }]); };
@@ -340,7 +376,7 @@
     var self = this;
     var o = { col: this.col, fn: function () { fn(new Instantanea(self.id, self._leer())); } };
     estado.oyentes.push(o);
-    estado.listo.then(o.fn);
+    listoPara(this.col).then(o.fn);
     return function () { estado.oyentes = estado.oyentes.filter(function (x) { return x !== o; }); };
   };
 
@@ -351,12 +387,12 @@
     var lista = Object.keys(docs).map(function (id) { return new Instantanea(id, docs[id]); });
     return { docs: lista, size: lista.length, empty: !lista.length, forEach: function (f) { lista.forEach(f); } };
   };
-  RefCol.prototype.get = function () { var s = this; return estado.listo.then(function () { return s._snap(); }); };
+  RefCol.prototype.get = function () { var s = this; return listoPara(this.col).then(function () { return s._snap(); }); };
   RefCol.prototype.onSnapshot = function (fn) {
     var self = this;
     var o = { col: this.col, fn: function () { fn(self._snap()); } };
     estado.oyentes.push(o);
-    estado.listo.then(o.fn);
+    listoPara(this.col).then(o.fn);
     return function () { estado.oyentes = estado.oyentes.filter(function (x) { return x !== o; }); };
   };
 
