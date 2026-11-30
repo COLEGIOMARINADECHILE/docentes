@@ -1,0 +1,104 @@
+/* Hallmark · v2.0.0 · theme: custom "Pizarra Nacional" (by request: innovative, in the spirit of public-education and planning tools, no brand copied) · genre: playful · shape: app screen · scope: app · redesign: full (shell, navigation, the teacher desk, every control through tokens) · signature: the teacher's course cards, each subject in its own colour, over the status ledger · built: the project */
+/* critique: the slate version was correct and cold; this keeps one institutional blue for action, a national red for alerts and highlights, and gives every subject its own colour so a teacher finds a course by colour before reading */
+/* waive 30a (emoji in kept content strings): the redesign keeps every word; the shell and the desk carry icons, inner modules still hold some emoji the owner can replace */
+
+:root {
+  /* Superficies claras y limpias */
+  --color-paper: oklch(97% 0.010 250);
+  --color-paper-2: oklch(94.5% 0.016 250);
+  --color-paper-3: oklch(90% 0.022 250);
+  --color-sheet: oklch(99.6% 0.002 250);
+  --color-ink: oklch(24% 0.060 260);
+  --color-ink-2: oklch(32% 0.045 260);
+  --color-muted: oklch(50% 0.030 258);
+  --color-rule: oklch(90% 0.018 250);
+  --color-rule-2: oklch(40% 0.080 260);
+
+  /* Azul institucional para acción; rojo nacional para alertas y realces */
+  --color-accent: oklch(50% 0.190 258);
+  --color-accent-2: oklch(43% 0.180 260);
+  --color-accent-soft: oklch(94% 0.040 255);
+  --color-accent-ink: oklch(99.5% 0.003 250);
+  --color-focus: oklch(58% 0.200 255);
+  --color-rojo: oklch(56% 0.210 25);
+  --color-nav: oklch(30% 0.110 262);
+  --color-nav-2: oklch(36% 0.130 260);
+
+  /* Estados */
+  --color-ok: oklch(55% 0.140 155);
+  --color-warn: oklch(72% 0.150 75);
+  --color-danger: oklch(56% 0.200 25);
+  --color-scrim: oklch(22% 0.060 260 / 0.50);
+  --color-on-ink-rule: oklch(100% 0 0 / 0.14);
+  --color-on-ink-hover: oklch(100% 0 0 / 0.10);
+  --color-on-ink-press: oklch(100% 0 0 / 0.18);
+  --color-on-ink-soft: oklch(88% 0.040 255);
+
+  /* Colores de asignatura (tarjetas de curso) */
+  --sub-azul: oklch(55% 0.170 255);   --sub-azul-bg: oklch(95% 0.035 255);
+  --sub-rojo: oklch(57% 0.190 25);    --sub-rojo-bg: oklch(95.5% 0.030 25);
+  --sub-ambar: oklch(66% 0.150 65);   --sub-ambar-bg: oklch(96% 0.045 80);
+  --sub-verde: oklch(56% 0.140 155);  --sub-verde-bg: oklch(95.5% 0.040 155);
+  --sub-uva: oklch(52% 0.170 305);    --sub-uva-bg: oklch(95.5% 0.035 305);
+  --sub-rosa: oklch(60% 0.180 355);   --sub-rosa-bg: oklch(96% 0.030 355);
+  --sub-turquesa: oklch(58% 0.110 200); --sub-turquesa-bg: oklch(95.5% 0.035 200);
+  --sub-naranjo: oklch(64% 0.170 45); --sub-naranjo-bg: oklch(96% 0.040 55);
+
+  /* Tipografía */
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.266rem;
+  --text-2xl: 1.424rem;
+  --text-3xl: 1.75rem;
+
+  --radius-card: 16px;
+  --radius-pill: 10px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: 0 1px 2px oklch(30% 0.060 260 / 0.06), 0 8px 24px -12px oklch(30% 0.080 260 / 0.18);
+  --shadow-lift: 0 2px 4px oklch(30% 0.060 260 / 0.08), 0 16px 32px -14px oklch(30% 0.080 260 / 0.28);
+
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Escalas que usa Tailwind: cada familia apunta a un significado */
+  /* neutro: slate, gray, zinc, stone, neutral */
+  --n-50: oklch(98% 0.006 250); --n-100: oklch(95.5% 0.012 250); --n-200: oklch(91% 0.018 250); --n-300: oklch(84% 0.024 252);
+  --n-400: oklch(70% 0.030 255); --n-500: oklch(57% 0.032 257); --n-600: oklch(48% 0.035 258); --n-700: oklch(40% 0.040 260);
+  --n-800: oklch(32% 0.045 260); --n-900: oklch(25% 0.055 262); --n-950: oklch(19% 0.055 262);
+  /* marino: teal, cyan (títulos y barras: azul profundo) */
+  --m-50: oklch(96.5% 0.020 252); --m-100: oklch(93% 0.040 252); --m-200: oklch(86% 0.070 254); --m-300: oklch(77% 0.100 255);
+  --m-400: oklch(66% 0.140 256); --m-500: oklch(55% 0.160 258); --m-600: oklch(47% 0.150 260); --m-700: oklch(40% 0.140 261);
+  --m-800: oklch(34% 0.125 262); --m-900: oklch(29% 0.105 262); --m-950: oklch(22% 0.080 262);
+  /* acción: orange (el naranjo de antes pasa a ser el azul institucional) */
+  --a-50: oklch(97% 0.018 255); --a-100: oklch(94% 0.040 255); --a-200: oklch(88% 0.075 255); --a-300: oklch(79% 0.120 256);
+  --a-400: oklch(67% 0.170 257); --a-500: oklch(57% 0.195 258); --a-600: oklch(50% 0.190 258); --a-700: oklch(43% 0.180 260);
+  --a-800: oklch(37% 0.155 261); --a-900: oklch(31% 0.125 262); --a-950: oklch(23% 0.090 262);
+  /* realce: pink, rose, fuchsia, red (rojo nacional) */
+  --r-50: oklch(97% 0.016 25); --r-100: oklch(94% 0.035 25); --r-200: oklch(88% 0.070 25); --r-300: oklch(79% 0.120 25);
+  --r-400: oklch(68% 0.175 25); --r-500: oklch(61% 0.205 25); --r-600: oklch(55% 0.205 25); --r-700: oklch(48% 0.185 25);
+  --r-800: oklch(41% 0.155 25); --r-900: oklch(34% 0.120 25); --r-950: oklch(25% 0.085 25);
+  /* información: blue, sky, indigo (celeste) */
+  --i-50: oklch(97% 0.018 230); --i-100: oklch(94% 0.040 230); --i-200: oklch(88% 0.075 232); --i-300: oklch(80% 0.110 234);
+  --i-400: oklch(70% 0.140 236); --i-500: oklch(61% 0.150 240); --i-600: oklch(53% 0.150 243); --i-700: oklch(46% 0.135 246);
+  --i-800: oklch(39% 0.115 248); --i-900: oklch(33% 0.095 250); --i-950: oklch(25% 0.070 252);
+  /* uva: purple, violet (solo para asignaturas y electivos, nunca en degradado con azul) */
+  --u-50: oklch(97% 0.015 305); --u-100: oklch(94% 0.035 305); --u-200: oklch(88% 0.065 305); --u-300: oklch(79% 0.105 305);
+  --u-400: oklch(68% 0.145 305); --u-500: oklch(58% 0.170 305); --u-600: oklch(51% 0.170 305); --u-700: oklch(44% 0.155 305);
+  --u-800: oklch(38% 0.130 305); --u-900: oklch(32% 0.100 305); --u-950: oklch(24% 0.075 305);
+  /* logrado: green, emerald, lime */
+  --g-50: oklch(97% 0.022 155); --g-100: oklch(94% 0.045 155); --g-200: oklch(88% 0.080 155); --g-300: oklch(80% 0.115 155);
+  --g-400: oklch(70% 0.140 155); --g-500: oklch(62% 0.150 155); --g-600: oklch(54% 0.140 155); --g-700: oklch(46% 0.120 155);
+  --g-800: oklch(39% 0.095 155); --g-900: oklch(32% 0.070 155); --g-950: oklch(24% 0.050 155);
+  /* atención: yellow, amber */
+  --w-50: oklch(98% 0.030 90); --w-100: oklch(95.5% 0.065 90); --w-200: oklch(91.5% 0.110 88); --w-300: oklch(87% 0.140 85);
+  --w-400: oklch(81% 0.155 80); --w-500: oklch(75% 0.160 74); --w-600: oklch(65% 0.150 66); --w-700: oklch(55% 0.130 60);
+  --w-800: oklch(46% 0.105 56); --w-900: oklch(38% 0.085 54); --w-950: oklch(28% 0.060 54);
+}
