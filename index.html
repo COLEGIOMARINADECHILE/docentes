@@ -1212,6 +1212,253 @@ button:disabled { cursor: not-allowed; }
 .shell__persona { padding: 8px 10px; }
 .shell__menu { padding-top: 4px; }
 
+/* =====================================================================
+   MEJORAS DICIEMBRE 2026: guardado automático, agenda rápida, materiales y revisión con IA
+   ===================================================================== */
+
+/* Botones y campos compartidos */
+.boton-primario { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--color-accent); color: var(--color-accent-ink); font: 700 var(--text-sm)/1.2 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro) var(--ease), transform var(--dur-micro) var(--ease); }
+.boton-primario:hover { background: var(--color-accent-2); }
+.boton-primario:active { transform: translateY(1px); }
+.boton-primario:disabled { opacity: .55; cursor: progress; }
+.boton-primario:focus-visible, .boton-suave:focus-visible, .boton-texto:focus-visible, .boton-ia:focus-visible, .boton-decision:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.boton-primario--alerta { background: var(--color-danger); }
+.boton-primario--alerta:hover { background: var(--r-700); }
+.boton-suave { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--color-rule); background: var(--color-sheet); color: var(--color-ink); font: 600 var(--text-sm)/1.2 var(--font-body); cursor: pointer; text-decoration: none; }
+.boton-suave:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.boton-texto { border: 0; background: none; padding: 4px 2px; color: var(--color-accent-2); font: 600 var(--text-sm)/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.campo { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-sm); color: var(--color-ink-2); min-width: 0; }
+.campo > span { font-weight: 700; color: var(--color-ink); }
+.campo em { font-weight: 500; color: var(--color-muted); font-style: normal; }
+.campo small { color: var(--color-muted); }
+.campo input, .campo select, .campo textarea { width: 100%; border: 1.5px solid var(--n-300); border-radius: 10px; padding: 9px 11px; background: var(--color-sheet); color: var(--color-ink); font: 500 var(--text-sm)/1.4 var(--font-body); }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.campo--ancho { grid-column: 1 / -1; }
+.chip { border: 1px solid var(--color-rule); background: var(--color-paper); color: var(--color-ink-2); border-radius: 999px; padding: 4px 10px; font: 600 var(--text-xs)/1.2 var(--font-body); cursor: pointer; }
+.chip:hover { border-color: var(--color-accent); color: var(--color-accent-2); }
+
+/* Guardado automático en la barra superior */
+.guardado-auto { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font: 600 var(--text-xs)/1.2 var(--font-body); background: var(--g-50); color: var(--g-800); border: 1px solid var(--g-200); white-space: nowrap; max-width: 30ch; }
+.guardado-auto__texto { overflow: hidden; text-overflow: ellipsis; }
+.guardado-auto[data-estado="guardando"] { background: var(--i-50); color: var(--i-800); border-color: var(--i-200); }
+.guardado-auto[data-estado="guardando"] svg { animation: girar 1s linear infinite; }
+.guardado-auto[data-estado="pendiente"] { background: var(--w-50); color: var(--w-900); border-color: var(--w-300); }
+.guardado-auto[data-estado="error"] { background: var(--r-50); color: var(--r-800); border-color: var(--r-200); }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (max-width: 60rem) { .guardado-auto__texto { display: none; } .guardado-auto { padding: 6px; } }
+@media (prefers-reduced-motion: reduce) { .guardado-auto[data-estado="guardando"] svg { animation: none; } }
+
+/* Aviso al salir */
+.salida { width: min(92vw, 30rem); background: var(--color-sheet); border-radius: 20px; box-shadow: var(--shadow-lift); padding: 28px 26px 22px; text-align: center; animation: guia-entra var(--dur-short) var(--ease) backwards; }
+.salida__icono { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--g-100); color: var(--g-700); }
+.salida[data-tono="guardando"] .salida__icono { background: var(--i-100); color: var(--i-700); }
+.salida[data-tono="guardando"] .salida__icono svg { animation: girar 1s linear infinite; }
+.salida[data-tono="pendiente"] .salida__icono { background: var(--w-100); color: var(--w-800); }
+.salida[data-tono="error"] .salida__icono { background: var(--r-100); color: var(--r-700); }
+.salida__titulo { font: 800 var(--text-xl)/1.25 var(--font-display); color: var(--color-ink); margin: 0 0 8px; }
+.salida__texto { white-space: pre-line; color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.55; margin: 0 0 22px; }
+.salida__botones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.salida__seguir, .salida__salir { min-height: 46px; padding: 10px 20px; border-radius: 999px; font: 700 var(--text-base)/1 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.salida__seguir { border: 1.5px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink); }
+.salida__salir { border: 0; background: var(--color-accent); color: var(--color-accent-ink); }
+.salida__salir:disabled { opacity: .5; cursor: progress; }
+.salida__seguir:focus-visible, .salida__salir:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Contador en el menú lateral */
+.nav-item { position: relative; }
+.nav-item > .nav-item__contador { margin-left: auto; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--color-rojo); color: #fff; font: 800 12px/1 var(--font-body); font-variant-numeric: tabular-nums; }
+.nav-item[data-alerta="si"]:not([aria-current="page"]) { background: color-mix(in oklch, var(--color-rojo) 22%, transparent); box-shadow: inset 3px 0 0 var(--color-rojo); }
+.nav-item[data-alerta="si"] > .nav-item__contador { animation: latido 2.4s var(--ease) infinite; }
+@keyframes latido { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-rojo) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .nav-item[data-alerta="si"] > .nav-item__contador { animation: none; } }
+@media (min-width: 60.0625rem) {
+  .shell[data-nav="plegado"] .nav-item > .nav-item__contador { display: inline-flex; position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; }
+}
+
+/* Agenda rápida de evaluaciones */
+.agenda-rapida { background: var(--color-sheet); border-radius: var(--radius-card); box-shadow: var(--shadow-card); border-top: 5px solid var(--color-accent); overflow: hidden; }
+.agenda-rapida__cabeza { display: flex; align-items: center; gap: 14px; padding: 18px 22px; background: var(--color-accent-soft); }
+.agenda-rapida__icono { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--color-accent); color: var(--color-accent-ink); flex: none; }
+.agenda-rapida__titulo { font: 800 var(--text-xl)/1.2 var(--font-display); color: var(--color-ink); margin: 0; }
+.agenda-rapida__ayuda { margin: 2px 0 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.agenda-rapida__plegar { margin-left: auto; border: 0; background: none; color: var(--color-accent-2); font-weight: 700; cursor: pointer; }
+.agenda-rapida__cuerpo { padding: 18px 22px 22px; display: grid; gap: 16px; }
+.agenda-rapida__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 14px 18px; align-items: start; }
+.agenda-rapida__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.agenda-rapida__acciones { grid-column: 1 / -1; }
+.agenda-rapida__mensaje { margin: 0; padding: 12px 14px; border-radius: 10px; font-weight: 600; font-size: var(--text-sm); }
+.agenda-rapida__mensaje.es-ok { background: var(--g-50); color: var(--g-800); border: 1px solid var(--g-200); }
+.agenda-rapida__mensaje.es-error { background: var(--r-50); color: var(--r-800); border: 1px solid var(--r-200); }
+.agenda-rapida__proximas h4 { font: 700 var(--text-sm)/1.2 var(--font-body); color: var(--color-muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+.agenda-rapida__proximas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.agenda-rapida__proximas li { display: grid; grid-template-columns: 11rem 1fr auto; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--color-paper); font-size: var(--text-sm); }
+@media (max-width: 40rem) { .agenda-rapida__proximas li { grid-template-columns: 1fr auto; } .agenda-rapida__proximas li > .cifra { grid-column: 1 / -1; } }
+.estado-ev { font: 700 var(--text-xs)/1 var(--font-body); padding: 5px 9px; border-radius: 999px; background: var(--w-100); color: var(--w-900); }
+.estado-ev[data-estado="ok"] { background: var(--g-100); color: var(--g-800); }
+
+/* Estados de un material */
+.estado-material { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font: 700 var(--text-xs)/1.2 var(--font-body); white-space: nowrap; background: var(--w-100); color: var(--w-900); }
+.estado-material[data-estado="cambios"] { background: var(--r-100); color: var(--r-800); }
+.estado-material[data-estado="aprobado"] { background: var(--g-100); color: var(--g-800); }
+
+/* Docente: mis materiales */
+.materiales__titulo { display: flex; align-items: center; gap: 10px; font: 800 var(--text-xl)/1.2 var(--font-display); color: var(--color-ink); margin: 0 0 6px; }
+.materiales__titulo svg { color: var(--color-accent); }
+.materiales__grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 14px 18px; }
+.materiales__archivo input[type="file"] { padding: 10px; border-style: dashed; background: var(--color-paper); cursor: pointer; }
+.materiales__lista { display: grid; gap: 12px; margin-top: 12px; }
+.tarjeta-material { border: 1px solid var(--color-rule); border-left: 5px solid var(--w-500); border-radius: 14px; padding: 14px 16px; background: var(--color-sheet); scroll-margin-top: 90px; }
+.tarjeta-material[data-estado="cambios"] { border-left-color: var(--color-danger); background: color-mix(in oklch, var(--r-50) 60%, var(--color-sheet)); }
+.tarjeta-material[data-estado="aprobado"] { border-left-color: var(--color-ok); }
+.tarjeta-material[data-foco="si"] { box-shadow: 0 0 0 3px var(--color-focus); }
+.tarjeta-material__cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tarjeta-material__nombre { font: 800 var(--text-base)/1.3 var(--font-body); color: var(--color-ink); }
+.tarjeta-material__meta { font-size: var(--text-xs); color: var(--color-muted); margin-top: 2px; }
+.tarjeta-material__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.tarjeta-material__acciones label.boton-primario { cursor: pointer; }
+.tarjeta-material__detalle { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--color-rule); }
+.cambios-pedidos { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--color-sheet); border: 2px solid var(--r-300); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.55; }
+.cambios-pedidos__titulo { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--r-700); margin-bottom: 6px; }
+.versiones { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.versiones li { padding: 10px 12px; border-radius: 10px; background: var(--color-paper); }
+.selector-cursos { display: flex; flex-wrap: wrap; gap: 10px; }
+.selector-cursos__item { position: relative; text-align: left; padding: 10px 16px; border-radius: 14px; border: 1.5px solid var(--color-rule); background: var(--color-sheet); color: var(--color-ink); cursor: pointer; min-width: 12rem; }
+.selector-cursos__item[aria-selected="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.contador-alerta { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--color-rojo); color: #fff; font: 800 12px/22px var(--font-body); text-align: center; }
+
+/* Aviso de cambios pedidos (ventana al entrar) */
+.aviso-cambios { width: min(94vw, 34rem); background: var(--color-sheet); border-radius: 20px; box-shadow: var(--shadow-lift); padding: 26px; border-top: 6px solid var(--color-danger); animation: guia-entra var(--dur-short) var(--ease) backwards; }
+.aviso-cambios__icono { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--r-100); color: var(--r-700); margin-bottom: 12px; }
+.aviso-cambios h3 { font: 800 var(--text-xl)/1.25 var(--font-display); color: var(--color-ink); margin: 0 0 6px; }
+.aviso-cambios > p { color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.55; margin: 0 0 14px; }
+.aviso-cambios ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.aviso-cambios li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--color-paper); }
+.aviso-cambios li strong { display: block; color: var(--color-ink); }
+.aviso-cambios li span { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+
+/* Bandeja de revisión */
+.bandeja__filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bandeja__filtro { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--color-rule); background: var(--color-sheet); color: var(--color-ink); font: 700 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.bandeja__filtro .cifra { min-width: 22px; padding: 3px 7px; border-radius: 999px; background: var(--color-paper-2); font-size: 12px; text-align: center; }
+.bandeja__filtro[aria-pressed="true"] { background: var(--color-nav); border-color: var(--color-nav); color: var(--color-sheet); }
+.bandeja__filtro[aria-pressed="true"] .cifra { background: var(--color-on-ink-press); }
+.bandeja__filtro[data-alerta="si"] .cifra { background: var(--color-rojo); color: #fff; }
+.bandeja__ciclo, .bandeja__buscar { border: 1.5px solid var(--color-rule); border-radius: 999px; padding: 8px 14px; background: var(--color-sheet); font: 500 var(--text-sm)/1.2 var(--font-body); color: var(--color-ink); }
+.bandeja__buscar { flex: 1; min-width: 14rem; }
+.bandeja { display: grid; gap: 10px; }
+.bandeja__item { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--color-rule); border-left: 5px solid var(--color-rule); background: var(--color-sheet); box-shadow: var(--shadow-card); cursor: pointer; transition: transform var(--dur-micro) var(--ease), box-shadow var(--dur-micro) var(--ease); }
+.bandeja__item:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.bandeja__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.bandeja__item[data-estado="pendiente"] { border-left-color: var(--w-500); background: color-mix(in oklch, var(--w-50) 70%, var(--color-sheet)); }
+.bandeja__item[data-estado="cambios"] { border-left-color: var(--color-danger); }
+.bandeja__item[data-estado="aprobado"] { border-left-color: var(--color-ok); }
+.bandeja__avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--color-nav); color: var(--color-sheet); font: 800 var(--text-sm)/1 var(--font-body); }
+.bandeja__nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 800 var(--text-base)/1.3 var(--font-body); color: var(--color-ink); }
+.bandeja__meta { display: block; font-size: var(--text-xs); color: var(--color-muted); margin-top: 2px; }
+.etiqueta-version { font: 700 11px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; background: var(--i-100); color: var(--i-800); }
+
+/* Ventana de revisión: documento y retroalimentación lado a lado */
+.revision { position: fixed; inset: 0; z-index: 85; background: var(--color-paper); display: flex; flex-direction: column; }
+.revision__barra { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 20px; background: var(--color-sheet); box-shadow: 0 1px 0 var(--color-rule); }
+.revision__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 800 var(--text-xl)/1.25 var(--font-display); color: var(--color-ink); margin: 0; }
+.revision__meta { margin: 4px 0 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.revision__herramientas { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.revision__herramientas select { border: 1.5px solid var(--color-rule); border-radius: 999px; padding: 7px 12px; font: 600 var(--text-sm)/1.2 var(--font-body); background: var(--color-sheet); }
+.boton-icono-claro { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--color-paper-2); color: var(--color-ink); display: grid; place-items: center; cursor: pointer; }
+.boton-icono-claro:hover { background: var(--color-paper-3); }
+.revision__doble { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px 20px; }
+.revision .revision__doble { overflow: hidden; }
+.revision__doc, .revision__panel { min-height: 0; background: var(--color-sheet); border-radius: var(--radius-card); box-shadow: var(--shadow-card); display: flex; flex-direction: column; overflow: hidden; }
+.revision__panel { overflow-y: auto; padding: 18px; gap: 18px; }
+.revision__pestanas { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--color-rule); background: var(--color-paper); }
+.revision__pestanas button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--color-ink-2); font: 700 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.revision__pestanas button[aria-selected="true"] { background: var(--color-sheet); color: var(--color-ink); box-shadow: var(--shadow-card); }
+.revision__visor { flex: 1; width: 100%; min-height: 60vh; border: 0; background: var(--color-paper-2); }
+.revision__texto { flex: 1; overflow-y: auto; padding: 18px; }
+.revision__ia { display: grid; gap: 12px; }
+.revision__respuesta { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--color-rule); }
+.revision__opciones { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: var(--text-sm); color: var(--color-ink-2); }
+.revision__opciones label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.revision__decision { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.revision__historial { padding-top: 14px; border-top: 1px solid var(--color-rule); }
+.boton-decision { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 0; border-radius: 14px; font: 800 var(--text-base)/1 var(--font-body); cursor: pointer; color: #fff; }
+.boton-decision--cambios { background: var(--color-danger); }
+.boton-decision--cambios:hover { background: var(--r-700); }
+.boton-decision--aprobar { background: var(--color-ok); }
+.boton-decision--aprobar:hover { background: var(--g-700); }
+.boton-decision:disabled { opacity: .55; cursor: progress; }
+.boton-ia { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 999px; cursor: pointer; color: #fff; font: 800 var(--text-sm)/1 var(--font-body); background: linear-gradient(135deg, #16255A, #2b3f8f 55%, #C9A227); box-shadow: 0 6px 18px -8px #16255A; }
+.boton-ia:disabled { opacity: .7; cursor: progress; }
+@media (max-width: 64rem) {
+  .revision { overflow-y: auto; }
+  .revision .revision__doble { overflow: visible; }
+  .revision__doble { grid-template-columns: 1fr; }
+  .revision__visor { min-height: 70vh; }
+}
+.materiales .revision__doble { padding: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.materiales .revision__doc { max-height: 70vh; overflow-y: auto; padding: 14px; }
+.materiales .revision__panel { max-height: 70vh; }
+@media (max-width: 64rem) { .materiales .revision__doble { grid-template-columns: 1fr; } }
+
+/* Texto con las marcas de la IA */
+.texto-marcado__leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--color-muted); margin: 0 0 12px; }
+.texto-marcado__cuerpo { white-space: pre-wrap; font: 400 var(--text-sm)/1.75 var(--font-body); color: var(--color-ink); }
+.marca-ia { border-radius: 4px; padding: 1px 2px; scroll-margin: 120px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.marca-ia--fortaleza { background: color-mix(in oklch, #1F8A5B 22%, transparent); box-shadow: inset 0 -2px 0 #1F8A5B; }
+.marca-ia--mejora { background: color-mix(in oklch, #D98324 26%, transparent); box-shadow: inset 0 -2px 0 #D98324; }
+.marca-ia--reescritura { background: color-mix(in oklch, #2b3f8f 18%, transparent); box-shadow: inset 0 -2px 0 #2b3f8f; }
+.marca-ia__n { font: 800 10px/1 var(--font-body); margin-right: 3px; padding: 2px 4px; border-radius: 4px; color: #fff; vertical-align: super; }
+.marca-ia--fortaleza .marca-ia__n { background: #1F8A5B; }
+.marca-ia--mejora .marca-ia__n { background: #D98324; }
+.marca-ia--reescritura .marca-ia__n { background: #2b3f8f; }
+.marca-ia--destello { animation: destello 1.6s var(--ease) 1; }
+@keyframes destello { 0%, 60% { outline: 3px solid var(--color-focus); outline-offset: 3px; } 100% { outline: 3px solid transparent; outline-offset: 3px; } }
+.texto-marcado__leyenda .marca-ia { padding: 1px 6px; font-weight: 800; }
+
+/* Informe de la IA */
+.informe-ia { display: grid; gap: 14px; }
+.informe-ia__cabeza { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 14px; background: #F3F5FA; }
+.informe-ia__medidor { --p: 0; --c: #16255A; width: 92px; height: 92px; flex: none; border-radius: 50%; display: grid; place-items: center; align-content: center; background: radial-gradient(closest-side, #F3F5FA 72%, transparent 73%), conic-gradient(var(--c) calc(var(--p) * 1%), #dfe4ef 0); }
+.informe-ia__medidor .cifra { font: 800 26px/1 var(--font-display); color: var(--c); }
+.informe-ia__medidor small { font-size: 11px; color: var(--color-muted); }
+.informe-ia__nivel { font: 800 var(--text-lg)/1.2 var(--font-display); }
+.informe-ia__tipo { font-size: var(--text-xs); color: var(--color-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+.informe-ia__resumen { margin: 6px 0 0; font-size: var(--text-sm); line-height: 1.55; color: #16255A; }
+.informe-ia__criterios { display: grid; gap: 9px; }
+.criterio-ia__fila { display: flex; justify-content: space-between; gap: 10px; font-size: var(--text-xs); font-weight: 700; color: var(--color-ink-2); }
+.criterio-ia__barra { height: 8px; border-radius: 999px; background: #e6e9f2; overflow: hidden; margin-top: 4px; }
+.criterio-ia__barra span { display: block; height: 100%; border-radius: 999px; }
+.criterio-ia__nota { margin: 4px 0 0; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.45; }
+.informe-ia__bloque { border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.informe-ia__bloque h5 { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 var(--text-base)/1.2 var(--font-display); }
+.informe-ia__bloque[data-tipo="fortaleza"] { background: #ecfdf3; border: 1px solid #b7ebcd; } .informe-ia__bloque[data-tipo="fortaleza"] h5 { color: #1F8A5B; }
+.informe-ia__bloque[data-tipo="mejora"] { background: #fff7ed; border: 1px solid #fbd38d; } .informe-ia__bloque[data-tipo="mejora"] h5 { color: #b5651d; }
+.informe-ia__bloque[data-tipo="reescritura"] { background: #f3f5fa; border: 1px solid #d7deea; } .informe-ia__bloque[data-tipo="reescritura"] h5 { color: #16255A; }
+.informe-ia__bloque[data-tipo="oro"] { background: #fffbea; border: 1px solid #f0d77a; } .informe-ia__bloque[data-tipo="oro"] h5 { color: #8a6d0b; }
+.informe-ia__bloque[data-tipo="pasos"] { background: var(--color-paper); border: 1px solid var(--color-rule); } .informe-ia__bloque[data-tipo="pasos"] h5 { color: var(--color-ink); }
+.informe-ia__bloque ol { margin: 0; padding-left: 20px; font-size: var(--text-sm); line-height: 1.55; display: grid; gap: 4px; }
+.item-ia { background: var(--color-sheet); border-radius: 10px; padding: 10px 12px; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink); }
+.item-ia p { margin: 4px 0 0; }
+.item-ia q { display: block; margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--color-rule); color: var(--color-muted); font-style: italic; }
+.item-ia__n { display: inline-block; min-width: 26px; text-align: center; padding: 2px 6px; border-radius: 6px; font: 800 11px/1.3 var(--font-body); color: #fff; background: #16255A; margin-right: 4px; }
+[data-tipo="fortaleza"] .item-ia__n { background: #1F8A5B; }
+[data-tipo="mejora"] .item-ia__n { background: #D98324; }
+.item-ia__como { color: #7c4a03; }
+.item-ia__ejemplo { color: var(--color-ink-2); }
+.informe-ia__acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.informe-ia__acciones button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--color-rule); background: var(--color-paper); border-radius: 999px; padding: 4px 10px; font: 700 var(--text-xs)/1.2 var(--font-body); color: var(--color-ink-2); cursor: pointer; }
+.informe-ia__acciones button:hover { border-color: var(--color-accent); color: var(--color-accent-2); background: var(--color-accent-soft); }
+.reescritura-ia { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.reescritura-ia__par { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reescritura-ia__par > div { border-radius: 8px; padding: 8px 10px; }
+.reescritura-ia__par > div:first-child { background: #fdecec; } .reescritura-ia__par > div:first-child p { text-decoration: line-through; text-decoration-color: #C0392B88; }
+.reescritura-ia__par > div:last-child { background: #ecfdf3; font-weight: 600; }
+.reescritura-ia__par small { font: 800 10px/1 var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); }
+.reescritura-ia__par p { margin: 4px 0 0; }
+.reescritura-ia .informe-ia__acciones { flex-basis: 100%; }
+@media (max-width: 40rem) { .reescritura-ia__par { grid-template-columns: 1fr; } }
+.informe-ia__pie { margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
+
 </style>
 </head>
 <body>
@@ -4310,7 +4557,8 @@ const [cronoData, setCronoData] = useState(cronogramaExistente);
                 return u;
             });
 
-                        setUnidades(mergedUnidades);
+            userHasEditedCronoRef.current = true;
+            setUnidades(mergedUnidades);
             setShowImportModal(false);
 
             // NUEVO: si el cronograma de origen tenía documento, queda vinculado de inmediato
@@ -4320,13 +4568,13 @@ const [cronoData, setCronoData] = useState(cronogramaExistente);
                         setNotification({
                             message: ok === false
                                 ? 'Los datos se copiaron, pero el documento no pudo vincularse. Intente nuevamente.'
-                                : 'Datos copiados y documento vinculado. Presione "Guardar" para conservar las unidades.',
+                                : 'Datos copiados y documento vinculado. Se guardan solos en unos segundos.',
                             type: ok === false ? 'error' : 'success'
                         });
                     }
                 });
             } else if (setNotification) {
-                setNotification({ message: 'Datos copiados. Haga clic en "Guardar" para conservar.', type: 'success' });
+                setNotification({ message: 'Datos copiados. Se guardan solos en unos segundos.', type: 'success' });
             }
         };
         // ---------------------------------------------------------
@@ -4396,9 +4644,12 @@ useEffect(() => {
     }
 }, [cronogramaKey, dbData.cronogramas, dbData.planificaciones]);
 
-        const handleSave = () => {
+        // silencioso: guardado automático (sin aviso; lo que el docente tiene en pantalla no se recarga)
+        const handleSave = (opciones = {}) => {
+            const silencioso = !!(opciones && opciones.silencioso);
             let currentFolio = folio;
             let newConfig = {...dbData.config};
+            let folioNuevo = false;
             const obtenerNuevoFolio = (config) => {
                 const añoActual = getAcademicYear();
                 const añoConfig = config.lastFolioYear || añoActual;
@@ -4410,15 +4661,23 @@ useEffect(() => {
                 const nuevoFolioData = obtenerNuevoFolio(newConfig);
                 newConfig.lastFolio = nuevoFolioData.lastFolio;
                 newConfig.lastFolioYear = nuevoFolioData.lastFolioYear;
-                currentFolio = newConfig.lastFolio; 
-                setFolio(currentFolio); 
+                currentFolio = newConfig.lastFolio;
+                folioNuevo = true;
+                if (!silencioso) setFolio(currentFolio);
             }
             const nuevoCrono = { ...cronoData, key: cronogramaKey, year: context.year, asignaturaId: context.asignaturaId, nivel: context.nivel, letrasValidas, unidades, folio: currentFolio };
-            const otros = (dbData.cronogramas || []).filter(c => c.key !== cronogramaKey);
-            setDbData(prev => ({...prev, config: newConfig, cronogramas: [...otros, nuevoCrono]}));
+            // Se parte de lo más reciente (prev), para no perder cronogramas que llegaron de otros docentes
+            setDbData(prev => ({
+                ...prev,
+                config: folioNuevo ? { ...prev.config, lastFolio: newConfig.lastFolio, lastFolioYear: newConfig.lastFolioYear } : prev.config,
+                cronogramas: [...(prev.cronogramas || []).filter(c => c.key !== cronogramaKey), nuevoCrono]
+            }));
+            if (silencioso) { setFolio(f => f || currentFolio); return; }
             setNotification({ message: 'Cronograma guardado correctamente', type: 'success' });
 userHasEditedCronoRef.current = false;
         };
+        // GUARDADO AUTOMÁTICO del cronograma
+        useAutoguardado(`crono:${cronogramaKey}`, !readOnly && userHasEditedCronoRef.current, () => handleSave({ silencioso: true }), [unidades, letrasValidas]);
 
         const toggleMes = (idx, mes) => { if(readOnly) return; userHasEditedCronoRef.current = true; const newU = [...unidades]; const curr = newU[idx].meses; newU[idx].meses = curr.includes(mes) ? curr.filter(m=>m!==mes) : [...curr, mes]; setUnidades(newU); };
 const updateSesiones = (idx, val) => { if(readOnly) return; userHasEditedCronoRef.current = true; const newU = [...unidades]; newU[idx].sesiones = parseInt(val)||0; setUnidades(newU); };
@@ -4897,8 +5156,11 @@ const PlanificacionModule = ({ context, dbData, setDbData, readOnly, currentUser
 const userHasEditedRef = useRef(false);
 
 const [planData, setPlanDataRaw] = useState(PLAN_DEFAULTS);
+// Cambio hecho por el docente (no por un ajuste automático al abrir la unidad): activa el guardado automático
+const cambioDocenteRef = useRef(false);
 const setPlanData = (updater) => {
     userHasEditedRef.current = true;
+    cambioDocenteRef.current = true;
     setPlanDataRaw(updater);
 };
 
@@ -5040,6 +5302,7 @@ const [showDeleteModal, setShowDeleteModal] = useState(false);
 // cargar desde el servidor (es un contexto nuevo, no hay nada "en progreso").
 useEffect(() => {
     userHasEditedRef.current = false;
+    cambioDocenteRef.current = false;
 }, [planKey]);
 
 useEffect(() => {
@@ -5097,8 +5360,9 @@ useEffect(() => {
         if (cronogramaNivel) {
             const unidadCrono = cronogramaNivel.unidades.find(u => u.numero == unidadSel);
             const targetSesiones = unidadCrono ? (parseInt(unidadCrono.sesiones) || 0) : 0;
-            
-            setPlanData(prev => {
+
+            userHasEditedRef.current = true; // ajuste automático: protege lo que está en pantalla, pero no cuenta como cambio del docente
+            setPlanDataRaw(prev => {
                 const currentSesiones = prev.sesiones ? prev.sesiones.length : 0;
                 if (targetSesiones > 0 && targetSesiones !== currentSesiones) {
                     const nuevasSesiones = [...(prev.sesiones || [])];
@@ -5146,17 +5410,22 @@ useEffect(() => {
     // ------------------------------------------------
 
     // --- FUNCIÓN DE GUARDADO BLINDADA CONTRA ERRORES DE CONEXIÓN Y LOGÍSTICA ---
-    const handleSave = async () => {
-        setEditingSession(null);
-        
+    // silencioso: guardado automático (sin cerrar la clase abierta, sin avisos y sin soltar lo que se está escribiendo)
+    const handleSave = async (opciones = {}) => {
+        const silencioso = !!(opciones && opciones.silencioso);
+        if (!silencioso) setEditingSession(null);
+
         // 1. Definir el Folio y estructurar los datos locales exactamente como tu app lo requiere
         let currentFolio = planData.folio;
         let newConfig = { ...dbData.config };
-        
-        if (!currentFolio) { 
-            newConfig.lastFolio = (newConfig.lastFolio || 0) + 1; 
-            currentFolio = newConfig.lastFolio; 
-            setPlanData(p => ({ ...p, folio: currentFolio }));
+        let folioNuevo = false;
+
+        if (!currentFolio) {
+            newConfig.lastFolio = (newConfig.lastFolio || 0) + 1;
+            currentFolio = newConfig.lastFolio;
+            folioNuevo = true;
+            // Solo si en pantalla sigue la misma unidad (el guardado automático puede llegar justo al cambiar de unidad)
+            setPlanDataRaw(p => ((p.key || planKey) === planKey ? { ...p, folio: currentFolio } : p));
         }
         
         // Reestructurar las sesiones resguardando estados previos
@@ -5214,15 +5483,17 @@ useEffect(() => {
                         newPlans = newPlans.filter(p => !letrasToSave.some(l => p.key === `${cronogramaKey}-${l}-U${unidadSel}`));
                         nuevasPlanificacionesParaNube.forEach(p => newPlans.push(p));
                     }
-                    return { ...prev, config: newConfig, planificaciones: newPlans };
+                    return { ...prev, config: folioNuevo ? { ...prev.config, lastFolio: newConfig.lastFolio } : prev.config, planificaciones: newPlans };
                 });
-                
+
+                if (silencioso) return; // el docente sigue escribiendo: no se recarga lo que tiene en pantalla
                 setNotification({ message: '¡Planificación guardada con éxito en la nube! 🚀', type: 'success' });
 // Como ya se guardó, si llega la confirmación del servidor con estos mismos
 // datos, está bien aceptar esa actualización (no hay riesgo de perder texto).
 userHasEditedRef.current = false;
-                
+
             } catch (error) {
+                if (silencioso) throw error;
                 // CAPTURA DE FALLOS (Cookies bloqueadas, incógnito, AdBlockers, sobrepeso de caracteres o caída de internet)
                 console.error("Error crítico de sincronización con Firebase:", error);
                 alert("❌ ERROR CRÍTICO DE ALMACENAMIENTO\n\nTu planificación NO se pudo guardar en los servidores de la escuela.\n\nMotivo del fallo: " + error.message + "\n\n⚠️ ACCIÓN REQUERIDA:\nPor favor, para no perder tu trabajo, COPIA todo el texto de tus clases actuales, pégalo en un archivo Word temporal, revisa tu conexión a internet o extensiones de Chrome y avisa al Coordinador de Ciclo.");
@@ -5231,6 +5502,9 @@ userHasEditedRef.current = false;
             alert("⚠️ Sistema desconectado: No se detectó la base de datos de la escuela de fondo. Revisa la carga de la página.");
         }
     };
+
+    // GUARDADO AUTOMÁTICO: 2,5 s después del último cambio, al cambiar de unidad y al salir
+    useAutoguardado(`plan:${planKey}`, !readOnly && userHasEditedRef.current && cambioDocenteRef.current, () => handleSave({ silencioso: true }), [planData]);
 
 
         // NUEVO: registra en la nube el documento externo (Drive) de esta unidad, en todos los cursos del docente
@@ -5778,7 +6052,7 @@ userHasEditedRef.current = false;
         setPlanData(prev => ({ ...prev, sesiones: nuevas }));
         const aviso = soloIdx !== null ? 'Objetivo de la clase regenerado' : `${cambiados} objetivo(s) regenerado(s)`;
         const extra = sinContenido > 0 ? ` (${sinContenido} clase(s) sin contenido quedaron igual)` : '';
-        setNotification({ message: `${aviso}${extra}. Presione "Guardar" para conservar los cambios.`, type: 'success' });
+        setNotification({ message: `${aviso}${extra}. Los cambios se guardan solos.`, type: 'success' });
     };
 
     const completeWithAI = () => {
@@ -6423,13 +6697,13 @@ userHasEditedRef.current = false;
                                                                 setNotification({
                                                                     message: ok === false
                                                                         ? 'Los datos se copiaron, pero el documento no pudo vincularse. Intente nuevamente.'
-                                                                        : 'Datos copiados y documento vinculado a este curso. Presione "Guardar" para conservar las clases.',
+                                                                        : 'Datos copiados y documento vinculado a este curso. Las clases se guardan solas.',
                                                                     type: ok === false ? 'error' : 'success'
                                                                 });
                                                             }
                                                         });
                                                     } else if (typeof setNotification === 'function') {
-                                                        setNotification({message: '¡Datos copiados! Haz clic en "Guardar" para conservar los cambios.', type: 'success'});
+                                                        setNotification({message: '¡Datos copiados! Se guardan solos en unos segundos.', type: 'success'});
                                                     }
 
                                                     setShowImportModal(false);
@@ -6660,7 +6934,7 @@ userHasEditedRef.current = false;
                             onClick={() => setDialogoObj({
                                 id: Date.now(),
                                 titulo: `Regenerar objetivos de la Unidad ${unidadSel}`,
-                                mensaje: 'Se redactarán nuevamente los objetivos de todas las clases (excepto las evaluaciones), con la estructura: Verbo + Contenido + Condición + Finalidad.\nLos objetivos escritos a mano serán reemplazados.\nLuego presione "Guardar" para conservar los cambios.',
+                                mensaje: 'Se redactarán nuevamente los objetivos de todas las clases (excepto las evaluaciones), con la estructura: Verbo + Contenido + Condición + Finalidad.\nLos objetivos escritos a mano serán reemplazados.\nLuego se guardan solos.',
                                 textoBoton: 'Regenerar',
                                 color: 'teal',
                                 alConfirmar: () => regenerarObjetivos(null)
@@ -10054,7 +10328,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                                { grupo: 'Mi seguimiento', color: 'naranjo', items: [
                                    { id: 'monitoreo', label: 'Revisión de UTP', icon: 'ListChecks' },
                                    { id: 'portafolio', label: 'Mi portafolio', icon: 'Briefcase' },
-                                   { id: 'materiales', label: 'Mis fotocopias', icon: 'Layers' }
+                                   { id: 'materiales', label: 'Mis materiales', icon: 'FolderUp' }
                                ]},
                                { grupo: 'Colegio', color: 'uva', items: [
                                    { id: 'calendario', label: 'Calendario escolar', icon: 'CalendarDays' },
@@ -10139,9 +10413,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                            {activeTab === 'portafolio' && <PortafolioIndividual targetUserId={user.uid} dbData={dbData} setDbData={setDbData} readOnly={true} currentUser={user} setNotification={setNotification} />}
                            {activeTab === 'monitoreo' && <MonitoreoSeguimientoPanel dbData={dbData} setDbData={setDbData} currentUser={user} docentes={[user]} puedeMonitorear={false} setNotification={setNotification} titulo="ESTADO DE MONITOREO DE MIS INSTRUMENTOS" />}
                            {activeTab === 'calendario' && <CalendarioEscolarModule dbData={dbData} setDbData={setDbData} isEditable={false} setNotification={setNotification} />}
-                           {activeTab === 'materiales' && (
-                                <div className="bg-white p-6 rounded-xl shadow-sm border border-orange-100 animate-fade-in"><h3 className="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><LucideIcon iconName="Layers" size={20}/> Mis Solicitudes de Impresión</h3><div className="overflow-x-auto"><table className="w-full text-sm text-left"><thead className="bg-slate-100 text-slate-600 font-bold uppercase text-xs"><tr><th className="p-3">Fecha</th><th className="p-3">Material</th><th className="p-3 text-center">Copias</th><th className="p-3 text-center">Estado Actual</th></tr></thead><tbody className="divide-y">{(dbData.config.materialesUso || []).filter(m => m.docente === user.name).sort((a,b) => new Date(b.fecha) - new Date(a.fecha)).map(m => (<tr key={m.id} className="hover:bg-slate-50"><td className="p-3 text-xs">{formatFechaManual(m.fecha)}</td><td className="p-3"><div className="font-bold">{m.tipo}</div><div className="text-[10px] text-gray-500">{m.cursos}</div></td><td className="p-3 text-center">{m.cantidad}</td><td className="p-3 text-center">{m.estado === 'Listo para Retiro' ? (<span className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-bold text-[10px] border border-green-200 flex items-center justify-center gap-2"><LucideIcon iconName="CheckCircle" size={14}/> LISTO</span>) : (<span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-bold text-[10px] border border-yellow-200 flex items-center justify-center gap-2"><LucideIcon iconName="Clock" size={14}/> PENDIENTE</span>)}</td></tr>))}</tbody></table>{(dbData.config.materialesUso || []).filter(m => m.docente === user.name).length === 0 && <div className="p-8 text-center text-gray-400 italic">No tienes solicitudes registradas.</div>}</div></div>
-                           )}
+                           {activeTab === 'materiales' && <MaterialesDocente key={`${context.asignaturaId}-${context.nivel}-${context.letra}-${context.nombreGrupo}`} context={context} user={user} dbData={dbData} setDbData={setDbData} readOnly={readOnly} setNotification={setNotification} />}
 {/* --- NUEVA PESTAÑA: GLOSARIO 6C --- */}
 {/* --- PESTAÑA GLOSARIO 6C (DISEÑO ATRACTIVO CON SALTOS DE LÍNEA) --- */}
 {activeTab === 'glosario' && (
@@ -10408,7 +10680,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
 
 
 
-                const PublicEvaluaciones = ({ dbData }) => {
+                const PublicEvaluaciones = ({ dbData, user = null }) => {
         const [selNivel, setSelNivel] = useState(''); const [selLetra, setSelLetra] = useState(''); 
         const [showMonthModal, setShowMonthModal] = useState(false);
         const [mesesSeleccionados, setMesesSeleccionados] = useState([]);
@@ -10928,6 +11200,8 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
         // ===== FIN LÓGICA CARTA GANTT =====
 
         return (
+            <div className="space-y-6">
+            {user && <AgendaRapidaEvaluacion user={user} dbData={dbData} />}
             <div className="bg-white p-8 rounded-xl border shadow-sm space-y-6">
                 <h3 className="text-xl font-bold text-teal-900 border-b pb-4 flex items-center gap-2"><LucideIcon iconName="Search" size={24}/> Buscador de Calendarios de Evaluación</h3>
 
@@ -11222,6 +11496,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
 
                                 {selNivel && selLetra ? (<div id="print-calendario-publico" className="animate-fade-in border-2 border-teal-100 rounded-lg overflow-hidden p-6"><OfficialHeader user={{name: 'UTP Central'}} context={{nivel: selNivel, letra: selLetra}} docTitle="Calendario de Evaluaciones" logoUrl={dbData.config.schoolLogo} /><table className="w-full text-sm text-left border-collapse border border-black mt-4"><thead className="bg-gray-100 text-black font-bold"><tr><th className="p-2 border">Fecha</th><th className="p-2 border">Asignatura</th><th className="p-2 border">Instrumento</th><th className="p-2 border">Contenido</th></tr></thead><tbody>{evalsCurso.length === 0 ? <tr><td colSpan="4" className="p-4 text-center italic">No hay evaluaciones registradas.</td></tr> : evalsCurso.map(ev => (<tr key={ev.id} className="border"><td className="p-2 border">{formatFechaManual(ev.fecha)}</td><td className="p-2 border">{dbData.asignaturas.find(a=>a.id===ev.asignaturaId)?.nombre}</td><td className="p-2 border">{ev.instrumento}</td><td className="p-2 border">{ev.contenido}</td></tr>))}</tbody></table></div>) : <div className="p-20 text-center text-slate-300 italic border-2 border-dashed rounded-xl">Seleccione Nivel y Letra para ver el calendario.</div>}
                 </div>)}
+            </div>
             </div>
         );
     };
@@ -17065,7 +17340,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de noviembre de 2026 · 12</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 13</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -17150,6 +17425,1149 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     // ==========================================
     // COMPONENTE PRINCIPAL APP (ARQUITECTURA OPTIMIZADA)
     // ==========================================
+    // ==========================================
+    // GUARDADO AUTOMÁTICO
+    // Cada herramienta avisa que tiene cambios; se guardan solos a los 2,5 s sin escribir,
+    // al cambiar de unidad o de curso, al ocultar la pestaña y al salir.
+    // ==========================================
+    const Autoguardado = (() => {
+        const pendientes = new Map();
+        const oyentes = new Set();
+        const estado = { guardando: 0, guardadosSesion: 0, ultimo: null, error: '' };
+        const avisar = () => oyentes.forEach(f => { try { f(); } catch (e) { } });
+        const ejecutar = async (id) => {
+            const fn = pendientes.get(id);
+            if (!fn) return;
+            pendientes.delete(id);
+            estado.guardando++; avisar();
+            try { await fn(); estado.guardadosSesion++; estado.ultimo = new Date(); estado.error = ''; }
+            catch (e) { console.error(e); estado.error = (e && e.message) || 'No se pudo guardar.'; }
+            finally { estado.guardando--; avisar(); }
+        };
+        return {
+            marcar(id, fn) { pendientes.set(id, fn); avisar(); },
+            ejecutar,
+            guardarTodo() { return Promise.all([...pendientes.keys()].map(ejecutar)); },
+            info() { return { pendientes: pendientes.size, ...estado }; },
+            alCambiar(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }
+        };
+    })();
+    window.MarinaAutoguardado = Autoguardado;
+
+    /** clave: qué se edita (cambia al pasar a otra unidad). activo: hay cambios del usuario. guardar: guarda en silencio. */
+    const useAutoguardado = (clave, activo, guardar, deps, espera = 2500) => {
+        useEffect(() => {
+            if (!activo) return;
+            Autoguardado.marcar(clave, guardar);
+            const t = setTimeout(() => Autoguardado.ejecutar(clave), espera);
+            return () => clearTimeout(t);
+        }, deps);
+        useEffect(() => () => { Autoguardado.ejecutar(clave); }, [clave]);
+    };
+
+    const useInfoAutoguardado = () => {
+        const [, forzar] = useState(0);
+        useEffect(() => Autoguardado.alCambiar(() => forzar(x => x + 1)), []);
+        return Autoguardado.info();
+    };
+    const useEstadoServidor = () => {
+        const [srv, setSrv] = useState({ pendientes: 0, conectado: true });
+        useEffect(() => window.ServidorMarina.alCambiarEstado(setSrv), []);
+        return srv;
+    };
+    const colaSinEnviar = () => { try { return JSON.parse(localStorage.getItem('marina_cola_pendiente') || '[]').length; } catch (e) { return 0; } };
+    const horaCorta = (d) => d ? d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) : '';
+
+    /** Aviso en la barra superior: el docente siempre sabe que lo suyo quedó guardado. */
+    const IndicadorGuardado = () => {
+        const info = useInfoAutoguardado();
+        const srv = useEstadoServidor();
+        let estado = 'ok', texto = 'Guardado automático activo', icono = 'Cloud';
+        if (info.guardando || info.pendientes) { estado = 'guardando'; texto = 'Guardando…'; icono = 'RefreshCw'; }
+        else if (info.error) { estado = 'error'; texto = 'No se pudo guardar el último cambio'; icono = 'AlertTriangle'; }
+        else if (srv.pendientes > 0) { estado = 'pendiente'; texto = 'Guardado en este equipo · se enviará al volver internet'; icono = 'CloudOff'; }
+        else if (info.ultimo) { estado = 'ok'; texto = `Guardado automáticamente · ${horaCorta(info.ultimo)}`; icono = 'CheckCircle'; }
+        return (
+            <span className="guardado-auto" data-estado={estado} role="status" aria-live="polite" title={info.error || texto}>
+                <LucideIcon iconName={icono} size={16}/> <span className="guardado-auto__texto">{texto}</span>
+            </span>
+        );
+    };
+
+    /** Al salir: guarda lo pendiente y lo confirma con palabras simples. Solo hay que elegir Salir o Seguir trabajando. */
+    const DialogoSalida = ({ onSalir, onCancelar }) => {
+        const [listo, setListo] = useState(false);
+        const info = useInfoAutoguardado();
+        const srv = useEstadoServidor();
+        useEffect(() => { let vivo = true; Autoguardado.guardarTodo().then(() => { if (vivo) setListo(true); }); return () => { vivo = false; }; }, []);
+        const enCola = srv.pendientes || 0;
+        let tono = 'ok', icono = 'CheckCircle', titulo = 'Sus cambios están guardados', texto;
+        if (!listo || info.guardando) { tono = 'guardando'; icono = 'RefreshCw'; titulo = 'Guardando sus últimos cambios…'; texto = 'Espere un momento, por favor.'; }
+        else if (info.error) { tono = 'error'; icono = 'AlertTriangle'; titulo = 'Un cambio no se pudo guardar'; texto = `${info.error}\nLe recomendamos seguir trabajando y revisar su conexión antes de salir.`; }
+        else if (enCola > 0) { tono = 'pendiente'; icono = 'CloudOff'; titulo = 'Sus cambios quedaron guardados en este equipo'; texto = `Hay ${enCola} cambio(s) esperando internet. Se enviarán solos cuando vuelva la conexión.\nNo borre los datos del navegador. Si puede, espere a que este aviso cambie a verde.`; }
+        else texto = info.guardadosSesion > 0
+            ? `Todo lo que hizo quedó guardado en la plataforma (${info.guardadosSesion} guardado(s) automático(s) en esta sesión).\nPuede salir con tranquilidad.`
+            : 'No hay nada pendiente. Puede salir con tranquilidad.';
+        return ReactDOM.createPortal(
+            <div className="modal-overlay" style={{ zIndex: 95 }} onClick={onCancelar}>
+                <div className="salida" data-tono={tono} role="dialog" aria-modal="true" aria-labelledby="salida-titulo" onClick={e => e.stopPropagation()}>
+                    <div className="salida__icono"><LucideIcon iconName={icono} size={34}/></div>
+                    <h3 id="salida-titulo" className="salida__titulo">{titulo}</h3>
+                    <p className="salida__texto">{texto}</p>
+                    <div className="salida__botones">
+                        <button type="button" className="salida__seguir" onClick={onCancelar}>Seguir trabajando</button>
+                        <button type="button" className="salida__salir" onClick={onSalir} disabled={tono === 'guardando'} autoFocus>
+                            <LucideIcon iconName="LogOut" size={18}/> {tono === 'error' ? 'Salir de todas formas' : 'Sí, salir'}
+                        </button>
+                    </div>
+                </div>
+            </div>,
+            document.body
+        );
+    };
+
+    // ==========================================
+    // CURSOS DEL DOCENTE (misma agrupación que el escritorio docente)
+    // ==========================================
+    const agruparAsignaciones = (dbData, uid, anio) => {
+        const raw = (dbData.asignaciones || []).filter(a => a.docenteId === uid && (a.year === anio || (!a.year && anio === 2025)));
+        const grupos = Object.values(raw.reduce((acc, a) => {
+            const k = a.esElectivo && a.nombreGrupo ? `${a.asignaturaId}-GRUPO-${a.nombreGrupo}` : a.id;
+            if (!acc[k]) acc[k] = { ...a, letrasAgrupadas: [a.letra], nivelesAgrupados: [a.nivel], isMixto: false };
+            else {
+                if (!acc[k].letrasAgrupadas.includes(a.letra)) acc[k].letrasAgrupadas.push(a.letra);
+                if (!acc[k].nivelesAgrupados.includes(a.nivel)) acc[k].nivelesAgrupados.push(a.nivel);
+            }
+            if (acc[k].nivelesAgrupados.length > 1) acc[k].isMixto = true;
+            return acc;
+        }, {}));
+        const orden = (n) => { const i = NIVELES_DEFAULT.indexOf(n); return i === -1 ? 99 : i; };
+        return grupos.sort((a, b) => (a.esElectivo !== b.esElectivo ? (a.esElectivo ? 1 : -1) : 0) || orden(a.nivel) - orden(b.nivel) || String(a.letra).localeCompare(String(b.letra)));
+    };
+    const nombreAsignatura = (dbData, id) => ((dbData.asignaturas || []).find(a => a.id === id) || {}).nombre || id || '';
+    const textoCurso = (a) => a.esElectivo ? `Electivo ${a.nombreGrupo}` : `${a.nivel} ${a.letra}`;
+    const contextoDeAsignacion = (a, dbData, user, anio) => ({
+        asignaturaId: a.asignaturaId, asignaturaNombre: nombreAsignatura(dbData, a.asignaturaId), nivel: a.nivel, letra: a.letra,
+        letrasReales: a.letrasAgrupadas || [a.letra], asignacionId: a.id, year: anio, docenteName: user.name,
+        esElectivo: !!a.esElectivo, nombreGrupo: a.nombreGrupo || '', esMixto: !!a.isMixto
+    });
+    /** Unidades del cronograma del curso (o 4 unidades si aún no hay cronograma). */
+    const unidadesDelCurso = (dbData, ctx) => {
+        const claves = ctx.esMixto ? [`${ctx.asignaturaId}-GLOBAL-${ctx.year}`, `${ctx.asignaturaId}-${ctx.nivel}-${ctx.year}`] : [`${ctx.asignaturaId}-${ctx.nivel}-${ctx.year}`];
+        const c = (dbData.cronogramas || []).find(x => claves.includes(x.key));
+        const u = (c && c.unidades && c.unidades.length) ? c.unidades : [1, 2, 3, 4].map(n => ({ numero: n, nombre: `Unidad ${n}` }));
+        return { cronoKey: c ? c.key : claves[0], unidades: u.slice().sort((a, b) => a.numero - b.numero) };
+    };
+    const clasesDeUnidad = (dbData, ctx, cronoKey, n) => {
+        const k = (ctx.esMixto || ctx.esElectivo) ? `${cronoKey}-${ctx.nombreGrupo}-U${n}` : `${cronoKey}-${ctx.letra}-U${n}`;
+        const p = (dbData.planificaciones || []).find(x => x.key === k);
+        return (p && p.sesiones) || [];
+    };
+
+    // ==========================================
+    // AGENDA RÁPIDA DE EVALUACIONES (arriba del calendario de evaluaciones)
+    // ==========================================
+    const AgendaRapidaEvaluacion = ({ user, dbData }) => {
+        const anio = getAcademicYear();
+        const cursos = agruparAsignaciones(dbData, user.uid, anio);
+        const [cursoId, setCursoId] = useState('');
+        const [fecha, setFecha] = useState('');
+        const [instrumento, setInstrumento] = useState('');
+        const [otro, setOtro] = useState('');
+        const [contenido, setContenido] = useState('');
+        const [mensaje, setMensaje] = useState(null);
+        const [abierta, setAbierta] = useState(true);
+        if (!cursos.length) return null;
+
+        const curso = cursos.find(c => c.id === cursoId) || null;
+        const minDias = (dbData.config && dbData.config.minDiasAntelacion) || 5;
+        const minimo = (() => { const d = new Date(); d.setDate(d.getDate() + minDias); return d.toISOString().slice(0, 10); })();
+        const instrumentos = (dbData.config && dbData.config.instrumentos && dbData.config.instrumentos.length) ? dbData.config.instrumentos : ['Prueba Escrita', 'Disertación', 'Trabajo Práctico', 'Rúbrica', 'Lista de Cotejo', 'Guía Evaluada'];
+        const unidades = curso ? unidadesDelCurso(dbData, contextoDeAsignacion(curso, dbData, user, anio)).unidades : [];
+        const proximas = (dbData.evaluaciones || [])
+            .filter(ev => ev.docenteId === user.uid && ev.estado !== 'Rechazado' && ev.estado !== 'Anular' && ev.fecha >= new Date().toISOString().slice(0, 10))
+            .sort((a, b) => a.fecha.localeCompare(b.fecha))
+            .filter((ev, i, arr) => !ev.esElectivo || arr.findIndex(x => x.esElectivo && x.nombreGrupo === ev.nombreGrupo && x.fecha === ev.fecha && x.asignaturaId === ev.asignaturaId) === i)
+            .slice(0, 6);
+
+        const agendar = (e) => {
+            e.preventDefault();
+            setMensaje(null);
+            const inst = instrumento === 'Otro' ? otro.trim() : instrumento;
+            if (!curso || !fecha || !inst) { setMensaje({ tipo: 'error', texto: 'Elija el curso, la fecha y el instrumento.' }); return; }
+            const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+            const dias = Math.ceil((new Date(fecha + 'T12:00:00') - hoy) / 86400000);
+            if (dias < minDias) { setMensaje({ tipo: 'error', texto: `La evaluación debe agendarse con al menos ${minDias} días de anticipación.` }); return; }
+            const niveles = curso.esElectivo
+                ? (((dbData.gruposElectivos || []).find(g => g.nombre === curso.nombreGrupo) || {}).niveles || curso.nivelesAgrupados || [curso.nivel])
+                : [curso.nivel];
+            const letras = curso.esElectivo ? [...new Set(niveles.flatMap(n => getLetrasPermitidas(n)))].sort() : [curso.letra];
+            for (const n of niveles) for (const l of letras) {
+                const v = validarEvaluacion(dbData, fecha, n, l, curso.asignaturaId, !!curso.esElectivo, curso.nombreGrupo, user.uid);
+                if (!v.valido) { setMensaje({ tipo: 'error', texto: `${v.msg} (Curso ${n} ${l})` }); return; }
+            }
+            const baseId = 'ev_' + Date.now();
+            const nuevas = [];
+            niveles.forEach(n => letras.forEach(l => {
+                const existe = (dbData.evaluaciones || []).some(ev => ev.fecha === fecha && ev.asignaturaId === curso.asignaturaId && ev.nivel === n && ev.letra === l && ev.esElectivo === !!curso.esElectivo && (ev.nombreGrupo || '') === (curso.nombreGrupo || ''));
+                if (existe) return;
+                nuevas.push({
+                    id: `${baseId}_${n}_${l}`, fecha, asignaturaId: curso.asignaturaId, nivel: n, letra: l,
+                    instrumento: inst, contenido: contenido.trim() || 'Sin contenido especificado',
+                    indicadores: [], contenidosSeleccionados: [], docente: user.name, docenteId: user.uid,
+                    estado: 'Pendiente', esHistorico: false, esElectivo: !!curso.esElectivo, nombreGrupo: curso.nombreGrupo,
+                    letrasAplicables: letras, nivelesAplicables: niveles, esRegistroMultiplesCursos: true,
+                    cursoOriginal: curso.esElectivo ? 'GRUPO' : `${curso.nivel} ${curso.letra}`,
+                    createdAt: new Date().toISOString(), agendaRapida: true
+                });
+            }));
+            if (!nuevas.length) { setMensaje({ tipo: 'error', texto: 'Esa evaluación ya estaba agendada para ese día.' }); return; }
+            const baseRef = db.collection('artifacts').doc(appId).collection('public').doc('data');
+            const lote = db.batch();
+            nuevas.forEach(ev => lote.set(baseRef.collection('data_evaluaciones').doc(String(ev.id)), ev, { merge: true }));
+            lote.commit().catch(err => setMensaje({ tipo: 'error', texto: 'No se pudo guardar: ' + err.message }));
+            setMensaje({ tipo: 'ok', texto: `Evaluación agendada: ${nombreAsignatura(dbData, curso.asignaturaId)} · ${textoCurso(curso)} · ${formatFechaManual(fecha)}. Queda pendiente de aprobación por UTP.` });
+            setFecha(''); setInstrumento(''); setOtro(''); setContenido('');
+        };
+
+        return (
+            <section className="agenda-rapida no-print" aria-labelledby="agenda-rapida-titulo">
+                <div className="agenda-rapida__cabeza">
+                    <span className="agenda-rapida__icono"><LucideIcon iconName="CalendarPlus" size={22}/></span>
+                    <div className="min-w-0">
+                        <h3 id="agenda-rapida-titulo" className="agenda-rapida__titulo">Agendar una evaluación</h3>
+                        <p className="agenda-rapida__ayuda">Rápido, sin entrar a la planificación. Elija su curso, la fecha y el instrumento.</p>
+                    </div>
+                    <button type="button" className="agenda-rapida__plegar" onClick={() => setAbierta(v => !v)} aria-expanded={abierta}>{abierta ? 'Ocultar' : 'Mostrar'}</button>
+                </div>
+                {abierta && (
+                    <div className="agenda-rapida__cuerpo">
+                        <form onSubmit={agendar} className="agenda-rapida__form">
+                            <label className="campo">
+                                <span>1. Curso y asignatura</span>
+                                <select value={cursoId} onChange={e => { setCursoId(e.target.value); setMensaje(null); }} required>
+                                    <option value="">Elija…</option>
+                                    {cursos.map(c => <option key={c.id} value={c.id}>{nombreAsignatura(dbData, c.asignaturaId)} · {textoCurso(c)}</option>)}
+                                </select>
+                            </label>
+                            <label className="campo">
+                                <span>2. Fecha</span>
+                                <input type="date" value={fecha} min={minimo} onChange={e => setFecha(e.target.value)} required/>
+                                <small>Desde el {formatFechaManual(minimo)} ({minDias} días de anticipación).</small>
+                            </label>
+                            <label className="campo">
+                                <span>3. Instrumento</span>
+                                <select value={instrumento} onChange={e => setInstrumento(e.target.value)} required>
+                                    <option value="">Elija…</option>
+                                    {instrumentos.map(i => <option key={i} value={i}>{i}</option>)}
+                                    <option value="Otro">Otro…</option>
+                                </select>
+                                {instrumento === 'Otro' && <input className="mt-1" value={otro} onChange={e => setOtro(e.target.value)} placeholder="¿Cuál?" required/>}
+                            </label>
+                            <label className="campo campo--ancho">
+                                <span>4. Contenido o unidad <em>(opcional)</em></span>
+                                <input value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Ej.: Unidad 2 · Fracciones y decimales"/>
+                                {unidades.length > 0 && (
+                                    <span className="agenda-rapida__chips">
+                                        {unidades.map(u => (
+                                            <button type="button" key={u.numero} className="chip" onClick={() => setContenido(`Unidad ${u.numero}${u.nombre && u.nombre !== `Unidad ${u.numero}` ? ': ' + u.nombre : ''}`)}>U{u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 38)}` : ''}</button>
+                                        ))}
+                                    </span>
+                                )}
+                            </label>
+                            <div className="agenda-rapida__acciones">
+                                <button type="submit" className="boton-primario"><LucideIcon iconName="CalendarCheck" size={18}/> Agendar evaluación</button>
+                            </div>
+                        </form>
+                        {mensaje && <p className={`agenda-rapida__mensaje ${mensaje.tipo === 'ok' ? 'es-ok' : 'es-error'}`} role="alert">{mensaje.texto}</p>}
+                        {proximas.length > 0 && (
+                            <div className="agenda-rapida__proximas">
+                                <h4>Mis próximas evaluaciones</h4>
+                                <ul>
+                                    {proximas.map(ev => (
+                                        <li key={ev.id}>
+                                            <span className="cifra">{formatFechaManual(ev.fecha)}</span>
+                                            <span className="min-w-0 truncate">{nombreAsignatura(dbData, ev.asignaturaId)} · {ev.esElectivo ? ev.nombreGrupo : `${ev.nivel} ${ev.letra}`} · {ev.instrumento}</span>
+                                            <span className="estado-ev" data-estado={ev.estado === 'Aprobado' ? 'ok' : 'pendiente'}>{ev.estado === 'Aprobado' ? 'Aprobada' : 'Por aprobar'}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </section>
+        );
+    };
+
+    // ==========================================
+    // MATERIALES: el docente sube, coordinación y UTP revisan (con apoyo de IA)
+    // ==========================================
+    const ESTADOS_MATERIAL = {
+        pendiente: { texto: 'En revisión', icono: 'Clock' },
+        cambios: { texto: 'Requiere cambios', icono: 'AlertTriangle' },
+        aprobado: { texto: 'Aprobado', icono: 'CheckCircle' }
+    };
+    const TIPOS_MATERIAL = ['Instrumento de evaluación', 'Guía de trabajo', 'Material de clase', 'Presentación', 'Otro'];
+    const LIMITE_TEXTO_MATERIAL = 25000;
+    const EstadoMaterial = ({ estado }) => {
+        const e = ESTADOS_MATERIAL[estado] || ESTADOS_MATERIAL.pendiente;
+        return <span className="estado-material" data-estado={estado || 'pendiente'}><LucideIcon iconName={e.icono} size={14}/> {e.texto}</span>;
+    };
+    const fechaHora = (iso) => { try { return new Date(iso).toLocaleString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso || ''; } };
+    const ultimaVersion = (m) => (m.versiones || [])[(m.versiones || []).length - 1] || {};
+    const enlaceVista = (archivo) => archivo && archivo.fileId ? `https://drive.google.com/file/d/${archivo.fileId}/preview` : (archivo && archivo.url) || '';
+    const enlaceDescarga = (archivo) => archivo && archivo.fileId ? `https://drive.google.com/uc?export=download&id=${archivo.fileId}` : (archivo && archivo.url) || '';
+    const cursoDeMaterial = (m) => m.esElectivo ? `Electivo ${m.nombreGrupo}` : `${m.nivel} ${m.letra}`;
+
+    const cargarScriptUnaVez = (src) => new Promise((ok, err) => {
+        const previo = document.querySelector(`script[src="${src}"]`);
+        if (previo) { if (previo.dataset.cargado) ok(); else { previo.addEventListener('load', ok); previo.addEventListener('error', err); } return; }
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => { s.dataset.cargado = '1'; ok(); };
+        s.onerror = () => err(new Error('No se pudo cargar ' + src));
+        document.head.appendChild(s);
+    });
+    /** Lee el texto del archivo en este navegador (PDF, Word .docx o texto), para la IA y las marcas. */
+    const extraerTextoArchivo = async (file) => {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        try {
+            if (ext === 'pdf' || file.type === 'application/pdf') {
+                await cargarScriptUnaVez('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                let t = '';
+                for (let i = 1; i <= pdf.numPages && t.length < LIMITE_TEXTO_MATERIAL; i++) {
+                    const c = await (await pdf.getPage(i)).getTextContent();
+                    t += (i > 1 ? '\n\n' : '') + c.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('');
+                }
+                return t;
+            }
+            if (ext === 'docx') {
+                await cargarScriptUnaVez('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+                const r = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+                return r.value || '';
+            }
+            if (ext === 'txt' || ext === 'md' || (file.type || '').startsWith('text/')) return await file.text();
+        } catch (e) { console.warn('No se pudo leer el texto del archivo', e); }
+        return '';
+    };
+    const limpiarTextoMaterial = (t) => String(t || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, LIMITE_TEXTO_MATERIAL);
+    const limpiarNombre = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
+    /** Sube el archivo a Drive (mismo servicio de siempre) y arma la versión del material. */
+    const subirVersionMaterial = async (file, m, numero, alAvanzar) => {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const nombreArchivo = ['Material', m.asignaturaNombre, cursoDeMaterial(m), `U${m.unidad}`, m.clase ? `C${m.clase}` : '', m.titulo, `v${numero}`, m.docenteNombre]
+            .filter(Boolean).map(limpiarNombre).join('_') + (ext ? `.${ext}` : '');
+        const [r, texto] = await Promise.all([
+            subirArchivoADrive(file, {
+                nombreArchivo, docente: m.docenteNombre, anio: m.anio, carpeta: 'Materiales',
+                descripcion: `Material - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - Unidad ${m.unidad}${m.clase ? ' - Clase ' + m.clase : ''} - v${numero}`
+            }, alAvanzar),
+            extraerTextoArchivo(file)
+        ]);
+        return {
+            n: numero, fecha: new Date().toISOString(),
+            archivo: { fileId: r.fileId, url: r.url, nombre: r.nombre || nombreArchivo, nombreOriginal: file.name, tipoMime: file.type || '', tamano: file.size },
+            texto: limpiarTextoMaterial(texto)
+        };
+    };
+
+    // ---------- Ubicar en el documento lo que señala la IA ----------
+    const normalizarConMapa = (texto) => {
+        let n = '', espacio = false; const mapa = [];
+        for (let i = 0; i < texto.length; i++) {
+            const ch = texto[i];
+            if (/\s/.test(ch)) { if (espacio) continue; espacio = true; n += ' '; mapa.push(i); continue; }
+            espacio = false;
+            const base = ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+            for (const b of base) { n += b; mapa.push(i); }
+        }
+        return { n, mapa };
+    };
+    const normalizarCita = (s) => normalizarConMapa(String(s || '')).n.replace(/^[\s"'«“”‘’(\[]+|[\s"'»“”‘’)\].…,;:]+$/g, '').trim();
+    const ubicarCita = (fuente, cita) => {
+        const c = normalizarCita(cita);
+        if (c.length < 4) return null;
+        let i = fuente.n.indexOf(c), largo = c.length;
+        if (i === -1) {
+            const palabras = c.split(' ');
+            for (const k of [8, 6, 4]) {
+                if (palabras.length <= k) continue;
+                const trozo = palabras.slice(0, k).join(' ');
+                i = fuente.n.indexOf(trozo);
+                if (i !== -1) { largo = trozo.length; break; }
+            }
+        }
+        if (i === -1) return null;
+        return { desde: fuente.mapa[i], hasta: fuente.mapa[Math.min(i + largo - 1, fuente.mapa.length - 1)] + 1 };
+    };
+    /** Lista de marcas: F = fortaleza, M = aspecto a mejorar, R = reescritura sugerida. */
+    const marcasDeIA = (ia) => {
+        if (!ia) return [];
+        const r = [];
+        (ia.fortalezas || []).forEach((x, i) => r.push({ id: `f${i}`, tipo: 'fortaleza', etiqueta: `F${i + 1}`, titulo: x.titulo, cita: x.evidencia }));
+        (ia.debilidades || []).forEach((x, i) => r.push({ id: `d${i}`, tipo: 'mejora', etiqueta: `M${i + 1}`, titulo: x.titulo, cita: x.evidencia }));
+        (ia.reescrituras || []).forEach((x, i) => r.push({ id: `r${i}`, tipo: 'reescritura', etiqueta: `R${i + 1}`, titulo: 'Reescritura sugerida', cita: x.antes }));
+        return r.filter(x => x.cita);
+    };
+    const ubicarMarcas = (texto, ia) => {
+        const fuente = normalizarConMapa(texto || '');
+        const ubicadas = marcasDeIA(ia).map(m => ({ ...m, rango: ubicarCita(fuente, m.cita) })).filter(m => m.rango).sort((a, b) => a.rango.desde - b.rango.desde);
+        const sinCruce = [];
+        ubicadas.forEach(m => { const prev = sinCruce[sinCruce.length - 1]; if (!prev || m.rango.desde >= prev.rango.hasta) sinCruce.push(m); });
+        return sinCruce;
+    };
+    const irAMarca = (id) => {
+        const el = document.getElementById('marca-' + id);
+        if (!el) return false;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('marca-ia--destello'); void el.offsetWidth; el.classList.add('marca-ia--destello');
+        return true;
+    };
+    /** El texto del documento con lo que señaló la IA resaltado y numerado. */
+    const TextoMarcado = ({ texto, ia }) => {
+        if (!texto) return <p className="text-sm text-slate-600 p-4">Este archivo no tiene texto que se pueda leer (por ejemplo, una imagen escaneada).</p>;
+        const marcas = ubicarMarcas(texto, ia);
+        const partes = []; let pos = 0;
+        marcas.forEach(m => {
+            if (m.rango.desde > pos) partes.push(texto.slice(pos, m.rango.desde));
+            partes.push(<mark key={m.id} id={'marca-' + m.id} className={`marca-ia marca-ia--${m.tipo}`} title={m.titulo}><sup className="marca-ia__n">{m.etiqueta}</sup>{texto.slice(m.rango.desde, m.rango.hasta)}</mark>);
+            pos = m.rango.hasta;
+        });
+        partes.push(texto.slice(pos));
+        return (
+            <div className="texto-marcado">
+                {ia && <p className="texto-marcado__leyenda"><span className="marca-ia marca-ia--fortaleza">F</span> fortaleza <span className="marca-ia marca-ia--mejora">M</span> por mejorar <span className="marca-ia marca-ia--reescritura">R</span> reescritura sugerida · {marcas.length} marca(s) en el texto</p>}
+                <div className="texto-marcado__cuerpo">{partes}</div>
+            </div>
+        );
+    };
+
+    // ---------- Análisis con IA (criterios del Evaluador de Autenticidad del colegio) ----------
+    const CRITERIOS_IA = [
+        { id: 'realismo', nombre: 'Realismo y contextualización', peso: 15 },
+        { id: 'desafio', nombre: 'Desafío cognitivo', peso: 15 },
+        { id: 'identidad', nombre: 'Identidad, rol y contexto social', peso: 10 },
+        { id: 'alineacion', nombre: 'Alineación e instrucciones', peso: 12 },
+        { id: 'transparencia', nombre: 'Transparencia de los criterios', peso: 15 },
+        { id: 'juicio', nombre: 'Uso formativo y juicio evaluativo', peso: 13 },
+        { id: 'integracion', nombre: 'Integración saber, saber hacer y ser', peso: 10 },
+        { id: 'diversificacion', nombre: 'Diversificación, DUA y equidad', peso: 10 }
+    ];
+    const nivelIA = (p) => p >= 80 ? { texto: 'Ejemplar', color: '#1F8A5B' } : p >= 60 ? { texto: 'Consolidada', color: '#16255A' } : p >= 40 ? { texto: 'En desarrollo', color: '#D98324' } : { texto: 'Incipiente', color: '#C0392B' };
+    const SISTEMA_IA = `Eres un asesor pedagógico experto en evaluación auténtica que apoya a la Unidad Técnico Pedagógica de un colegio chileno. Analizas instrumentos de evaluación y materiales de clase y entregas retroalimentación formativa, concreta y respetuosa al docente, en español de Chile.
+
+Evalúa con estos 8 criterios (puntaje de 0 a 100 cada uno):
+${CRITERIOS_IA.map(c => `- ${c.id}: ${c.nombre} (peso ${c.peso})`).join('\n')}
+
+Consideraciones de formato:
+A. Una prueba escrita de una sola sesión también puede ser auténtica si plantea situaciones reales y desafiantes.
+B. La transparencia se cumple si el instrumento muestra el puntaje por pregunta o una rúbrica/pauta visible.
+C. Una evaluación sumativa puede ser auténtica; no la castigues por ser sumativa.
+D. Ajusta tus expectativas a la edad y al nivel del curso.
+Si un criterio no se puede observar en el documento (por ejemplo, el uso formativo posterior), marca "aplicabilidad": "no_evidenciable" en vez de castigarlo.
+Si el material no es un instrumento de evaluación (guía, presentación), evalúalo como material de aprendizaje con los mismos criterios en lo que corresponda.
+
+Reglas: cada "evidencia" y cada "antes" debe ser una cita TEXTUAL y EXACTA del documento, de 4 a 12 palabras, copiada tal cual (sin parafrasear), para poder ubicarla en el texto. Sé específico: nombra la pregunta, ítem o sección. Máximo 4 fortalezas, 5 debilidades y 4 reescrituras.
+
+Responde SOLO con este JSON:
+{"tipoInstrumento":"","asignaturaDetectada":"","puntajeGlobal":0,"resumen":"2 a 4 oraciones",
+"criterios":[{"id":"realismo","puntaje":0,"aplicabilidad":"aplica|no_evidenciable","justificacion":""}],
+"fortalezas":[{"titulo":"","detalle":"","evidencia":"cita textual"}],
+"debilidades":[{"titulo":"","detalle":"","impacto":"","comoMejorar":"","ejemplo":"","evidencia":"cita textual"}],
+"reescrituras":[{"id":"","antes":"cita textual","despues":""}],
+"reglasOro":["5 reglas breves"],"instrumentoSugerido":"","proximosPasos":["pasos concretos"]}`;
+
+    const leerJSONIA = (t) => {
+        const s = String(t || '').replace(/```json|```/g, '');
+        const i = s.indexOf('{'), f = s.lastIndexOf('}');
+        if (i === -1 || f === -1) throw new Error('La IA no devolvió un análisis válido. Intente nuevamente.');
+        return JSON.parse(s.slice(i, f + 1));
+    };
+    /** Puntaje global calculado aquí (sin los criterios no evidenciables), igual que el evaluador del colegio. */
+    const completarAnalisis = (ia) => {
+        const crit = CRITERIOS_IA.map(c => {
+            const x = (ia.criterios || []).find(k => k.id === c.id) || {};
+            return { ...c, puntaje: Math.max(0, Math.min(100, Number(x.puntaje) || 0)), aplicabilidad: x.aplicabilidad === 'no_evidenciable' ? 'no_evidenciable' : 'aplica', justificacion: x.justificacion || '' };
+        });
+        const usados = crit.filter(c => c.aplicabilidad === 'aplica');
+        const peso = usados.reduce((s, c) => s + c.peso, 0);
+        const global = peso ? Math.round(usados.reduce((s, c) => s + c.puntaje * c.peso, 0) / peso) : (Number(ia.puntajeGlobal) || 0);
+        const lista = (v) => Array.isArray(v) ? v : (v ? [String(v)] : []);
+        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: ia.fortalezas || [], debilidades: ia.debilidades || [], reescrituras: ia.reescrituras || [] };
+    };
+    const analizarMaterialIA = async (m, texto) => {
+        const usuario = [
+            `Asignatura: ${m.asignaturaNombre}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo}`,
+            `Unidad: ${m.unidad}${m.clase ? ` · Clase ${m.clase}` : ''}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
+            '', 'DOCUMENTO:', texto
+        ].filter(x => x !== null).join('\n');
+        const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_IA, usuario });
+        return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString() };
+    };
+    /** Arma un borrador de retroalimentación con lo que propone la IA (el revisor lo ajusta). */
+    const borradorDesdeIA = (ia) => [
+        ia.resumen,
+        ia.fortalezas.length ? 'Lo que está bien logrado:\n' + ia.fortalezas.map((f, i) => `${i + 1}. ${f.titulo}${f.detalle ? ': ' + f.detalle : ''}`).join('\n') : '',
+        ia.debilidades.length ? 'Ajustes que le pedimos:\n' + ia.debilidades.map((d, i) => `${i + 1}. ${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}`).join('\n') : '',
+        ia.proximosPasos.length ? 'Próximos pasos:\n' + ia.proximosPasos.map((p, i) => `${i + 1}. ${p}`).join('\n') : ''
+    ].filter(Boolean).join('\n\n');
+
+    /** Informe visual de la IA. onVer ubica la marca en el documento; onAgregar suma el punto a la retroalimentación. */
+    const InformeIA = ({ ia, onVer, onAgregar, compacto = false }) => {
+        const nivel = nivelIA(ia.puntajeGlobal);
+        const marcas = new Set((ia.__ubicadas || []));
+        const BotonesItem = ({ id, texto }) => (
+            <span className="informe-ia__acciones">
+                {onVer && marcas.has(id) && <button type="button" onClick={() => onVer(id)}><LucideIcon iconName="Crosshair" size={13}/> Ver en el documento</button>}
+                {onAgregar && <button type="button" onClick={() => onAgregar(texto)}><LucideIcon iconName="Plus" size={13}/> Agregar a la retroalimentación</button>}
+            </span>
+        );
+        return (
+            <div className="informe-ia">
+                <div className="informe-ia__cabeza">
+                    <div className="informe-ia__medidor" style={{ '--p': ia.puntajeGlobal, '--c': nivel.color }}>
+                        <span className="cifra">{ia.puntajeGlobal}</span><small>de 100</small>
+                    </div>
+                    <div className="min-w-0">
+                        <div className="informe-ia__nivel" style={{ color: nivel.color }}>{nivel.texto}</div>
+                        {ia.tipoInstrumento && <div className="informe-ia__tipo">{ia.tipoInstrumento}</div>}
+                        <p className="informe-ia__resumen">{ia.resumen}</p>
+                    </div>
+                </div>
+                <div className="informe-ia__criterios">
+                    {ia.criterios.map(c => {
+                        const nv = nivelIA(c.puntaje);
+                        return (
+                            <div key={c.id} className="criterio-ia" title={c.justificacion}>
+                                <div className="criterio-ia__fila"><span>{c.nombre}</span><span className="cifra">{c.aplicabilidad === 'aplica' ? c.puntaje : 'No evidenciable'}</span></div>
+                                <div className="criterio-ia__barra"><span style={{ width: `${c.aplicabilidad === 'aplica' ? c.puntaje : 0}%`, background: nv.color }}></span></div>
+                                {!compacto && c.justificacion && <p className="criterio-ia__nota">{c.justificacion}</p>}
+                            </div>
+                        );
+                    })}
+                </div>
+                {ia.fortalezas.length > 0 && (
+                    <div className="informe-ia__bloque" data-tipo="fortaleza">
+                        <h5><LucideIcon iconName="ThumbsUp" size={16}/> Fortalezas</h5>
+                        {ia.fortalezas.map((f, i) => (
+                            <div key={i} className="item-ia">
+                                <strong><span className="item-ia__n">F{i + 1}</span> {f.titulo}</strong>
+                                {f.detalle && <p>{f.detalle}</p>}
+                                {f.evidencia && <q>{f.evidencia}</q>}
+                                <BotonesItem id={`f${i}`} texto={`Fortaleza: ${f.titulo}${f.detalle ? ' — ' + f.detalle : ''}`}/>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {ia.debilidades.length > 0 && (
+                    <div className="informe-ia__bloque" data-tipo="mejora">
+                        <h5><LucideIcon iconName="Wrench" size={16}/> Aspectos a mejorar</h5>
+                        {ia.debilidades.map((d, i) => (
+                            <div key={i} className="item-ia">
+                                <strong><span className="item-ia__n">M{i + 1}</span> {d.titulo}</strong>
+                                {d.detalle && <p>{d.detalle}</p>}
+                                {d.impacto && <p className="item-ia__impacto"><b>Por qué importa:</b> {d.impacto}</p>}
+                                {d.comoMejorar && <p className="item-ia__como"><b>Cómo mejorarlo:</b> {d.comoMejorar}</p>}
+                                {d.ejemplo && <p className="item-ia__ejemplo"><b>Ejemplo:</b> {d.ejemplo}</p>}
+                                {d.evidencia && <q>{d.evidencia}</q>}
+                                <BotonesItem id={`d${i}`} texto={`${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}${d.ejemplo ? ' Por ejemplo: ' + d.ejemplo : ''}`}/>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {ia.reescrituras.length > 0 && (
+                    <div className="informe-ia__bloque" data-tipo="reescritura">
+                        <h5><LucideIcon iconName="PenLine" size={16}/> Reescrituras sugeridas</h5>
+                        {ia.reescrituras.map((r, i) => (
+                            <div key={i} className="item-ia reescritura-ia">
+                                <span className="item-ia__n">R{i + 1}</span>
+                                <div className="reescritura-ia__par">
+                                    <div><small>Antes</small><p>{r.antes}</p></div>
+                                    <div><small>Después</small><p>{r.despues}</p></div>
+                                </div>
+                                <BotonesItem id={`r${i}`} texto={`Reescriba «${r.antes}» así: «${r.despues}»`}/>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {!compacto && ia.reglasOro.length > 0 && (
+                    <div className="informe-ia__bloque" data-tipo="oro">
+                        <h5><LucideIcon iconName="Star" size={16}/> Reglas de oro</h5>
+                        <ol>{ia.reglasOro.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                    </div>
+                )}
+                {ia.proximosPasos.length > 0 && (
+                    <div className="informe-ia__bloque" data-tipo="pasos">
+                        <h5><LucideIcon iconName="ListChecks" size={16}/> Próximos pasos</h5>
+                        <ol>{ia.proximosPasos.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                    </div>
+                )}
+                {ia.proveedor && <p className="informe-ia__pie">Análisis sugerido por IA ({ia.proveedor}). Revíselo antes de enviarlo: la decisión es de quien revisa.</p>}
+            </div>
+        );
+    };
+
+    // ---------- Correo atractivo con la retroalimentación ----------
+    const correoMaterialHtml = ({ material, decision, comentario, ia, revisor, enlace }) => {
+        const aprobado = decision === 'aprobado';
+        const nivel = ia ? nivelIA(ia.puntajeGlobal) : null;
+        const fila = (k, v) => v ? `<tr><td style="padding:4px 12px 4px 0;color:#5b6784;font-size:13px;white-space:nowrap;">${k}</td><td style="padding:4px 0;font-size:14px;color:#1f2a44;font-weight:600;">${escaparHtml(v)}</td></tr>` : '';
+        const lista = (items, color, fondo, borde) => items.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px;background:${fondo};border:1px solid ${borde};border-radius:10px;"><tr><td style="padding:12px 14px;font-size:14px;line-height:21px;color:${color};">${x}</td></tr></table>`).join('');
+        const bloqueIA = ia ? `
+  <tr><td style="padding:0 28px 8px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5fa;border-radius:12px;"><tr>
+      <td style="padding:16px 18px;width:90px;" align="center"><div style="width:76px;height:76px;border-radius:50%;background:${nivel.color};color:#fff;font-size:26px;font-weight:800;line-height:76px;text-align:center;">${ia.puntajeGlobal}</div></td>
+      <td style="padding:16px 18px 16px 0;font-size:14px;line-height:21px;color:#1f2a44;"><div style="font-size:16px;font-weight:800;color:${nivel.color};">${nivel.texto}</div>${escaparHtml(ia.resumen || '')}</td>
+    </tr></table>
+  </td></tr>
+  ${ia.fortalezas.length ? `<tr><td style="padding:10px 28px 0;"><div style="font-size:15px;font-weight:800;color:#1F8A5B;margin:0 0 8px;">&#10004; Fortalezas</div>${lista(ia.fortalezas.map(f => `<b>${escaparHtml(f.titulo)}</b><br>${escaparHtml(f.detalle || '')}`), '#14532d', '#ecfdf3', '#b7ebcd')}</td></tr>` : ''}
+  ${ia.debilidades.length ? `<tr><td style="padding:10px 28px 0;"><div style="font-size:15px;font-weight:800;color:#D98324;margin:0 0 8px;">&#9998; Aspectos a mejorar</div>${lista(ia.debilidades.map(d => `<b>${escaparHtml(d.titulo)}</b><br>${escaparHtml(d.detalle || '')}${d.comoMejorar ? `<br><span style="color:#7c4a03;"><b>Cómo mejorarlo:</b> ${escaparHtml(d.comoMejorar)}</span>` : ''}${d.ejemplo ? `<br><i>Ejemplo: ${escaparHtml(d.ejemplo)}</i>` : ''}`), '#5a3a07', '#fff7ed', '#fbd38d')}</td></tr>` : ''}
+  ${ia.reescrituras.length ? `<tr><td style="padding:10px 28px 0;"><div style="font-size:15px;font-weight:800;color:#16255A;margin:0 0 8px;">&#8635; Antes y después</div>${lista(ia.reescrituras.map(r => `<span style="color:#9b1c1c;text-decoration:line-through;">${escaparHtml(r.antes)}</span><br><span style="color:#14532d;font-weight:600;">${escaparHtml(r.despues)}</span>`), '#1f2a44', '#ffffff', '#d7deea')}</td></tr>` : ''}` : '';
+        const titulo = aprobado ? 'Su material fue aprobado' : 'Su material necesita algunos ajustes';
+        return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escaparHtml(titulo)}</title></head>
+<body style="margin:0;padding:0;background:#eef2f8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f8;padding:24px 12px;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(15,31,75,0.12);">
+  <tr><td style="height:6px;line-height:6px;font-size:0;background:linear-gradient(90deg,#1d4ed8 0 33%,#ffffff 33% 66%,#dc2626 66% 100%);background-color:#1d4ed8;">&nbsp;</td></tr>
+  <tr><td style="background:#0f1f4b;padding:22px 28px;">
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td style="background:#ffffff;border-radius:12px;padding:8px;"><img src="{{LOGO}}" alt="Colegio Marina de Chile" width="60" style="display:block;width:60px;height:auto;border:0;"></td>
+      <td style="padding-left:16px;"><div style="font-size:18px;font-weight:700;color:#ffffff;">Colegio Marina de Chile</div><div style="font-size:13px;color:#bcd0ff;">Revisión de materiales · Unidad Técnico Pedagógica</div></td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="padding:22px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${aprobado ? '#ecfdf3' : '#fff7ed'};border:2px solid ${aprobado ? '#1F8A5B' : '#D98324'};border-radius:12px;"><tr><td style="padding:14px 18px;font-size:18px;font-weight:800;color:${aprobado ? '#14532d' : '#7c4a03'};">${aprobado ? '&#9989;' : '&#9888;&#65039;'} ${escaparHtml(titulo)}</td></tr></table>
+  </td></tr>
+  <tr><td style="padding:18px 28px 6px;font-size:15px;line-height:24px;color:#1f2a44;">
+    <p style="margin:0 0 12px;">Hola ${escaparHtml(String(material.docenteNombre || '').split(' ')[0])}:</p>
+    <p style="margin:0 0 12px;">${aprobado ? 'Revisamos su material y está aprobado. ¡Gracias por su trabajo!' : 'Revisamos su material y le pedimos algunos ajustes. En la plataforma puede ver los cambios marcados y subir la versión corregida en el mismo lugar (la versión anterior queda guardada).'}</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${fila('Material', material.titulo)}${fila('Tipo', material.tipo)}${fila('Asignatura', material.asignaturaNombre)}${fila('Curso', cursoDeMaterial(material))}${fila('Unidad', `Unidad ${material.unidad}${material.clase ? ' · Clase ' + material.clase : ''}`)}${fila('Versión', 'v' + ((material.versiones || []).length))}${fila('Revisó', revisor)}</table>
+  </td></tr>
+  ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fc;border-left:4px solid #C9A227;border-radius:8px;"><tr><td style="padding:14px 18px;font-size:14px;line-height:22px;color:#1f2a44;"><div style="font-size:15px;font-weight:800;color:#16255A;margin:0 0 8px;">Retroalimentación</div>${parrafosCorreo(comentario)}</td></tr></table></td></tr>` : ''}
+  ${bloqueIA}
+  ${enlace ? `<tr><td align="center" style="padding:18px 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:999px;">${aprobado ? 'Ver en la plataforma' : 'Ver los cambios y subir la corrección'}</a></td></tr>` : ''}
+  <tr><td style="background:#f6f8fc;border-top:1px solid #e3e8f2;padding:16px 28px;font-size:12px;line-height:18px;color:#5b6784;">Mensaje enviado desde la Plataforma de Gestión Escolar del Colegio Marina de Chile.</td></tr>
+</table>
+</td></tr></table></body></html>`;
+    };
+
+    // ---------- Docente: subir y seguir sus materiales de un curso ----------
+    const MaterialesDocente = ({ context, user, dbData, setDbData, readOnly, setNotification, foco = null }) => {
+        const { cronoKey, unidades } = unidadesDelCurso(dbData, context);
+        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String((unidades[0] || {}).numero || 1), clase: '', nota: '' };
+        const [form, setForm] = useState(vacio);
+        const [archivo, setArchivo] = useState(null);
+        const [avance, setAvance] = useState(null);
+        const [error, setError] = useState('');
+        const [abierto, setAbierto] = useState(foco);
+        const entradaRef = useRef(null);
+        const reemplazoRef = useRef(null);
+        const [reemplazando, setReemplazando] = useState(null);
+        useEffect(() => { if (foco) { setAbierto(foco); setTimeout(() => { const el = document.getElementById('material-' + foco); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); } }, [foco]);
+
+        const mios = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.asignaturaId === context.asignaturaId && String(m.anio) === String(context.year)
+            && (context.esElectivo ? m.nombreGrupo === context.nombreGrupo : (m.nivel === context.nivel && (context.letrasReales || [context.letra]).includes(m.letra))))
+            .sort((a, b) => (a.unidad - b.unidad) || String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
+        const clases = clasesDeUnidad(dbData, context, cronoKey, form.unidad);
+
+        const guardarMaterial = (m) => setDbData(prev => ({ ...prev, materiales: [...(prev.materiales || []).filter(x => x.id !== m.id), m] }));
+
+        const subirNuevo = async (e) => {
+            e.preventDefault();
+            setError('');
+            if (!form.titulo.trim()) { setError('Escriba un nombre para el material.'); return; }
+            if (!archivo) { setError('Elija el archivo que quiere subir.'); return; }
+            const base = {
+                id: 'mat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), anio: context.year,
+                docenteId: user.uid, docenteNombre: user.name, docenteEmail: user.email || '', depto: user.depto || '',
+                asignaturaId: context.asignaturaId, asignaturaNombre: context.asignaturaNombre || nombreAsignatura(dbData, context.asignaturaId),
+                nivel: context.nivel, letra: context.letra, esElectivo: !!context.esElectivo, nombreGrupo: context.nombreGrupo || '',
+                unidad: Number(form.unidad) || 1, unidadNombre: ((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).nombre) || '',
+                clase: form.clase ? Number(form.clase) : null, titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
+                estado: 'pendiente', avisoVisto: true, revisiones: [], versiones: [], creado: new Date().toISOString()
+            };
+            setAvance(0);
+            try {
+                const v = await subirVersionMaterial(archivo, base, 1, setAvance);
+                guardarMaterial({ ...base, versiones: [v], actualizado: v.fecha });
+                setForm({ ...vacio, unidad: form.unidad }); setArchivo(null);
+                if (entradaRef.current) entradaRef.current.value = '';
+                if (setNotification) setNotification({ message: 'Material guardado y enviado a revisión', type: 'success' });
+            } catch (err) { setError('No se pudo subir: ' + (err.message || err)); }
+            finally { setAvance(null); }
+        };
+
+        const subirCorreccion = async (m, file) => {
+            setReemplazando({ id: m.id, avance: 0 });
+            try {
+                const v = await subirVersionMaterial(file, m, (m.versiones || []).length + 1, p => setReemplazando({ id: m.id, avance: p }));
+                // Las versiones anteriores se conservan (sin su texto, para no recargar la base)
+                const anteriores = (m.versiones || []).map(x => ({ ...x, texto: '' }));
+                guardarMaterial({ ...m, versiones: [...anteriores, v], estado: 'pendiente', avisoVisto: true, actualizado: v.fecha });
+                if (setNotification) setNotification({ message: `Versión ${v.n} subida. Quedó de nuevo en revisión.`, type: 'success' });
+            } catch (err) { if (setNotification) setNotification({ message: 'No se pudo subir: ' + (err.message || err), type: 'error' }); }
+            finally { setReemplazando(null); }
+        };
+
+        const retirar = (m) => {
+            if (!window.confirm(`¿Retirar «${m.titulo}»? El archivo sigue en Drive, pero deja de estar en revisión.`)) return;
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).filter(x => x.id !== m.id) }));
+        };
+
+        const solicitudes = (dbData.config && dbData.config.materialesUso || []).filter(x => x.docente === user.name).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+        return (
+            <div className="materiales space-y-6 animate-fade-in">
+                {!readOnly && (
+                    <form className="panel materiales__subir" onSubmit={subirNuevo}>
+                        <h3 className="materiales__titulo"><LucideIcon iconName="FolderUp" size={22}/> Subir material</h3>
+                        <p className="text-sm text-slate-600 mb-4">Quedará guardado en Drive y en la plataforma, y se envía a coordinación y UTP para su revisión.</p>
+                        <div className="materiales__grilla">
+                            <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
+                            <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
+                            <label className="campo"><span>Unidad</span>
+                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clase: '' })}>
+                                    {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 50)}` : ''}</option>)}
+                                </select>
+                            </label>
+                            <label className="campo"><span>N° de clase <em>(opcional)</em></span>
+                                {clases.length ? (
+                                    <select value={form.clase} onChange={e => setForm({ ...form, clase: e.target.value })}>
+                                        <option value="">Toda la unidad</option>
+                                        {clases.map((s, i) => <option key={i} value={i + 1}>Clase {i + 1}{s.objetivoClase ? ` · ${String(s.objetivoClase).slice(0, 45)}` : ''}</option>)}
+                                    </select>
+                                ) : <input type="number" min="1" max="80" value={form.clase} onChange={e => setForm({ ...form, clase: e.target.value })} placeholder="Ej.: 5"/>}
+                            </label>
+                            <label className="campo campo--ancho"><span>Comentario para quien revisa <em>(opcional)</em></span><input value={form.nota} onChange={e => setForm({ ...form, nota: e.target.value })} placeholder="Ej.: es la prueba de cierre de la unidad"/></label>
+                            <label className="campo campo--ancho materiales__archivo">
+                                <span>Archivo (PDF o Word para que la IA pueda leerlo)</span>
+                                <input ref={entradaRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivo(e.target.files && e.target.files[0])}/>
+                            </label>
+                        </div>
+                        {error && <p className="text-sm text-red-700 mt-2" role="alert">{error}</p>}
+                        <div className="mt-4 flex items-center gap-3 flex-wrap">
+                            <button type="submit" className="boton-primario" disabled={avance !== null}>
+                                {avance !== null ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Subiendo {avance}%</> : <><LucideIcon iconName="Send" size={16}/> Subir y enviar a revisión</>}
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+                <section className="panel">
+                    <h3 className="materiales__titulo"><LucideIcon iconName="Library" size={22}/> Mis materiales de este curso</h3>
+                    {!mios.length && <p className="text-sm text-slate-600">Aún no ha subido materiales para este curso.</p>}
+                    <div className="materiales__lista">
+                        {mios.map(m => {
+                            const v = ultimaVersion(m);
+                            const rev = (m.revisiones || [])[(m.revisiones || []).length - 1];
+                            const ia = v.ia && v.iaCompartida ? v.ia : null;
+                            const expandido = abierto === m.id;
+                            return (
+                                <article key={m.id} id={'material-' + m.id} className="tarjeta-material" data-estado={m.estado} data-foco={foco === m.id ? 'si' : undefined}>
+                                    <div className="tarjeta-material__cabeza">
+                                        <div className="min-w-0">
+                                            <div className="tarjeta-material__nombre">{m.titulo}</div>
+                                            <div className="tarjeta-material__meta">{m.tipo} · Unidad {m.unidad}{m.clase ? ` · Clase ${m.clase}` : ''} · versión {v.n || 1} · {fechaHora(v.fecha)}</div>
+                                        </div>
+                                        <EstadoMaterial estado={m.estado}/>
+                                    </div>
+                                    {m.estado === 'cambios' && rev && (
+                                        <div className="cambios-pedidos">
+                                            <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre} · {fechaHora(rev.fecha)}</div>
+                                            <p className="whitespace-pre-line">{rev.comentario}</p>
+                                        </div>
+                                    )}
+                                    {m.estado === 'aprobado' && rev && rev.comentario && <p className="text-sm text-green-800 mt-2 whitespace-pre-line"><b>{rev.porNombre}:</b> {rev.comentario}</p>}
+                                    <div className="tarjeta-material__acciones">
+                                        {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="Eye" size={15}/> Abrir</a>}
+                                        <button type="button" className="boton-suave" onClick={() => setAbierto(expandido ? null : m.id)}><LucideIcon iconName="History" size={15}/> {expandido ? 'Ocultar detalle' : `Historial y observaciones (${(m.versiones || []).length})`}</button>
+                                        {!readOnly && m.estado === 'cambios' && (
+                                            <label className="boton-primario boton-primario--alerta">
+                                                {reemplazando && reemplazando.id === m.id ? <>Subiendo {reemplazando.avance}%</> : <><LucideIcon iconName="Upload" size={15}/> Subir versión corregida</>}
+                                                <input type="file" className="hidden" disabled={!!reemplazando} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) subirCorreccion(m, f); }}/>
+                                            </label>
+                                        )}
+                                        {!readOnly && m.estado === 'pendiente' && (m.versiones || []).length === 1 && !(m.revisiones || []).length && <button type="button" className="boton-texto" onClick={() => retirar(m)}>Retirar</button>}
+                                    </div>
+                                    {expandido && (
+                                        <div className="tarjeta-material__detalle">
+                                            {ia && (
+                                                <details open={m.estado === 'cambios'} className="mb-4">
+                                                    <summary className="font-semibold cursor-pointer">Observaciones marcadas en mi documento</summary>
+                                                    <div className="revision__doble mt-3">
+                                                        <div className="revision__doc"><TextoMarcado texto={v.texto} ia={ia}/></div>
+                                                        <div className="revision__panel"><InformeIA ia={{ ...ia, __ubicadas: ubicarMarcas(v.texto, ia).map(x => x.id) }} onVer={irAMarca} compacto/></div>
+                                                    </div>
+                                                </details>
+                                            )}
+                                            <h4 className="font-semibold text-slate-800 mb-2">Versiones</h4>
+                                            <ol className="versiones">
+                                                {(m.versiones || []).slice().reverse().map(x => {
+                                                    const revs = (m.revisiones || []).filter(r => r.version === x.n);
+                                                    return (
+                                                        <li key={x.n}>
+                                                            <div className="flex flex-wrap items-center gap-2"><strong>Versión {x.n}</strong><span className="text-xs text-slate-600">{fechaHora(x.fecha)}</span>{x.archivo && <a className="text-sm text-blue-700 underline" href={x.archivo.url} target="_blank" rel="noopener">{x.archivo.nombreOriginal || 'archivo'}</a>}</div>
+                                                            {revs.map((r, i) => <p key={i} className="text-sm mt-1"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · {fechaHora(r.fecha)}{r.comentario ? <span className="block whitespace-pre-line text-slate-700 mt-1">{r.comentario}</span> : null}</p>)}
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ol>
+                                        </div>
+                                    )}
+                                </article>
+                            );
+                        })}
+                    </div>
+                </section>
+
+                <section className="panel">
+                    <h3 className="materiales__titulo"><LucideIcon iconName="Printer" size={20}/> Mis solicitudes de fotocopias</h3>
+                    {!solicitudes.length ? <p className="text-sm text-slate-600">No tiene solicitudes registradas.</p> : (
+                        <div className="overflow-x-auto"><table className="w-full text-sm text-left"><thead className="bg-slate-100 text-slate-600 font-bold uppercase text-xs"><tr><th className="p-3">Fecha</th><th className="p-3">Material</th><th className="p-3 text-center">Copias</th><th className="p-3 text-center">Estado</th></tr></thead>
+                            <tbody className="divide-y">{solicitudes.map(s => (<tr key={s.id}><td className="p-3 text-xs">{formatFechaManual(s.fecha)}</td><td className="p-3"><div className="font-bold">{s.tipo}</div><div className="text-[10px] text-gray-500">{s.cursos}</div></td><td className="p-3 text-center">{s.cantidad}</td><td className="p-3 text-center">{s.estado === 'Listo para Retiro' ? 'Listo' : 'Pendiente'}</td></tr>))}</tbody></table></div>
+                    )}
+                </section>
+            </div>
+        );
+    };
+
+    /** «Mis materiales» del menú lateral: todos los cursos del docente en un solo lugar. */
+    const MisMateriales = ({ user, dbData, setDbData, setNotification }) => {
+        const anio = getAcademicYear();
+        const cursos = agruparAsignaciones(dbData, user.uid, anio);
+        const mios = (dbData.materiales || []).filter(m => m.docenteId === user.uid && String(m.anio) === String(anio));
+        const deCurso = (c) => mios.filter(m => m.asignaturaId === c.asignaturaId && (c.esElectivo ? m.nombreGrupo === c.nombreGrupo : m.nivel === c.nivel && (c.letrasAgrupadas || [c.letra]).includes(m.letra)));
+        const inicial = (cursos.find(c => deCurso(c).some(m => m.estado === 'cambios')) || cursos[0] || {}).id || '';
+        const [cursoId, setCursoId] = useState(inicial);
+        const [foco, setFoco] = useState(null);
+        useDestino(d => {
+            if (!d.materialId) return;
+            const m = (dbData.materiales || []).find(x => x.id === d.materialId);
+            const c = m && cursos.find(k => deCurso(k).some(x => x.id === m.id));
+            if (c) { setCursoId(c.id); setFoco(m.id); }
+        });
+        const curso = cursos.find(c => c.id === cursoId);
+        return (
+            <div className="space-y-5 animate-fade-in">
+                <div>
+                    <h2 className="text-3xl font-extrabold text-slate-900">Mis materiales</h2>
+                    <p className="text-slate-600 mt-1">Suba sus instrumentos, guías y materiales por unidad. Coordinación y UTP los revisan aquí mismo.</p>
+                </div>
+                {!cursos.length ? <p className="panel text-sm">Aún no tiene cursos asignados en {anio}.</p> : (
+                    <>
+                        <div className="selector-cursos" role="tablist" aria-label="Curso">
+                            {cursos.map(c => {
+                                const lista = deCurso(c);
+                                const cambios = lista.filter(m => m.estado === 'cambios').length;
+                                return (
+                                    <button key={c.id} type="button" role="tab" aria-selected={c.id === cursoId} className="selector-cursos__item" onClick={() => { setCursoId(c.id); setFoco(null); }}>
+                                        <span className="block font-semibold">{nombreAsignatura(dbData, c.asignaturaId)}</span>
+                                        <span className="block text-xs">{textoCurso(c)} · {lista.length} material(es)</span>
+                                        {cambios > 0 && <span className="contador-alerta" title="Requieren cambios">{cambios}</span>}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {curso && <MaterialesDocente key={curso.id} context={contextoDeAsignacion(curso, dbData, user, anio)} user={user} dbData={dbData} setDbData={setDbData} setNotification={setNotification} foco={foco}/>}
+                    </>
+                )}
+            </div>
+        );
+    };
+
+    /** Ventana al entrar: si a un material le pidieron cambios, el docente lo sabe de inmediato. */
+    const AvisoCambiosMaterial = ({ user, dbData, setDbData }) => {
+        const [cerrado, setCerrado] = useState(false);
+        const lista = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'cambios' && !m.avisoVisto);
+        if (cerrado || !lista.length) return null;
+        const marcarVistos = () => setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => lista.some(x => x.id === m.id) ? { ...m, avisoVisto: true } : m) }));
+        const ver = (m) => { marcarVistos(); setCerrado(true); irA({ view: 'mismateriales', materialId: m.id }); };
+        return ReactDOM.createPortal(
+            <div className="modal-overlay" style={{ zIndex: 92 }}>
+                <div className="aviso-cambios" role="alertdialog" aria-modal="true" aria-labelledby="aviso-cambios-titulo">
+                    <div className="aviso-cambios__icono"><LucideIcon iconName="MessageSquareWarning" size={30}/></div>
+                    <h3 id="aviso-cambios-titulo">{lista.length === 1 ? 'Hay que hacer ajustes a un material' : `Hay que hacer ajustes a ${lista.length} materiales`}</h3>
+                    <p>Coordinación o UTP revisó su material y pidió cambios. Puede ver qué hay que ajustar y subir la versión corregida en el mismo lugar.</p>
+                    <ul>
+                        {lista.slice(0, 4).map(m => {
+                            const rev = (m.revisiones || [])[(m.revisiones || []).length - 1] || {};
+                            return (
+                                <li key={m.id}>
+                                    <div className="min-w-0"><strong>{m.titulo}</strong><span>{m.asignaturaNombre} · {cursoDeMaterial(m)} · Unidad {m.unidad} · pidió {rev.porNombre || 'UTP'}</span></div>
+                                    <button type="button" className="boton-primario" onClick={() => ver(m)}>Ver los cambios</button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <button type="button" className="boton-texto mt-2" onClick={() => setCerrado(true)}>Recordármelo más tarde</button>
+                </div>
+            </div>,
+            document.body
+        );
+    };
+
+    // ---------- Coordinación y UTP: bandeja de revisión ----------
+    const puedeRevisarMateriales = (u) => !!u && [ROLES.UTP, ROLES.DIRECTOR, ROLES.COORDINADOR].includes(u.role);
+    /** UTP y Dirección ven todo; cada coordinación ve los materiales de los docentes de su departamento. */
+    const materialesParaRevisor = (dbData, u) => {
+        const todos = dbData.materiales || [];
+        if (!u) return [];
+        if (u.role !== ROLES.COORDINADOR) return todos;
+        const deptoDe = (uid) => ((dbData.users || []).find(x => x.uid === uid) || {}).depto;
+        return todos.filter(m => m.docenteId !== u.uid && (deptoDe(m.docenteId) || m.depto) === u.depto);
+    };
+    const cicloDeMaterial = (nivel) => {
+        const n = String(nivel || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const num = parseInt((n.match(/\d+/) || [])[0], 10);
+        if (n.includes('basic')) return num <= 4 ? 'c1' : 'c2';
+        if (n.includes('medio')) return 'm';
+        return 'otro';
+    };
+
+    const RevisionMateriales = ({ user, dbData, setDbData, setNotification }) => {
+        const [filtro, setFiltro] = useState('pendiente');
+        const [ciclo, setCiclo] = useState('todos');
+        const [busca, setBusca] = useState('');
+        const [abiertoId, setAbiertoId] = useState(null);
+        const todos = materialesParaRevisor(dbData, user);
+        const cuenta = (e) => todos.filter(m => m.estado === e).length;
+        const lista = todos
+            .filter(m => filtro === 'todos' || m.estado === filtro)
+            .filter(m => ciclo === 'todos' || cicloDeMaterial(m.nivel) === ciclo)
+            .filter(m => { const q = busca.trim().toLowerCase(); return !q || [m.titulo, m.docenteNombre, m.asignaturaNombre, cursoDeMaterial(m)].join(' ').toLowerCase().includes(q); })
+            // Por revisar: el más antiguo primero (orden de llegada). El resto: lo más reciente primero.
+            .sort((a, b) => (a.estado === 'pendiente' && b.estado === 'pendiente')
+                ? String(a.actualizado || '').localeCompare(String(b.actualizado || ''))
+                : String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
+        const abierto = todos.find(m => m.id === abiertoId);
+        return (
+            <div className="space-y-5 animate-fade-in">
+                <div>
+                    <h2 className="text-3xl font-extrabold text-slate-900">Revisión de materiales</h2>
+                    <p className="text-slate-600 mt-1">{user.role === ROLES.COORDINADOR ? `Materiales de los docentes de ${user.depto || 'su departamento'}.` : 'Materiales subidos por los docentes.'} Ábralos para ver el documento, analizarlo con IA y responder.</p>
+                </div>
+                <div className="bandeja__filtros">
+                    {[['pendiente', 'Por revisar'], ['cambios', 'Esperando corrección'], ['aprobado', 'Aprobados'], ['todos', 'Todos']].map(([id, t]) => (
+                        <button key={id} type="button" className="bandeja__filtro" aria-pressed={filtro === id} data-alerta={id === 'pendiente' && cuenta('pendiente') > 0 ? 'si' : undefined} onClick={() => setFiltro(id)}>
+                            {t} <span className="cifra">{id === 'todos' ? todos.length : cuenta(id)}</span>
+                        </button>
+                    ))}
+                    <select value={ciclo} onChange={e => setCiclo(e.target.value)} className="bandeja__ciclo" aria-label="Ciclo">
+                        <option value="todos">Todos los ciclos</option><option value="c1">1° a 4° Básico</option><option value="c2">5° a 8° Básico</option><option value="m">Enseñanza Media</option>
+                    </select>
+                    <input className="bandeja__buscar" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar docente, asignatura o material…" aria-label="Buscar"/>
+                </div>
+                {!lista.length && <p className="panel text-sm text-slate-600">{filtro === 'pendiente' ? '¡Al día! No hay materiales por revisar.' : 'No hay materiales en esta vista.'}</p>}
+                <div className="bandeja">
+                    {lista.map(m => {
+                        const v = ultimaVersion(m);
+                        return (
+                            <button key={m.id} type="button" className="bandeja__item" data-estado={m.estado} onClick={() => setAbiertoId(m.id)}>
+                                <span className="bandeja__avatar" aria-hidden="true">{String(m.docenteNombre || '?').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()}</span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="bandeja__nombre">{m.titulo}{(v.n || 1) > 1 && m.estado === 'pendiente' && <span className="etiqueta-version">Corregido · v{v.n}</span>}</span>
+                                    <span className="bandeja__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · U{m.unidad}{m.clase ? ` · Clase ${m.clase}` : ''}</span>
+                                    <span className="bandeja__meta">{m.tipo} · {fechaHora(v.fecha)}</span>
+                                </span>
+                                <EstadoMaterial estado={m.estado}/>
+                            </button>
+                        );
+                    })}
+                </div>
+                {abierto && <VentanaRevision key={abierto.id} material={abierto} user={user} dbData={dbData} setDbData={setDbData} setNotification={setNotification} onCerrar={() => setAbiertoId(null)}/>}
+            </div>
+        );
+    };
+
+    /** Documento y retroalimentación en la misma ventana. */
+    const VentanaRevision = ({ material, user, dbData, setDbData, setNotification, onCerrar }) => {
+        const versiones = material.versiones || [];
+        const [nVer, setNVer] = useState(versiones.length);
+        const v = versiones.find(x => x.n === nVer) || versiones[versiones.length - 1] || {};
+        const esUltima = v.n === versiones.length;
+        const [vista, setVista] = useState(v.ia ? 'texto' : 'documento');
+        const [ia, setIa] = useState(v.ia || null);
+        const [textoManual, setTextoManual] = useState('');
+        const [analizando, setAnalizando] = useState(false);
+        const [errorIA, setErrorIA] = useState('');
+        const [comentario, setComentario] = useState('');
+        const [compartirIA, setCompartirIA] = useState(true);
+        const [enviarCorreo, setEnviarCorreo] = useState(true);
+        const [guardando, setGuardando] = useState(false);
+        useEffect(() => { setIa(v.ia || null); setVista(v.ia ? 'texto' : 'documento'); }, [nVer]);
+        useEffect(() => { const f = (e) => { if (e.key === 'Escape' && !guardando) onCerrar(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [guardando]);
+        const texto = v.texto || textoManual;
+        const ubicadas = ia ? ubicarMarcas(texto, ia).map(x => x.id) : [];
+        const agregar = (t) => setComentario(c => (c.trim() ? c.trim() + '\n' : '') + '• ' + t);
+        const verMarca = (id) => { setVista('texto'); setTimeout(() => irAMarca(id), 120); };
+
+        const analizar = async () => {
+            if (!texto.trim()) { setErrorIA('No hay texto para analizar. Pegue el texto del documento abajo.'); setVista('texto'); return; }
+            setAnalizando(true); setErrorIA('');
+            try {
+                const r = await analizarMaterialIA(material, texto);
+                setIa(r); setVista('texto');
+                if (!comentario.trim()) setComentario(borradorDesdeIA(r));
+            } catch (e) { setErrorIA(e.message || String(e)); }
+            finally { setAnalizando(false); }
+        };
+
+        const decidir = async (decision) => {
+            if (decision === 'cambios' && !comentario.trim()) { setNotification({ message: 'Escriba qué cambios necesita el material.', type: 'error' }); return; }
+            setGuardando(true);
+            const ahora = new Date().toISOString();
+            const nuevasVersiones = versiones.map(x => x.n !== v.n ? x : { ...x, texto: x.texto || limpiarTextoMaterial(textoManual), ...(ia ? { ia, iaCompartida: compartirIA } : {}) });
+            const nuevo = {
+                ...material, versiones: nuevasVersiones, estado: decision, avisoVisto: decision !== 'cambios', actualizado: ahora,
+                revisiones: [...(material.revisiones || []), { fecha: ahora, porUid: user.uid, porNombre: user.name, porRol: user.role, decision, comentario: comentario.trim(), version: v.n, conIA: !!ia }]
+            };
+            setDbData(prev => ({ ...prev, materiales: [...(prev.materiales || []).filter(x => x.id !== material.id), nuevo] }));
+            let avisoCorreo = '';
+            if (enviarCorreo) {
+                const docente = (dbData.users || []).find(u => u.uid === material.docenteId) || {};
+                const para = docente.email || material.docenteEmail;
+                if (!para) avisoCorreo = ' (el docente no tiene correo registrado)';
+                else {
+                    try {
+                        const enlace = (dbData.config && dbData.config.acceso && dbData.config.acceso.enlacePlataforma) || (window.location.origin + window.location.pathname);
+                        const asunto = decision === 'aprobado' ? `Material aprobado: ${material.titulo}` : `Ajustes solicitados: ${material.titulo}`;
+                        const iaCorreo = ia && compartirIA ? ia : null;
+                        const r = await consultarServidor({ accion: 'enviarCorreos', mensajes: [{ para, asunto, html: correoMaterialHtml({ material: nuevo, decision, comentario: comentario.trim(), ia: iaCorreo, revisor: user.name, enlace }), texto: `${asunto}\n\n${comentario.trim()}\n\n${enlace}` }] });
+                        avisoCorreo = (r.enviados || []).length ? ' y se envió el correo' : ` (correo no enviado: ${((r.rechazados || [])[0] || {}).motivo || 'sin respuesta'})`;
+                    } catch (e) { avisoCorreo = ` (correo no enviado: ${e.message})`; }
+                }
+            }
+            setNotification({ message: (decision === 'aprobado' ? 'Material aprobado' : 'Cambios solicitados al docente') + avisoCorreo, type: avisoCorreo.startsWith(' (') ? 'error' : 'success' });
+            setGuardando(false);
+            onCerrar();
+        };
+
+        return ReactDOM.createPortal(
+            <div className="revision" role="dialog" aria-modal="true" aria-labelledby="revision-titulo">
+                <header className="revision__barra">
+                    <div className="min-w-0">
+                        <h3 id="revision-titulo" className="revision__titulo">{material.titulo} <EstadoMaterial estado={material.estado}/></h3>
+                        <p className="revision__meta">{material.docenteNombre} · {material.asignaturaNombre} · {cursoDeMaterial(material)} · Unidad {material.unidad}{material.unidadNombre ? ` (${material.unidadNombre})` : ''}{material.clase ? ` · Clase ${material.clase}` : ''} · {material.tipo}</p>
+                        {material.nota && <p className="revision__meta"><b>Nota del docente:</b> {material.nota}</p>}
+                    </div>
+                    <div className="revision__herramientas">
+                        {versiones.length > 1 && (
+                            <select value={nVer} onChange={e => setNVer(Number(e.target.value))} aria-label="Versión">
+                                {versiones.map(x => <option key={x.n} value={x.n}>Versión {x.n}{x.n === versiones.length ? ' (actual)' : ''}</option>)}
+                            </select>
+                        )}
+                        {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="ExternalLink" size={15}/> Abrir en Drive</a>}
+                        {v.archivo && <a className="boton-suave" href={enlaceDescarga(v.archivo)} target="_blank" rel="noopener"><LucideIcon iconName="Download" size={15}/> Descargar</a>}
+                        <button type="button" className="boton-icono-claro" onClick={onCerrar} aria-label="Cerrar"><LucideIcon iconName="X" size={22}/></button>
+                    </div>
+                </header>
+                <div className="revision__doble">
+                    <section className="revision__doc" aria-label="Documento">
+                        <div className="revision__pestanas" role="tablist">
+                            <button type="button" role="tab" aria-selected={vista === 'documento'} onClick={() => setVista('documento')}><LucideIcon iconName="FileText" size={15}/> Documento original</button>
+                            <button type="button" role="tab" aria-selected={vista === 'texto'} onClick={() => setVista('texto')}><LucideIcon iconName="Highlighter" size={15}/> Texto {ia ? `con marcas de IA (${ubicadas.length})` : ''}</button>
+                        </div>
+                        {vista === 'documento' ? (
+                            enlaceVista(v.archivo) ? <iframe className="revision__visor" src={enlaceVista(v.archivo)} title="Documento" allow="autoplay"></iframe> : <p className="p-4 text-sm">Sin archivo.</p>
+                        ) : (
+                            <div className="revision__texto">
+                                {!v.texto && (
+                                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg mb-3 text-sm">
+                                        <p className="mb-2">No se pudo leer el texto de este archivo (por ejemplo, si es una imagen o un PDF escaneado). Para usar la IA, copie el texto desde el documento y péguelo aquí:</p>
+                                        <textarea className="w-full border rounded p-2 h-28" value={textoManual} onChange={e => setTextoManual(e.target.value)} placeholder="Pegue aquí el texto del instrumento…"/>
+                                    </div>
+                                )}
+                                <TextoMarcado texto={texto} ia={ia}/>
+                            </div>
+                        )}
+                    </section>
+                    <section className="revision__panel" aria-label="Retroalimentación">
+                        <div className="revision__ia">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <h4 className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="Sparkles" size={18}/> Análisis con IA</h4>
+                                <button type="button" className="boton-ia" onClick={analizar} disabled={analizando || !esUltima}>
+                                    {analizando ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Analizando… (hasta 1 minuto)</> : <><LucideIcon iconName="Sparkles" size={16}/> {ia ? 'Analizar de nuevo' : 'Analizar con IA'}</>}
+                                </button>
+                            </div>
+                            {!ia && !analizando && <p className="text-sm text-slate-600 mt-2">La IA revisa el material con los 8 criterios de evaluación auténtica del colegio, le sugiere una retroalimentación y marca en el documento a qué se refiere cada punto.</p>}
+                            {errorIA && <p className="text-sm text-red-700 mt-2" role="alert">{errorIA}</p>}
+                            {ia && <InformeIA ia={{ ...ia, __ubicadas: ubicadas }} onVer={verMarca} onAgregar={agregar}/>}
+                        </div>
+                        {esUltima ? (
+                            <div className="revision__respuesta">
+                                <label className="campo campo--ancho">
+                                    <span>Retroalimentación para {String(material.docenteNombre || '').split(' ')[0]}</span>
+                                    <textarea value={comentario} onChange={e => setComentario(e.target.value)} rows={9} placeholder="Escriba qué está bien y qué hay que ajustar. Puede usar los puntos de la IA con «Agregar a la retroalimentación»."/>
+                                </label>
+                                {ia && <button type="button" className="boton-texto" onClick={() => setComentario(borradorDesdeIA(ia))}>Reemplazar por la sugerencia completa de la IA</button>}
+                                <div className="revision__opciones">
+                                    {ia && <label><input type="checkbox" checked={compartirIA} onChange={e => setCompartirIA(e.target.checked)}/> Compartir el análisis de IA con el docente</label>}
+                                    <label><input type="checkbox" checked={enviarCorreo} onChange={e => setEnviarCorreo(e.target.checked)}/> Enviar también por correo</label>
+                                </div>
+                                <div className="revision__decision">
+                                    <button type="button" className="boton-decision boton-decision--cambios" disabled={guardando} onClick={() => decidir('cambios')}><LucideIcon iconName="RotateCcw" size={18}/> Solicitar cambios</button>
+                                    <button type="button" className="boton-decision boton-decision--aprobar" disabled={guardando} onClick={() => decidir('aprobado')}><LucideIcon iconName="CheckCircle" size={18}/> Aprobar</button>
+                                </div>
+                            </div>
+                        ) : <p className="text-sm text-slate-600 p-3">Está viendo una versión anterior. La decisión se toma sobre la versión actual.</p>}
+                        {(material.revisiones || []).length > 0 && (
+                            <div className="revision__historial">
+                                <h4 className="font-semibold text-slate-800 mb-2">Revisiones anteriores</h4>
+                                {(material.revisiones || []).slice().reverse().map((r, i) => (
+                                    <div key={i} className="text-sm mb-2"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · v{r.version} · {fechaHora(r.fecha)}{r.comentario && <p className="whitespace-pre-line text-slate-700 mt-1">{r.comentario}</p>}</div>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                </div>
+            </div>,
+            document.body
+        );
+    };
+
+    /** Claves de IA (Gemini y Groq, planes gratuitos): quedan en el servidor, nunca en la página. */
+    const ConexionIA = () => {
+        const [estado, setEstado] = useState(null);
+        const [gemini, setGemini] = useState('');
+        const [groq, setGroq] = useState('');
+        const [msg, setMsg] = useState('');
+        const [ocupado, setOcupado] = useState(false);
+        useEffect(() => { consultarServidor({ accion: 'estadoIA' }).then(setEstado).catch(e => setMsg(/desconocida/i.test(e.message) ? 'Falta actualizar el Apps Script (nueva versión) para usar la IA.' : e.message)); }, []);
+        const guardar = async () => {
+            setOcupado(true); setMsg('');
+            try { const r = await consultarServidor({ accion: 'guardarClavesIA', gemini, groq }); setEstado(r); setGemini(''); setGroq(''); setMsg('Claves guardadas en el servidor.'); }
+            catch (e) { setMsg(e.message); } finally { setOcupado(false); }
+        };
+        const probar = async () => {
+            setOcupado(true); setMsg('');
+            try { const r = await consultarServidor({ accion: 'analizarIA', sistema: 'Responde solo JSON.', usuario: 'Devuelve {"ok":true}' }); setMsg(`La IA respondió bien (${r.proveedor} · ${r.modelo}).`); }
+            catch (e) { setMsg(e.message); } finally { setOcupado(false); }
+        };
+        const Marca = ({ ok }) => <span className={ok ? 'text-green-700 font-semibold' : 'text-slate-500'}>{ok ? '✓ configurada' : 'sin clave'}</span>;
+        return (
+            <div className="space-y-3">
+                {estado && <p className="text-sm">Gemini: <Marca ok={estado.gemini}/> · Groq (respaldo): <Marca ok={estado.groq}/></p>}
+                <label className="block text-sm text-slate-600">Clave de Gemini (Google AI Studio)
+                    <input type="password" className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white" value={gemini} onChange={e => setGemini(e.target.value)} autoComplete="off" placeholder={estado && estado.gemini ? 'Ya está guardada. Escriba una nueva solo para cambiarla.' : 'AIza…'}/>
+                </label>
+                <label className="block text-sm text-slate-600">Clave de Groq
+                    <input type="password" className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white" value={groq} onChange={e => setGroq(e.target.value)} autoComplete="off" placeholder={estado && estado.groq ? 'Ya está guardada. Escriba una nueva solo para cambiarla.' : 'gsk_…'}/>
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={guardar} disabled={ocupado || (!gemini.trim() && !groq.trim())} className="bg-orange-600 text-white px-4 py-2 rounded font-semibold text-sm hover:bg-orange-700 disabled:opacity-50">Guardar en el servidor</button>
+                    <button type="button" onClick={probar} disabled={ocupado} className="border border-slate-900 text-slate-900 px-4 py-2 rounded font-semibold text-sm hover:bg-slate-100 disabled:opacity-50">Probar la IA</button>
+                    {msg && <span className="text-sm text-slate-700">{msg}</span>}
+                </div>
+                <p className="text-xs text-slate-600">Las claves se guardan en las Propiedades del Apps Script: no quedan escritas en la página de GitHub y nadie puede leerlas desde la plataforma. Para borrar una, escriba un guion (-) y guarde.</p>
+            </div>
+        );
+    };
+
     function App() {
         const [user, setUser] = useState(null);
         // Estado inicial seguro
@@ -17172,6 +18590,19 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [navPlegado, setNavPlegado] = useState(() => localStorage.getItem('marina_menu_plegado') === '1'); // menú lateral solo con íconos
         const [guiaAbierta, setGuiaAbierta] = useState(false);
         const [eligiendo, setEligiendo] = useState(null); // { opciones: [perfiles] } cuando alguien tiene varias funciones
+        const [salida, setSalida] = useState(null); // null | 'salir' | 'funcion': aviso de cambios guardados antes de salir
+        // Guardado automático: lo pendiente se guarda al ocultar la pestaña; si algo no alcanzó a llegar, el navegador pregunta antes de cerrar
+        useEffect(() => {
+            const alCerrar = (e) => {
+                const info = Autoguardado.info();
+                if (info.pendientes) Autoguardado.guardarTodo();
+                if (info.pendientes || info.guardando || colaSinEnviar() > 0) { e.preventDefault(); e.returnValue = ''; return ''; }
+            };
+            const alOcultar = () => { if (document.hidden) Autoguardado.guardarTodo(); };
+            window.addEventListener('beforeunload', alCerrar);
+            document.addEventListener('visibilitychange', alOcultar);
+            return () => { window.removeEventListener('beforeunload', alCerrar); document.removeEventListener('visibilitychange', alOcultar); };
+        }, []);
         const entrarComo = (u) => {
             setUser(u); setView('home'); setCoordMode('personal'); setAccesoPublico(false);
             registrarIngreso(u, (dbDataState.ingresos || []).find(x => x.uid === u.uid));
@@ -17238,6 +18669,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         setupListener('data_portada', 'portada'); // fotos de la portada
                         setupListener('data_ingresos', 'ingresos'); // quién usa la plataforma
                         setupListener('data_dia', 'dia'); // informes DIA por curso
+                        setupListener('data_materiales', 'materiales'); // materiales de los docentes y su revisión
 
                         // Ya no necesitamos esperar a que cargue todo de golpe
                         // La pantalla principal ya tiene los datos base
@@ -17270,7 +18702,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     delete coreData.cronogramas;
                     delete coreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
                     delete coreData.portada; // las fotos viven en su propia colección
-                    delete coreData.ingresos; delete coreData.dia;
+                    delete coreData.ingresos; delete coreData.dia; delete coreData.materiales;
 
                     const oldCoreData = { ...prevState };
                     delete oldCoreData.planificaciones;
@@ -17278,7 +18710,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                     delete oldCoreData.resultados;
                     delete oldCoreData.cronogramas;
                     delete oldCoreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
-                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia;
+                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia; delete oldCoreData.materiales;
 
                     // SOLUCIÓN CONCURRENCIA: SOLO GUARDAMOS MAIN SI HUBO CAMBIOS REALES
                     // Evita que 40 docentes sobreescriban la configuración del colegio al mismo tiempo
@@ -17344,6 +18776,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     saveItemsIfChanged(newState.resultados, prevState.resultados, 'data_resultados', 'key');
                     saveItemsIfChanged(newState.cronogramas, prevState.cronogramas, 'data_cronogramas', 'key');
                     saveItemsIfChanged(newState.fichasDocentes, prevState.fichasDocentes, 'data_fichas', 'id'); // <-- NUEVA LÍNEA AÑADIDA
+                    saveItemsIfChanged(newState.materiales, prevState.materiales, 'data_materiales', 'id');
                 }
                 
                 return newState;
@@ -17367,6 +18800,10 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         const aniosDisponibles = [...new Set([...(dbDataState.config?.añosLectivos || []), anioCalendario(), anioTrabajo].map(Number))].sort((a, b) => a - b);
         const esGestionInstitucional = user && [ROLES.UTP, ROLES.DIRECTOR].includes(user.role);
         const puedeRespaldar = user && [ROLES.ADMIN, ROLES.UTP, ROLES.DIRECTOR].includes(user.role);
+        // Materiales: el docente ve cuántos requieren cambios; coordinación y UTP, cuántos esperan revisión
+        const tieneCursos = !!user && [ROLES.DOCENTE, ROLES.COORDINADOR].includes(user.role);
+        const materialesConCambios = tieneCursos ? (dbDataState.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'cambios').length : 0;
+        const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbDataState, user).filter(m => m.estado === 'pendiente').length : 0;
 
         // Menú: un destino por función, sin entradas repetidas
         const destinos = !user ? [] : [
@@ -17377,10 +18814,12 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 esGestionInstitucional && { id: 'utp', texto: 'Gestión académica', icono: 'BarChart2', ir: () => { setCoordMode('personal'); setView('home'); }, activo: view === 'home' },
                 user.role === ROLES.PIE && { id: 'pie', texto: 'Sugerencias PIE', icono: 'HeartHandshake', ir: () => setView('home'), activo: view === 'home' },
                 user.role === ROLES.ADMIN && { id: 'admin', texto: 'Usuarios y claves', icono: 'Users', ir: () => setView('home'), activo: view === 'home' },
-                user.role === ROLES.MULTICOPIADO && { id: 'copias', texto: 'Centro de copiado', icono: 'Printer', ir: () => setView('home'), activo: view === 'home' }
+                user.role === ROLES.MULTICOPIADO && { id: 'copias', texto: 'Centro de copiado', icono: 'Printer', ir: () => setView('home'), activo: view === 'home' },
+                tieneCursos && { id: 'mismateriales', texto: 'Mis materiales', icono: 'FolderUp', ir: () => setView('mismateriales'), activo: view === 'mismateriales', contador: materialesConCambios, alerta: materialesConCambios > 0, tituloContador: 'materiales que requieren cambios' },
+                puedeRevisarMateriales(user) && { id: 'revision', texto: 'Revisión de materiales', icono: 'Inbox', ir: () => setView('revision'), activo: view === 'revision', contador: materialesPorRevisar, alerta: materialesPorRevisar > 0, tituloContador: 'materiales por revisar' }
             ].filter(Boolean) },
             { grupo: 'Colegio', items: [
-                { id: 'public', texto: 'Calendarios de evaluación', icono: 'CalendarDays', ir: () => setView('public'), activo: view === 'public' },
+                { id: 'public', texto: tieneCursos ? 'Agendar y ver evaluaciones' : 'Calendarios de evaluación', icono: 'CalendarDays', ir: () => setView('public'), activo: view === 'public' },
                 puedeRespaldar && { id: 'portada', texto: 'Fotos de la portada', icono: 'Images', ir: () => setView('portada'), activo: view === 'portada' },
                 puedeRespaldar && { id: 'acceso', texto: 'Acceso y correos', icono: 'MailCheck', ir: () => setView('acceso'), activo: view === 'acceso' },
                 puedeRespaldar && { id: 'respaldo', texto: 'Respaldo de datos', icono: 'DatabaseBackup', ir: () => setView('respaldo'), activo: view === 'respaldo' }
@@ -17439,6 +18878,15 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 ) : (
                    <div className="shell" data-menu={menuAbierto ? 'abierto' : 'cerrado'} data-nav={navPlegado ? 'plegado' : 'abierto'}>
                        {guiaAbierta && <GuiaTareas user={user} onCerrar={() => setGuiaAbierta(false)} />}
+                       {salida && <DialogoSalida onCancelar={() => setSalida(null)} onSalir={() => {
+                           const tipo = salida;
+                           setSalida(null);
+                           if (tipo === 'funcion') {
+                               const opciones = perfilesDe(dbDataState.users, user).map(p => ({ ...p, __metodo: user.__metodo, soloGoogle: user.__metodo === 'Google' ? true : p.soloGoogle }));
+                               setGuiaAbierta(false); setUser(null); setView('home'); setEligiendo({ opciones });
+                           } else cerrarSesion();
+                       }} />}
+                       {tieneCursos && <AvisoCambiosMaterial user={user} dbData={dbDataState} setDbData={setDbData} />}
                        <div className="shell__fondo" onClick={() => setMenuAbierto(false)}></div>
                        <aside className="shell__nav no-print-pdf" aria-label="Menú principal">
                            <div className="franja-pais" aria-hidden="true"></div>
@@ -17463,9 +18911,10 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                    <React.Fragment key={g.grupo}>
                                        <div className="shell__grupo">{g.grupo}</div>
                                        {g.items.map(d => (
-                                           <button key={d.id} type="button" className="nav-item" title={d.texto} aria-current={d.activo ? 'page' : undefined}
+                                           <button key={d.id} type="button" className="nav-item" title={d.contador ? `${d.texto}: ${d.contador} ${d.tituloContador || ''}` : d.texto} aria-current={d.activo ? 'page' : undefined} data-alerta={d.alerta ? 'si' : undefined}
                                                onClick={() => { d.ir(); setMenuAbierto(false); }}>
                                                <LucideIcon iconName={d.icono} size={18}/> <span>{d.texto}</span>
+                                               {d.contador > 0 && <span className="nav-item__contador" aria-label={`${d.contador} ${d.tituloContador || ''}`}>{d.contador}</span>}
                                            </button>
                                        ))}
                                        {/* Aquí aparecen las herramientas del curso elegido (Planificar, Evaluar…) */}
@@ -17476,17 +18925,14 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                            <div className="shell__pie">
                                <EstadoServidor />
                                {perfilesDe(dbDataState.users, user).length > 1 && (
-                                   <button type="button" className="nav-item" title="Cambiar de función" onClick={() => {
-                                       const opciones = perfilesDe(dbDataState.users, user).map(p => ({ ...p, __metodo: user.__metodo, soloGoogle: user.__metodo === 'Google' ? true : p.soloGoogle }));
-                                       setMenuAbierto(false); setGuiaAbierta(false); setUser(null); setView('home'); setEligiendo({ opciones });
-                                   }}>
+                                   <button type="button" className="nav-item" title="Cambiar de función" onClick={() => { setMenuAbierto(false); setSalida('funcion'); }}>
                                        <LucideIcon iconName="Repeat" size={18}/> <span>Cambiar de función</span>
                                    </button>
                                )}
                                <button type="button" className="nav-item" onClick={() => { setShowPasswordModal(true); setMenuAbierto(false); }}>
                                    <LucideIcon iconName="KeyRound" size={18}/> <span>Cambiar mi clave</span>
                                </button>
-                               <button type="button" className="nav-item" onClick={cerrarSesion}>
+                               <button type="button" className="nav-item" onClick={() => { setMenuAbierto(false); setSalida('salir'); }}>
                                    <LucideIcon iconName="LogOut" size={18}/> <span>Salir</span>
                                </button>
                            </div>
@@ -17512,12 +18958,16 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                        {aniosDisponibles.map(a => <option key={a} value={a}>{a}</option>)}
                                    </select>
                                </label>
-                               <button type="button" className="boton-icono shell__salir-barra" aria-label="Salir" onClick={cerrarSesion}>
+                               <IndicadorGuardado />
+                               <button type="button" className="boton-icono shell__salir-barra" aria-label="Salir" onClick={() => setSalida('salir')}>
                                    <LucideIcon iconName="LogOut" size={20}/>
                                </button>
                            </header>
                            <main className="shell__contenido" key={anioTrabajo}>
-                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} /> : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'acceso' && puedeRespaldar ? <AccesoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
+                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} user={tieneCursos ? user : null} />
+                                : view === 'mismateriales' && tieneCursos ? <MisMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'revision' && puedeRevisarMateriales(user) ? <RevisionMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'acceso' && puedeRespaldar ? <AccesoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
                                    <RespaldoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                ) : (
                                    <>
@@ -17648,7 +19098,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 return r;
             };
             const base = { ...dbData };
-            ['planificaciones', 'evaluaciones', 'resultados', 'cronogramas', 'fichasDocentes', 'portada'].forEach(k => delete base[k]);
+            ['planificaciones', 'evaluaciones', 'resultados', 'cronogramas', 'fichasDocentes', 'portada', 'materiales'].forEach(k => delete base[k]);
             return {
                 formato: 'gestion-escolar-marina', version: 1, fecha: new Date().toISOString(), origen: 'plataforma',
                 colecciones: {
@@ -17658,7 +19108,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     data_resultados: porClave(dbData.resultados, 'key'),
                     data_cronogramas: porClave(dbData.cronogramas, 'key'),
                     data_fichas: porClave(dbData.fichasDocentes, 'id'),
-                    data_portada: porClave(dbData.portada, 'id')
+                    data_portada: porClave(dbData.portada, 'id'),
+                    data_materiales: porClave(dbData.materiales, 'id')
                 }
             };
         };
@@ -17670,7 +19121,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
             ['Evaluaciones', (dbData.evaluaciones || []).length],
             ['Resultados', (dbData.resultados || []).length],
             ['Portafolios docentes', (dbData.fichasDocentes || []).length],
-            ['Solicitudes de copias', (dbData.config?.materialesUso || []).length]
+            ['Solicitudes de copias', (dbData.config?.materialesUso || []).length],
+            ['Materiales de docentes', (dbData.materiales || []).length]
         ];
 
         const descargar = (datos, nombre) => {
@@ -17760,6 +19212,11 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     <h3 className="font-semibold text-lg text-slate-900 mb-1">Fichas de traspaso (Convivencia)</h3>
                     <p className="text-sm text-slate-600 mb-4">Con esta conexión, la planificación de cada unidad toma el contexto del curso desde la ficha de traspaso del año anterior. Solo se leen las secciones del curso como grupo, nunca las de estudiantes.</p>
                     <ConexionConvivencia dbData={dbData} setDbData={setDbData} setNotification={setNotification} />
+                </section>
+                <section className="panel">
+                    <h3 className="font-semibold text-lg text-slate-900 mb-1">Inteligencia artificial (Gemini y Groq, gratuitas)</h3>
+                    <p className="text-sm text-slate-600 mb-4">La usan coordinación y UTP en «Revisión de materiales» para sugerir retroalimentación. Si Gemini no responde, se usa Groq.</p>
+                    <ConexionIA />
                 </section>
                 <section className="panel">
                     <h3 className="font-semibold text-lg text-slate-900 mb-1">Servidor de Apps Script</h3>
