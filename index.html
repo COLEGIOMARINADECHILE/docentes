@@ -1459,6 +1459,134 @@ button:disabled { cursor: not-allowed; }
 @media (max-width: 40rem) { .reescritura-ia__par { grid-template-columns: 1fr; } }
 .informe-ia__pie { margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
 
+/* ===== Mejoras 7-12-2026 (2): calendario de la agenda, carpetas por unidad, PIE, claves IA, volver ===== */
+.agenda-rapida__doble { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; }
+@media (max-width: 72rem) { .agenda-rapida__doble { grid-template-columns: 1fr; } }
+.agenda-rapida__proximas li { grid-template-columns: 11rem 1fr auto auto; }
+.agenda-rapida__proximas li[data-nueva="si"] { background: var(--g-50); box-shadow: inset 3px 0 0 var(--color-ok); }
+@media (max-width: 40rem) { .agenda-rapida__proximas li { grid-template-columns: 1fr auto auto; } }
+.agenda-rapida__anular { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--r-200); background: var(--color-sheet); color: var(--r-700); font: 700 var(--text-xs)/1 var(--font-body); cursor: pointer; }
+.agenda-rapida__anular:hover { background: var(--r-50); }
+.agenda-rapida__anular:disabled { opacity: .5; cursor: progress; }
+.agenda-rapida__anular:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.cal-agenda { border: 1px solid var(--color-rule); border-radius: 16px; overflow: hidden; background: var(--color-sheet); }
+.cal-agenda__barra { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--m-700); color: #fff; }
+.cal-agenda__barra button { width: 34px; height: 34px; border-radius: 10px; border: 0; background: color-mix(in oklch, #fff 12%, transparent); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.cal-agenda__barra button:hover { background: color-mix(in oklch, #fff 22%, transparent); }
+.cal-agenda__barra button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cal-agenda__mes { flex: 1; text-align: center; line-height: 1.2; }
+.cal-agenda__mes strong { display: block; font: 800 var(--text-base)/1.2 var(--font-display); text-transform: capitalize; }
+.cal-agenda__mes span { font-size: var(--text-xs); opacity: .85; }
+.cal-agenda__semana, .cal-agenda__grilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-agenda__semana span { padding: 6px 0; text-align: center; font: 700 11px/1 var(--font-body); color: var(--color-muted); text-transform: uppercase; letter-spacing: .05em; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+.cal-agenda__grilla { gap: 1px; background: var(--color-rule); }
+.cal-agenda__dia { min-height: 74px; padding: 4px; background: var(--color-sheet); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cal-agenda__dia--vacio, .cal-agenda__dia[data-finde="si"] { background: var(--color-paper); }
+.cal-agenda__dia[data-elegible="si"] { cursor: pointer; }
+.cal-agenda__dia[data-elegible="si"]:hover { background: var(--a-50); }
+.cal-agenda__dia[data-elegible="si"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.cal-agenda__dia[data-hoy="si"] { box-shadow: inset 0 0 0 2px var(--w-400); }
+.cal-agenda__dia[data-elegido="si"] { background: var(--a-100); box-shadow: inset 0 0 0 2px var(--color-accent); }
+.cal-agenda__num { font: 700 12px/1 var(--font-body); color: var(--color-muted); display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.cal-agenda__dia[data-elegido="si"] .cal-agenda__num { color: var(--color-accent-2); }
+.cal-agenda__num small { font-size: 9px; text-transform: uppercase; color: var(--w-800); font-weight: 800; }
+.cal-agenda__ev { display: block; font: 600 10.5px/1.25 var(--font-body); padding: 2px 4px; border-radius: 5px; background: var(--n-100); color: var(--n-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-agenda__ev[data-propia="si"] { background: var(--a-100); color: var(--a-700); border-left: 3px solid var(--color-accent); }
+.cal-agenda__ev[data-nueva="si"] { background: var(--g-100); color: var(--g-800); border-left: 3px solid var(--color-ok); animation: nueva-ev 1.6s var(--ease) 2; }
+.cal-agenda__ev b { font-weight: 800; }
+@keyframes nueva-ev { 50% { box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-ok) 40%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .cal-agenda__ev[data-nueva="si"] { animation: none; } }
+.cal-agenda__mas { font-size: 10px; color: var(--color-muted); font-weight: 700; }
+.cal-agenda__leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px; font-size: var(--text-xs); color: var(--color-ink-2); border-top: 1px solid var(--color-rule); background: var(--color-paper); }
+.cal-agenda__leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-agenda__leyenda i { width: 12px; height: 12px; border-radius: 3px; background: var(--n-200); }
+.cal-agenda__leyenda i[data-tipo="propia"] { background: var(--a-200); box-shadow: inset 3px 0 0 var(--color-accent); }
+.cal-agenda__leyenda i[data-tipo="nueva"] { background: var(--g-200); box-shadow: inset 3px 0 0 var(--color-ok); }
+.cal-agenda__tip { margin-left: auto; font-style: italic; }
+
+/* Clases (una o varias) */
+.selector-clases { display: grid; gap: 6px; }
+.selector-clases__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.selector-clases .chip[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.selector-clases small { color: var(--color-muted); font-size: var(--text-xs); }
+
+/* Material adaptado PIE */
+.estado-material[data-estado="esperaPie"] { background: var(--u-100); color: var(--u-700); }
+.tarjeta-material[data-estado="esperaPie"] { border-left-color: var(--u-500); background: color-mix(in oklch, var(--u-50) 70%, var(--color-sheet)); }
+.bloque-pie { border: 1.5px dashed var(--u-300); border-radius: 14px; padding: 12px 14px; background: var(--u-50); display: grid; gap: 8px; margin: 0; }
+.bloque-pie[data-obligatorio="si"] { border-style: solid; border-color: var(--u-400); }
+.bloque-pie legend { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; font-weight: 800; color: var(--u-700); }
+.bloque-pie__obligatorio { font: 800 10px/1 var(--font-body); text-transform: uppercase; letter-spacing: .06em; padding: 4px 7px; border-radius: 999px; background: var(--u-600); color: #fff; }
+.bloque-pie__ayuda, .bloque-pie__nota { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.bloque-pie__opciones { display: flex; flex-wrap: wrap; gap: 8px 18px; font-weight: 600; }
+.bloque-pie__opciones label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.bloque-pie input[type="file"] { padding: 10px; border: 1px dashed var(--u-300); border-radius: 10px; background: var(--color-sheet); cursor: pointer; }
+.falta-pie { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--u-100); color: var(--u-700); font-size: var(--text-sm); line-height: 1.5; }
+.falta-pie p { margin: 4px 0 0; color: var(--color-ink-2); }
+.falta-pie__titulo { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.tarjeta-material__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 10px 0 0; font-size: var(--text-sm); color: var(--u-700); font-weight: 600; }
+.tarjeta-material__pie a { color: var(--u-700); text-decoration: underline; }
+.tarjeta-material__pie span { color: var(--color-muted); font-weight: 400; }
+.boton-primario--pie { background: var(--u-600); }
+.boton-primario--pie:hover { background: var(--u-700); }
+.etiqueta-pie { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: var(--u-100); color: var(--u-700); font-weight: 700; }
+.aviso-cambios__icono[data-tono="pie"] { background: var(--u-100); color: var(--u-700); }
+.aviso-cambios li[data-tono="pie"] { background: var(--u-50); box-shadow: inset 3px 0 0 var(--u-500); }
+.revision__pie-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; padding: 8px 12px; font-size: var(--text-sm); background: var(--u-50); color: var(--u-700); }
+.revision__pie-info a { color: var(--u-700); text-decoration: underline; font-weight: 600; }
+
+/* Carpetas por unidad */
+.carpetas { display: grid; gap: 12px; margin-top: 12px; }
+.carpeta { border-radius: 16px; background: var(--color-paper); border: 1px solid var(--color-rule); overflow: hidden; }
+.carpeta[data-abierta="si"] { background: var(--color-sheet); box-shadow: var(--shadow-card); }
+.carpeta__cabeza { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--color-ink); }
+.carpeta__cabeza:hover { background: color-mix(in oklch, var(--w-100) 45%, transparent); }
+.carpeta__cabeza:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.carpeta__icono { width: 52px; height: 44px; border-radius: 6px 12px 12px 12px; display: grid; place-items: center; flex: none; background: linear-gradient(180deg, var(--w-300), var(--w-400)); color: var(--w-900); box-shadow: inset 0 -3px 0 color-mix(in oklch, var(--w-700) 30%, transparent); position: relative; }
+.carpeta__icono::before { content: ""; position: absolute; top: -5px; left: 0; width: 22px; height: 8px; border-radius: 4px 6px 0 0; background: var(--w-400); }
+.carpeta__texto { min-width: 0; flex: 1; }
+.carpeta__nombre { display: flex; align-items: center; gap: 8px; font: 800 var(--text-lg)/1.2 var(--font-display); }
+.carpeta__sub { display: block; font-size: var(--text-sm); color: var(--color-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carpeta__reciente { font: 800 10px/1 var(--font-body); text-transform: uppercase; letter-spacing: .06em; padding: 4px 8px; border-radius: 999px; background: var(--color-accent); color: var(--color-accent-ink); }
+.carpeta__resumen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 46%; }
+.carpeta__chip { font: 700 11px/1 var(--font-body); padding: 5px 8px; border-radius: 999px; background: var(--n-100); color: var(--n-700); white-space: nowrap; }
+.carpeta__chip[data-tono="cambios"] { background: var(--r-100); color: var(--r-800); }
+.carpeta__chip[data-tono="pie"] { background: var(--u-100); color: var(--u-700); }
+.carpeta__chip[data-tono="pendiente"] { background: var(--w-100); color: var(--w-900); }
+.carpeta__chip[data-tono="ok"] { background: var(--g-100); color: var(--g-800); }
+.carpeta__flecha { flex: none; color: var(--color-muted); transition: transform var(--dur-short) var(--ease); }
+.carpeta[data-abierta="si"] .carpeta__flecha { transform: rotate(180deg); }
+.carpeta__contenido { padding: 0 16px 16px; margin-top: 0; }
+@media (max-width: 48rem) { .carpeta__cabeza { flex-wrap: wrap; } .carpeta__resumen { max-width: none; justify-content: flex-start; order: 3; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .carpeta__flecha { transition: none; } }
+
+/* Claves de IA guardadas (sin mostrarlas) */
+.claves-ia { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.claves-ia__item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-rule); background: var(--color-paper); }
+.claves-ia__item[data-estado="ok"] { background: var(--g-50); border-color: var(--g-200); }
+.claves-ia__icono { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--n-100); color: var(--n-600); }
+.claves-ia__item[data-estado="ok"] .claves-ia__icono { background: var(--g-100); color: var(--g-700); }
+.claves-ia__nombre { display: block; font-weight: 800; color: var(--color-ink); }
+.claves-ia__nombre small { font-weight: 500; color: var(--color-muted); margin-left: 4px; }
+.claves-ia__estado { display: block; font-size: var(--text-sm); color: var(--color-ink-2); }
+.claves-ia__oculta { letter-spacing: .15em; color: var(--color-muted); margin-left: 6px; }
+.claves-ia__eliminar { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--r-200); background: var(--color-sheet); color: var(--r-700); font: 700 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.claves-ia__eliminar:hover { background: var(--r-50); }
+.claves-ia__eliminar:disabled { opacity: .5; cursor: progress; }
+
+/* Revisión: volver a la bandeja */
+.revision__migas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 20px; background: var(--m-700); color: #fff; }
+.revision__volver { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 0; background: #fff; color: var(--m-700); font: 800 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.revision__volver:hover { background: var(--m-50); }
+.revision__volver:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.revision__ruta { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); min-width: 0; }
+.revision__ruta b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40ch; }
+.revision__ayuda-volver { margin-left: auto; font-size: var(--text-xs); opacity: .8; }
+@media (max-width: 48rem) { .revision__ayuda-volver { display: none; } }
+.campo input[type="radio"], .campo input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex: none; accent-color: var(--u-600); }
+.bloque-pie__opciones label { white-space: nowrap; color: var(--color-ink); }
+.selector-clases > input { max-width: 22rem; }
 </style>
 </head>
 <body>
@@ -17340,7 +17468,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 13</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 14</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -17564,6 +17692,79 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         return (p && p.sesiones) || [];
     };
 
+    const MESES_AGENDA = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const fechaISOLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const textoUnidadEv = (ev) => ev.unidad ? `Unidad ${ev.unidad}${ev.unidadNombre && ev.unidadNombre !== `Unidad ${ev.unidad}` ? ': ' + ev.unidadNombre : ''}` : '';
+    /** Evaluaciones del mismo registro (un electivo se guarda una vez por cada curso del grupo). */
+    const evaluacionesRelacionadas = (lista, ev) => (lista || []).filter(x => x.id === ev.id || (
+        x.docenteId === ev.docenteId && x.fecha === ev.fecha && x.asignaturaId === ev.asignaturaId && !!x.esElectivo === !!ev.esElectivo
+        && (ev.esElectivo ? (x.nombreGrupo || '') === (ev.nombreGrupo || '') : (x.nivel === ev.nivel && x.letra === ev.letra))
+    ));
+
+    /** Calendario mensual compacto: muestra lo agendado y permite elegir el día. */
+    const CalendarioAgenda = ({ mes, setMes, evaluaciones, propias, recientes, fechaElegida, minimo, onElegir, dbData, titulo }) => {
+        const anioM = mes.getFullYear(), mesM = mes.getMonth();
+        const primerDia = (new Date(anioM, mesM, 1).getDay() + 6) % 7; // lunes = 0
+        const totalDias = new Date(anioM, mesM + 1, 0).getDate();
+        const hoy = fechaISOLocal(new Date());
+        const porDia = {};
+        evaluaciones.forEach(ev => {
+            if (!ev.fecha || !ev.fecha.startsWith(`${anioM}-${String(mesM + 1).padStart(2, '0')}`)) return;
+            const lista = porDia[ev.fecha] || (porDia[ev.fecha] = []);
+            // Un electivo aparece una sola vez por día
+            if (!lista.some(x => x.asignaturaId === ev.asignaturaId && x.docenteId === ev.docenteId && x.instrumento === ev.instrumento && (ev.esElectivo || (x.nivel === ev.nivel && x.letra === ev.letra)))) lista.push(ev);
+        });
+        const totalMes = Object.values(porDia).reduce((s, l) => s + l.length, 0);
+        return (
+            <div className="cal-agenda" aria-label="Calendario mensual de evaluaciones">
+                <div className="cal-agenda__barra">
+                    <button type="button" onClick={() => setMes(new Date(anioM, mesM - 1, 1))} aria-label="Mes anterior"><LucideIcon iconName="ChevronLeft" size={18}/></button>
+                    <div className="cal-agenda__mes">
+                        <strong>{MESES_AGENDA[mesM]} {anioM}</strong>
+                        <span>{titulo} · {totalMes} evaluación(es)</span>
+                    </div>
+                    <button type="button" onClick={() => setMes(new Date(anioM, mesM + 1, 1))} aria-label="Mes siguiente"><LucideIcon iconName="ChevronRight" size={18}/></button>
+                </div>
+                <div className="cal-agenda__semana" aria-hidden="true">{['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => <span key={d}>{d}</span>)}</div>
+                <div className="cal-agenda__grilla">
+                    {[...Array(primerDia)].map((_, i) => <div key={'v' + i} className="cal-agenda__dia cal-agenda__dia--vacio"></div>)}
+                    {[...Array(totalDias)].map((_, i) => {
+                        const f = `${anioM}-${String(mesM + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+                        const dow = (primerDia + i) % 7;
+                        const finde = dow >= 5;
+                        const elegible = !!onElegir && !finde && f >= minimo;
+                        const evs = porDia[f] || [];
+                        return (
+                            <div key={f} className="cal-agenda__dia" data-hoy={f === hoy ? 'si' : undefined} data-finde={finde ? 'si' : undefined}
+                                data-elegido={f === fechaElegida ? 'si' : undefined} data-elegible={elegible ? 'si' : undefined}
+                                onClick={elegible ? () => onElegir(f) : undefined} role={elegible ? 'button' : undefined} tabIndex={elegible ? 0 : undefined}
+                                onKeyDown={elegible ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onElegir(f); } } : undefined}
+                                title={elegible ? 'Elegir este día' : undefined}>
+                                <span className="cal-agenda__num">{i + 1}{f === hoy && <small>hoy</small>}</span>
+                                {evs.slice(0, 3).map(ev => {
+                                    const mia = propias(ev);
+                                    return (
+                                        <span key={ev.id} className="cal-agenda__ev" data-propia={mia ? 'si' : undefined} data-nueva={recientes.includes(ev.id) ? 'si' : undefined} data-estado={ev.estado === 'Aprobado' ? 'ok' : 'pendiente'}
+                                            title={`${nombreAsignatura(dbData, ev.asignaturaId)} · ${ev.esElectivo ? ev.nombreGrupo : `${ev.nivel} ${ev.letra}`} · ${ev.instrumento}${textoUnidadEv(ev) ? ' · ' + textoUnidadEv(ev) : ''}${ev.contenido ? ' · ' + ev.contenido : ''} · ${ev.docente || ''}`}>
+                                            {recientes.includes(ev.id) && <b>Nueva </b>}{String(nombreAsignatura(dbData, ev.asignaturaId)).slice(0, 14)}
+                                        </span>
+                                    );
+                                })}
+                                {evs.length > 3 && <span className="cal-agenda__mas">+{evs.length - 3} más</span>}
+                            </div>
+                        );
+                    })}
+                </div>
+                <div className="cal-agenda__leyenda">
+                    <span><i data-tipo="propia"></i> Mis evaluaciones</span>
+                    <span><i data-tipo="otra"></i> Otras asignaturas del curso</span>
+                    <span><i data-tipo="nueva"></i> Recién agendada</span>
+                    {onElegir && <span className="cal-agenda__tip">Toque un día disponible para elegirlo.</span>}
+                </div>
+            </div>
+        );
+    };
+
     // ==========================================
     // AGENDA RÁPIDA DE EVALUACIONES (arriba del calendario de evaluaciones)
     // ==========================================
@@ -17574,46 +17775,64 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [fecha, setFecha] = useState('');
         const [instrumento, setInstrumento] = useState('');
         const [otro, setOtro] = useState('');
+        const [unidad, setUnidad] = useState('');
         const [contenido, setContenido] = useState('');
         const [mensaje, setMensaje] = useState(null);
         const [abierta, setAbierta] = useState(true);
+        const [mes, setMes] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+        const [recientes, setRecientes] = useState([]);
+        const [anulando, setAnulando] = useState(null);
         if (!cursos.length) return null;
 
         const curso = cursos.find(c => c.id === cursoId) || null;
         const minDias = (dbData.config && dbData.config.minDiasAntelacion) || 5;
-        const minimo = (() => { const d = new Date(); d.setDate(d.getDate() + minDias); return d.toISOString().slice(0, 10); })();
+        const minimo = (() => { const d = new Date(); d.setDate(d.getDate() + minDias); return fechaISOLocal(d); })();
+        const hoy = fechaISOLocal(new Date());
         const instrumentos = (dbData.config && dbData.config.instrumentos && dbData.config.instrumentos.length) ? dbData.config.instrumentos : ['Prueba Escrita', 'Disertación', 'Trabajo Práctico', 'Rúbrica', 'Lista de Cotejo', 'Guía Evaluada'];
         const unidades = curso ? unidadesDelCurso(dbData, contextoDeAsignacion(curso, dbData, user, anio)).unidades : [];
-        const proximas = (dbData.evaluaciones || [])
-            .filter(ev => ev.docenteId === user.uid && ev.estado !== 'Rechazado' && ev.estado !== 'Anular' && ev.fecha >= new Date().toISOString().slice(0, 10))
+        const vigentes = (dbData.evaluaciones || []).filter(ev => ev.estado !== 'Rechazado' && ev.estado !== 'Anular' && !ev.eliminado);
+
+        // Niveles y letras del curso elegido (un electivo abarca varios cursos)
+        const nivelesDe = (c) => c.esElectivo ? (((dbData.gruposElectivos || []).find(g => g.nombre === c.nombreGrupo) || {}).niveles || c.nivelesAgrupados || [c.nivel]) : [c.nivel];
+        const letrasDe = (c) => c.esElectivo ? [...new Set(nivelesDe(c).flatMap(n => getLetrasPermitidas(n)))].sort() : (c.letrasAgrupadas || [c.letra]);
+        const delCurso = curso
+            ? vigentes.filter(ev => nivelesDe(curso).includes(ev.nivel) && letrasDe(curso).includes(ev.letra))
+            : vigentes.filter(ev => ev.docenteId === user.uid);
+        const esPropia = (ev) => ev.docenteId === user.uid;
+
+        const proximas = vigentes
+            .filter(ev => ev.docenteId === user.uid && ev.fecha >= hoy)
             .sort((a, b) => a.fecha.localeCompare(b.fecha))
             .filter((ev, i, arr) => !ev.esElectivo || arr.findIndex(x => x.esElectivo && x.nombreGrupo === ev.nombreGrupo && x.fecha === ev.fecha && x.asignaturaId === ev.asignaturaId) === i)
-            .slice(0, 6);
+            .slice(0, 8);
+
+        const elegirFecha = (f) => { setFecha(f); setMensaje(null); };
+        const cambiarFecha = (f) => { setFecha(f); if (f) { const d = new Date(f + 'T12:00:00'); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); } };
 
         const agendar = (e) => {
             e.preventDefault();
             setMensaje(null);
             const inst = instrumento === 'Otro' ? otro.trim() : instrumento;
             if (!curso || !fecha || !inst) { setMensaje({ tipo: 'error', texto: 'Elija el curso, la fecha y el instrumento.' }); return; }
-            const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-            const dias = Math.ceil((new Date(fecha + 'T12:00:00') - hoy) / 86400000);
+            const hoyD = new Date(); hoyD.setHours(0, 0, 0, 0);
+            const dias = Math.ceil((new Date(fecha + 'T12:00:00') - hoyD) / 86400000);
             if (dias < minDias) { setMensaje({ tipo: 'error', texto: `La evaluación debe agendarse con al menos ${minDias} días de anticipación.` }); return; }
-            const niveles = curso.esElectivo
-                ? (((dbData.gruposElectivos || []).find(g => g.nombre === curso.nombreGrupo) || {}).niveles || curso.nivelesAgrupados || [curso.nivel])
-                : [curso.nivel];
-            const letras = curso.esElectivo ? [...new Set(niveles.flatMap(n => getLetrasPermitidas(n)))].sort() : [curso.letra];
+            const niveles = nivelesDe(curso);
+            const letras = curso.esElectivo ? letrasDe(curso) : [curso.letra];
             for (const n of niveles) for (const l of letras) {
                 const v = validarEvaluacion(dbData, fecha, n, l, curso.asignaturaId, !!curso.esElectivo, curso.nombreGrupo, user.uid);
                 if (!v.valido) { setMensaje({ tipo: 'error', texto: `${v.msg} (Curso ${n} ${l})` }); return; }
             }
+            const u = unidades.find(x => String(x.numero) === String(unidad));
             const baseId = 'ev_' + Date.now();
             const nuevas = [];
             niveles.forEach(n => letras.forEach(l => {
-                const existe = (dbData.evaluaciones || []).some(ev => ev.fecha === fecha && ev.asignaturaId === curso.asignaturaId && ev.nivel === n && ev.letra === l && ev.esElectivo === !!curso.esElectivo && (ev.nombreGrupo || '') === (curso.nombreGrupo || ''));
+                const existe = (dbData.evaluaciones || []).some(ev => ev.fecha === fecha && ev.asignaturaId === curso.asignaturaId && ev.nivel === n && ev.letra === l && ev.esElectivo === !!curso.esElectivo && (ev.nombreGrupo || '') === (curso.nombreGrupo || '') && ev.estado !== 'Rechazado');
                 if (existe) return;
                 nuevas.push({
                     id: `${baseId}_${n}_${l}`, fecha, asignaturaId: curso.asignaturaId, nivel: n, letra: l,
                     instrumento: inst, contenido: contenido.trim() || 'Sin contenido especificado',
+                    unidad: u ? Number(u.numero) : null, unidadNombre: u ? (u.nombre || `Unidad ${u.numero}`) : '',
                     indicadores: [], contenidosSeleccionados: [], docente: user.name, docenteId: user.uid,
                     estado: 'Pendiente', esHistorico: false, esElectivo: !!curso.esElectivo, nombreGrupo: curso.nombreGrupo,
                     letrasAplicables: letras, nivelesAplicables: niveles, esRegistroMultiplesCursos: true,
@@ -17626,8 +17845,26 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             const lote = db.batch();
             nuevas.forEach(ev => lote.set(baseRef.collection('data_evaluaciones').doc(String(ev.id)), ev, { merge: true }));
             lote.commit().catch(err => setMensaje({ tipo: 'error', texto: 'No se pudo guardar: ' + err.message }));
-            setMensaje({ tipo: 'ok', texto: `Evaluación agendada: ${nombreAsignatura(dbData, curso.asignaturaId)} · ${textoCurso(curso)} · ${formatFechaManual(fecha)}. Queda pendiente de aprobación por UTP.` });
+            setRecientes(nuevas.map(x => x.id));
+            const d = new Date(fecha + 'T12:00:00'); setMes(new Date(d.getFullYear(), d.getMonth(), 1));
+            setMensaje({ tipo: 'ok', texto: `Evaluación agendada: ${nombreAsignatura(dbData, curso.asignaturaId)} · ${textoCurso(curso)} · ${formatFechaManual(fecha)}. Quedó marcada en el calendario y pendiente de aprobación por UTP.` });
             setFecha(''); setInstrumento(''); setOtro(''); setContenido('');
+        };
+
+        const anular = async (ev) => {
+            const grupo = evaluacionesRelacionadas(dbData.evaluaciones, ev);
+            const cursoTxt = ev.esElectivo ? `Electivo ${ev.nombreGrupo}` : `${ev.nivel} ${ev.letra}`;
+            if (!window.confirm(`¿Anular la evaluación «${ev.instrumento}» de ${nombreAsignatura(dbData, ev.asignaturaId)} · ${cursoTxt} del ${formatFechaManual(ev.fecha)}?\n\nSe quitará del calendario${ev.estado === 'Aprobado' ? ' (ya estaba aprobada por UTP)' : ''}. Esta acción no se puede deshacer.`)) return;
+            setAnulando(ev.id);
+            try {
+                const baseRef = db.collection('artifacts').doc(appId).collection('public').doc('data');
+                const lote = db.batch();
+                grupo.forEach(x => lote.delete(baseRef.collection('data_evaluaciones').doc(String(x.id))));
+                await lote.commit();
+                setRecientes(r => r.filter(id => !grupo.some(x => x.id === id)));
+                setMensaje({ tipo: 'ok', texto: `Evaluación anulada: ${nombreAsignatura(dbData, ev.asignaturaId)} · ${cursoTxt} · ${formatFechaManual(ev.fecha)}. Ese día quedó libre.` });
+            } catch (err) { setMensaje({ tipo: 'error', texto: 'No se pudo anular: ' + err.message }); }
+            finally { setAnulando(null); }
         };
 
         return (
@@ -17642,53 +17879,66 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                 </div>
                 {abierta && (
                     <div className="agenda-rapida__cuerpo">
-                        <form onSubmit={agendar} className="agenda-rapida__form">
-                            <label className="campo">
-                                <span>1. Curso y asignatura</span>
-                                <select value={cursoId} onChange={e => { setCursoId(e.target.value); setMensaje(null); }} required>
-                                    <option value="">Elija…</option>
-                                    {cursos.map(c => <option key={c.id} value={c.id}>{nombreAsignatura(dbData, c.asignaturaId)} · {textoCurso(c)}</option>)}
-                                </select>
-                            </label>
-                            <label className="campo">
-                                <span>2. Fecha</span>
-                                <input type="date" value={fecha} min={minimo} onChange={e => setFecha(e.target.value)} required/>
-                                <small>Desde el {formatFechaManual(minimo)} ({minDias} días de anticipación).</small>
-                            </label>
-                            <label className="campo">
-                                <span>3. Instrumento</span>
-                                <select value={instrumento} onChange={e => setInstrumento(e.target.value)} required>
-                                    <option value="">Elija…</option>
-                                    {instrumentos.map(i => <option key={i} value={i}>{i}</option>)}
-                                    <option value="Otro">Otro…</option>
-                                </select>
-                                {instrumento === 'Otro' && <input className="mt-1" value={otro} onChange={e => setOtro(e.target.value)} placeholder="¿Cuál?" required/>}
-                            </label>
-                            <label className="campo campo--ancho">
-                                <span>4. Contenido o unidad <em>(opcional)</em></span>
-                                <input value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Ej.: Unidad 2 · Fracciones y decimales"/>
-                                {unidades.length > 0 && (
-                                    <span className="agenda-rapida__chips">
-                                        {unidades.map(u => (
-                                            <button type="button" key={u.numero} className="chip" onClick={() => setContenido(`Unidad ${u.numero}${u.nombre && u.nombre !== `Unidad ${u.numero}` ? ': ' + u.nombre : ''}`)}>U{u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 38)}` : ''}</button>
-                                        ))}
-                                    </span>
-                                )}
-                            </label>
-                            <div className="agenda-rapida__acciones">
-                                <button type="submit" className="boton-primario"><LucideIcon iconName="CalendarCheck" size={18}/> Agendar evaluación</button>
-                            </div>
-                        </form>
-                        {mensaje && <p className={`agenda-rapida__mensaje ${mensaje.tipo === 'ok' ? 'es-ok' : 'es-error'}`} role="alert">{mensaje.texto}</p>}
+                        <div className="agenda-rapida__doble">
+                            <form onSubmit={agendar} className="agenda-rapida__form">
+                                <label className="campo campo--ancho">
+                                    <span>1. Curso y asignatura</span>
+                                    <select value={cursoId} onChange={e => { setCursoId(e.target.value); setUnidad(''); setMensaje(null); }} required>
+                                        <option value="">Elija…</option>
+                                        {cursos.map(c => <option key={c.id} value={c.id}>{nombreAsignatura(dbData, c.asignaturaId)} · {textoCurso(c)}</option>)}
+                                    </select>
+                                </label>
+                                <label className="campo">
+                                    <span>2. Fecha</span>
+                                    <input type="date" value={fecha} min={minimo} onChange={e => cambiarFecha(e.target.value)} required/>
+                                    <small>Desde el {formatFechaManual(minimo)} ({minDias} días de anticipación). También puede tocar el día en el calendario.</small>
+                                </label>
+                                <label className="campo">
+                                    <span>3. Instrumento</span>
+                                    <select value={instrumento} onChange={e => setInstrumento(e.target.value)} required>
+                                        <option value="">Elija…</option>
+                                        {instrumentos.map(i => <option key={i} value={i}>{i}</option>)}
+                                        <option value="Otro">Otro…</option>
+                                    </select>
+                                    {instrumento === 'Otro' && <input className="mt-1" value={otro} onChange={e => setOtro(e.target.value)} placeholder="¿Cuál?" required/>}
+                                </label>
+                                <label className="campo campo--ancho">
+                                    <span>4. Unidad <em>(opcional)</em></span>
+                                    <select value={unidad} onChange={e => setUnidad(e.target.value)} disabled={!curso}>
+                                        <option value="">{curso ? 'Sin unidad' : 'Primero elija el curso'}</option>
+                                        {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 60)}` : ''}</option>)}
+                                    </select>
+                                </label>
+                                <label className="campo campo--ancho">
+                                    <span>5. Contenido <em>(opcional)</em></span>
+                                    <input value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Ej.: Fracciones y decimales, comprensión lectora de textos informativos"/>
+                                </label>
+                                <div className="agenda-rapida__acciones">
+                                    <button type="submit" className="boton-primario"><LucideIcon iconName="CalendarCheck" size={18}/> Agendar evaluación</button>
+                                </div>
+                                {mensaje && <p className={`agenda-rapida__mensaje campo--ancho ${mensaje.tipo === 'ok' ? 'es-ok' : 'es-error'}`} role="alert">{mensaje.texto}</p>}
+                            </form>
+                            <CalendarioAgenda mes={mes} setMes={setMes} evaluaciones={delCurso} propias={esPropia} recientes={recientes}
+                                fechaElegida={fecha} minimo={minimo} onElegir={curso ? elegirFecha : null} dbData={dbData}
+                                titulo={curso ? `${textoCurso(curso)} (todas las asignaturas)` : 'Mis evaluaciones'}/>
+                        </div>
                         {proximas.length > 0 && (
                             <div className="agenda-rapida__proximas">
                                 <h4>Mis próximas evaluaciones</h4>
                                 <ul>
                                     {proximas.map(ev => (
-                                        <li key={ev.id}>
+                                        <li key={ev.id} data-nueva={recientes.includes(ev.id) ? 'si' : undefined}>
                                             <span className="cifra">{formatFechaManual(ev.fecha)}</span>
-                                            <span className="min-w-0 truncate">{nombreAsignatura(dbData, ev.asignaturaId)} · {ev.esElectivo ? ev.nombreGrupo : `${ev.nivel} ${ev.letra}`} · {ev.instrumento}</span>
+                                            <span className="min-w-0">
+                                                <span className="block truncate">{nombreAsignatura(dbData, ev.asignaturaId)} · {ev.esElectivo ? ev.nombreGrupo : `${ev.nivel} ${ev.letra}`} · {ev.instrumento}</span>
+                                                {(textoUnidadEv(ev) || (ev.contenido && ev.contenido !== 'Sin contenido especificado')) && (
+                                                    <span className="block truncate text-xs text-slate-600">{textoUnidadEv(ev)}{textoUnidadEv(ev) && ev.contenido && ev.contenido !== 'Sin contenido especificado' ? ' · ' : ''}{ev.contenido && ev.contenido !== 'Sin contenido especificado' ? ev.contenido : ''}</span>
+                                                )}
+                                            </span>
                                             <span className="estado-ev" data-estado={ev.estado === 'Aprobado' ? 'ok' : 'pendiente'}>{ev.estado === 'Aprobado' ? 'Aprobada' : 'Por aprobar'}</span>
+                                            <button type="button" className="agenda-rapida__anular" disabled={anulando === ev.id} onClick={() => anular(ev)} aria-label={`Anular ${ev.instrumento} del ${formatFechaManual(ev.fecha)}`}>
+                                                <LucideIcon iconName="CalendarX" size={15}/> {anulando === ev.id ? 'Anulando…' : 'Anular'}
+                                            </button>
                                         </li>
                                     ))}
                                 </ul>
@@ -17704,11 +17954,25 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     // MATERIALES: el docente sube, coordinación y UTP revisan (con apoyo de IA)
     // ==========================================
     const ESTADOS_MATERIAL = {
+        esperaPie: { texto: 'Falta adaptación PIE', icono: 'HeartHandshake' },
         pendiente: { texto: 'En revisión', icono: 'Clock' },
         cambios: { texto: 'Requiere cambios', icono: 'AlertTriangle' },
         aprobado: { texto: 'Aprobado', icono: 'CheckCircle' }
     };
     const TIPOS_MATERIAL = ['Instrumento de evaluación', 'Guía de trabajo', 'Material de clase', 'Presentación', 'Otro'];
+    /** Instrumentos y guías necesitan su versión adaptada por PIE antes de ir a revisión. */
+    const TIPOS_CON_PIE = ['Instrumento de evaluación', 'Guía de trabajo'];
+    const requierePIE = (tipo) => TIPOS_CON_PIE.includes(tipo);
+    /** Clases del material (antes era un solo número en «clase»). */
+    const clasesDeMaterial = (m) => (Array.isArray(m.clases) && m.clases.length ? m.clases : (m.clase ? [m.clase] : [])).map(Number).filter(Boolean).sort((a, b) => a - b);
+    const textoClases = (m) => {
+        const c = clasesDeMaterial(m);
+        if (!c.length) return '';
+        if (c.length === 1) return `Clase ${c[0]}`;
+        const seguidas = c.every((x, i) => i === 0 || x === c[i - 1] + 1);
+        return seguidas && c.length > 2 ? `Clases ${c[0]} a ${c[c.length - 1]}` : `Clases ${c.slice(0, -1).join(', ')} y ${c[c.length - 1]}`;
+    };
+    const unidadYClases = (m) => `Unidad ${m.unidad}${textoClases(m) ? ' · ' + textoClases(m) : ''}`;
     const LIMITE_TEXTO_MATERIAL = 25000;
     const EstadoMaterial = ({ estado }) => {
         const e = ESTADOS_MATERIAL[estado] || ESTADOS_MATERIAL.pendiente;
@@ -17759,12 +18023,13 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     /** Sube el archivo a Drive (mismo servicio de siempre) y arma la versión del material. */
     const subirVersionMaterial = async (file, m, numero, alAvanzar) => {
         const ext = (file.name.split('.').pop() || '').toLowerCase();
-        const nombreArchivo = ['Material', m.asignaturaNombre, cursoDeMaterial(m), `U${m.unidad}`, m.clase ? `C${m.clase}` : '', m.titulo, `v${numero}`, m.docenteNombre]
+        const cl = clasesDeMaterial(m);
+        const nombreArchivo = ['Material', m.asignaturaNombre, cursoDeMaterial(m), `U${m.unidad}`, cl.length ? `C${cl.join('-')}` : '', m.titulo, `v${numero}`, m.docenteNombre]
             .filter(Boolean).map(limpiarNombre).join('_') + (ext ? `.${ext}` : '');
         const [r, texto] = await Promise.all([
             subirArchivoADrive(file, {
                 nombreArchivo, docente: m.docenteNombre, anio: m.anio, carpeta: 'Materiales',
-                descripcion: `Material - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - Unidad ${m.unidad}${m.clase ? ' - Clase ' + m.clase : ''} - v${numero}`
+                descripcion: `Material - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYClases(m)} - v${numero}`
             }, alAvanzar),
             extraerTextoArchivo(file)
         ]);
@@ -17774,6 +18039,30 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             texto: limpiarTextoMaterial(texto)
         };
     };
+
+    /** Sube la versión adaptada por PIE (la puede subir el docente o el Equipo PIE). */
+    const subirAdaptacionPIE = async (file, m, quien, alAvanzar) => {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const numero = (m.pieHistorial || []).length + (m.pie ? 2 : 1);
+        const nombreArchivo = ['Material', m.asignaturaNombre, cursoDeMaterial(m), `U${m.unidad}`, m.titulo, 'Adaptado_PIE', `v${numero}`]
+            .filter(Boolean).map(limpiarNombre).join('_') + (ext ? `.${ext}` : '');
+        const r = await subirArchivoADrive(file, {
+            nombreArchivo, docente: m.docenteNombre, anio: m.anio, carpeta: 'Materiales',
+            descripcion: `Material adaptado PIE - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYClases(m)} - ${m.titulo}`
+        }, alAvanzar);
+        return {
+            n: numero, fecha: new Date().toISOString(), porUid: quien.uid, porNombre: quien.name, porRol: quien.role,
+            archivo: { fileId: r.fileId, url: r.url, nombre: r.nombre || nombreArchivo, nombreOriginal: file.name, tipoMime: file.type || '', tamano: file.size }
+        };
+    };
+    /** Guarda la adaptación en el material; si era lo único que faltaba, el material pasa a revisión. */
+    const conAdaptacionPIE = (m, adaptacion) => ({
+        ...m,
+        pie: adaptacion,
+        pieHistorial: m.pie ? [...(m.pieHistorial || []), m.pie] : (m.pieHistorial || []),
+        estado: m.estado === 'esperaPie' ? 'pendiente' : m.estado,
+        actualizado: m.estado === 'esperaPie' ? adaptacion.fecha : (m.actualizado || adaptacion.fecha)
+    });
 
     // ---------- Ubicar en el documento lo que señala la IA ----------
     const normalizarConMapa = (texto) => {
@@ -17902,7 +18191,7 @@ Responde SOLO con este JSON:
     const analizarMaterialIA = async (m, texto) => {
         const usuario = [
             `Asignatura: ${m.asignaturaNombre}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo}`,
-            `Unidad: ${m.unidad}${m.clase ? ` · Clase ${m.clase}` : ''}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
+            `Unidad: ${unidadYClases(m).replace(/^Unidad /, '')}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
             '', 'DOCUMENTO:', texto
         ].filter(x => x !== null).join('\n');
         const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_IA, usuario });
@@ -18046,7 +18335,7 @@ Responde SOLO con este JSON:
   <tr><td style="padding:18px 28px 6px;font-size:15px;line-height:24px;color:#1f2a44;">
     <p style="margin:0 0 12px;">Hola ${escaparHtml(String(material.docenteNombre || '').split(' ')[0])}:</p>
     <p style="margin:0 0 12px;">${aprobado ? 'Revisamos su material y está aprobado. ¡Gracias por su trabajo!' : 'Revisamos su material y le pedimos algunos ajustes. En la plataforma puede ver los cambios marcados y subir la versión corregida en el mismo lugar (la versión anterior queda guardada).'}</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${fila('Material', material.titulo)}${fila('Tipo', material.tipo)}${fila('Asignatura', material.asignaturaNombre)}${fila('Curso', cursoDeMaterial(material))}${fila('Unidad', `Unidad ${material.unidad}${material.clase ? ' · Clase ' + material.clase : ''}`)}${fila('Versión', 'v' + ((material.versiones || []).length))}${fila('Revisó', revisor)}</table>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${fila('Material', material.titulo)}${fila('Tipo', material.tipo)}${fila('Asignatura', material.asignaturaNombre)}${fila('Curso', cursoDeMaterial(material))}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${fila('Revisó', revisor)}</table>
   </td></tr>
   ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fc;border-left:4px solid #C9A227;border-radius:8px;"><tr><td style="padding:14px 18px;font-size:14px;line-height:22px;color:#1f2a44;"><div style="font-size:15px;font-weight:800;color:#16255A;margin:0 0 8px;">Retroalimentación</div>${parrafosCorreo(comentario)}</td></tr></table></td></tr>` : ''}
   ${bloqueIA}
@@ -18057,23 +18346,78 @@ Responde SOLO con este JSON:
     };
 
     // ---------- Docente: subir y seguir sus materiales de un curso ----------
+    /** Convierte «3, 4, 6-8» en [3, 4, 6, 7, 8]. */
+    const parsearClases = (txt) => {
+        const s = new Set();
+        String(txt || '').toLowerCase().replace(/(\d)\s*(?:-|–|al|a|hasta)\s*(?=\d)/g, '$1-').split(/[^\d-]+/).forEach(p => {
+            const r = p.match(/^(\d{1,2})-(\d{1,2})$/);
+            if (r) { const a = Number(r[1]), b = Number(r[2]); for (let i = Math.min(a, b); i <= Math.max(a, b) && i - Math.min(a, b) < 40; i++) s.add(i); }
+            else if (/^\d{1,2}$/.test(p) && Number(p) > 0) s.add(Number(p));
+        });
+        return [...s].sort((a, b) => a - b);
+    };
+
+    /** Elegir una o varias clases (opcional). Con planificación, se eligen de la lista; sin ella, se escriben. */
+    const SelectorClases = ({ sesiones, valor, onChange, texto, onTexto }) => {
+        if (!sesiones.length) {
+            return (
+                <span className="selector-clases">
+                    <input value={texto} onChange={e => { onTexto(e.target.value); onChange(parsearClases(e.target.value)); }} placeholder="Ej.: 5   ·   3, 4   ·   6-8"/>
+                    <small>{valor.length ? `Quedará como: ${textoClases({ clases: valor })}` : 'Déjelo vacío si el material es para toda la unidad.'}</small>
+                </span>
+            );
+        }
+        const alternar = (n) => onChange(valor.includes(n) ? valor.filter(x => x !== n) : [...valor, n].sort((a, b) => a - b));
+        return (
+            <span className="selector-clases">
+                <span className="selector-clases__chips" role="group" aria-label="Clases">
+                    {sesiones.map((s, i) => (
+                        <button key={i} type="button" className="chip" aria-pressed={valor.includes(i + 1)} onClick={() => alternar(i + 1)} title={s.objetivoClase || ''}>
+                            {valor.includes(i + 1) && <LucideIcon iconName="Check" size={13}/>} Clase {i + 1}
+                        </button>
+                    ))}
+                </span>
+                <small>{valor.length ? <>Elegidas: {textoClases({ clases: valor })} · <button type="button" className="boton-texto" onClick={() => onChange([])}>quitar</button></> : 'Ninguna elegida = toda la unidad. Puede elegir varias.'}</small>
+            </span>
+        );
+    };
+
     const MaterialesDocente = ({ context, user, dbData, setDbData, readOnly, setNotification, foco = null }) => {
         const { cronoKey, unidades } = unidadesDelCurso(dbData, context);
-        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String((unidades[0] || {}).numero || 1), clase: '', nota: '' };
+        const mios = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.asignaturaId === context.asignaturaId && String(m.anio) === String(context.year)
+            && (context.esElectivo ? m.nombreGrupo === context.nombreGrupo : (m.nivel === context.nivel && (context.letrasReales || [context.letra]).includes(m.letra))));
+        // El formulario parte en la unidad del último material subido (o en la primera unidad)
+        const ultimoSubido = mios.slice().sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || '')))[0];
+        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], clasesTxt: '', nota: '', pieModo: 'adjunto' };
+        // Carpetas por unidad: la unidad más reciente arriba, las más antiguas al final
+        const grupos = mios.reduce((acc, m) => { (acc[m.unidad] = acc[m.unidad] || []).push(m); return acc; }, {});
+        const numsUnidades = Object.keys(grupos).map(Number).sort((a, b) => b - a);
         const [form, setForm] = useState(vacio);
         const [archivo, setArchivo] = useState(null);
-        const [avance, setAvance] = useState(null);
+        const [archivoPie, setArchivoPie] = useState(null);
+        const [avance, setAvance] = useState(null); // { etapa, p }
         const [error, setError] = useState('');
         const [abierto, setAbierto] = useState(foco);
+        const [carpetas, setCarpetas] = useState(() => {
+            const f = foco && mios.find(m => m.id === foco);
+            return new Set([numsUnidades[0], f ? f.unidad : null].filter(x => x !== null && x !== undefined));
+        });
         const entradaRef = useRef(null);
-        const reemplazoRef = useRef(null);
+        const entradaPieRef = useRef(null);
         const [reemplazando, setReemplazando] = useState(null);
-        useEffect(() => { if (foco) { setAbierto(foco); setTimeout(() => { const el = document.getElementById('material-' + foco); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); } }, [foco]);
+        const [subiendoPie, setSubiendoPie] = useState(null);
+        useEffect(() => {
+            if (!foco) return;
+            setAbierto(foco);
+            const f = mios.find(m => m.id === foco);
+            if (f) setCarpetas(prev => new Set([...prev, f.unidad]));
+            setTimeout(() => { const el = document.getElementById('material-' + foco); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
+        }, [foco]);
 
-        const mios = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.asignaturaId === context.asignaturaId && String(m.anio) === String(context.year)
-            && (context.esElectivo ? m.nombreGrupo === context.nombreGrupo : (m.nivel === context.nivel && (context.letrasReales || [context.letra]).includes(m.letra))))
-            .sort((a, b) => (a.unidad - b.unidad) || String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
-        const clases = clasesDeUnidad(dbData, context, cronoKey, form.unidad);
+        const sesiones = clasesDeUnidad(dbData, context, cronoKey, form.unidad);
+        const conPie = requierePIE(form.tipo);
+        const nombreUnidad = (n) => { const u = unidades.find(x => Number(x.numero) === Number(n)); return u && u.nombre && u.nombre !== `Unidad ${n}` ? u.nombre : ''; };
+        const alternarCarpeta = (n) => setCarpetas(prev => { const s = new Set(prev); if (s.has(n)) s.delete(n); else s.add(n); return s; });
 
         const guardarMaterial = (m) => setDbData(prev => ({ ...prev, materiales: [...(prev.materiales || []).filter(x => x.id !== m.id), m] }));
 
@@ -18082,22 +18426,35 @@ Responde SOLO con este JSON:
             setError('');
             if (!form.titulo.trim()) { setError('Escriba un nombre para el material.'); return; }
             if (!archivo) { setError('Elija el archivo que quiere subir.'); return; }
+            if (conPie && form.pieModo === 'adjunto' && !archivoPie) { setError('Adjunte el material adaptado por PIE, o elija «Lo subirá el Equipo PIE».'); return; }
+            const pieAhora = archivoPie && (!conPie || form.pieModo === 'adjunto') ? archivoPie : null;
             const base = {
                 id: 'mat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), anio: context.year,
                 docenteId: user.uid, docenteNombre: user.name, docenteEmail: user.email || '', depto: user.depto || '',
                 asignaturaId: context.asignaturaId, asignaturaNombre: context.asignaturaNombre || nombreAsignatura(dbData, context.asignaturaId),
                 nivel: context.nivel, letra: context.letra, esElectivo: !!context.esElectivo, nombreGrupo: context.nombreGrupo || '',
-                unidad: Number(form.unidad) || 1, unidadNombre: ((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).nombre) || '',
-                clase: form.clase ? Number(form.clase) : null, titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
-                estado: 'pendiente', avisoVisto: true, revisiones: [], versiones: [], creado: new Date().toISOString()
+                unidad: Number(form.unidad) || 1, unidadNombre: nombreUnidad(form.unidad),
+                clases: form.clases, clase: form.clases[0] || null, titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
+                requierePie: conPie, pie: null, pieHistorial: [],
+                estado: conPie && !pieAhora ? 'esperaPie' : 'pendiente', avisoVisto: true, revisiones: [], versiones: [], creado: new Date().toISOString()
             };
-            setAvance(0);
+            setAvance({ etapa: 'material', p: 0 });
             try {
-                const v = await subirVersionMaterial(archivo, base, 1, setAvance);
-                guardarMaterial({ ...base, versiones: [v], actualizado: v.fecha });
-                setForm({ ...vacio, unidad: form.unidad }); setArchivo(null);
+                const v = await subirVersionMaterial(archivo, base, 1, p => setAvance({ etapa: 'material', p }));
+                let nuevo = { ...base, versiones: [v], actualizado: v.fecha };
+                if (pieAhora) {
+                    setAvance({ etapa: 'pie', p: 0 });
+                    const a = await subirAdaptacionPIE(pieAhora, nuevo, user, p => setAvance({ etapa: 'pie', p }));
+                    nuevo = { ...nuevo, pie: a };
+                }
+                guardarMaterial(nuevo);
+                setCarpetas(prev => new Set([...prev, nuevo.unidad]));
+                setForm({ ...vacio, unidad: form.unidad, tipo: form.tipo }); setArchivo(null); setArchivoPie(null);
                 if (entradaRef.current) entradaRef.current.value = '';
-                if (setNotification) setNotification({ message: 'Material guardado y enviado a revisión', type: 'success' });
+                if (entradaPieRef.current) entradaPieRef.current.value = '';
+                if (setNotification) setNotification(nuevo.estado === 'esperaPie'
+                    ? { message: 'Material guardado. Se enviará a revisión cuando esté la adaptación PIE.', type: 'success' }
+                    : { message: 'Material guardado y enviado a revisión', type: 'success' });
             } catch (err) { setError('No se pudo subir: ' + (err.message || err)); }
             finally { setAvance(null); }
         };
@@ -18108,10 +18465,22 @@ Responde SOLO con este JSON:
                 const v = await subirVersionMaterial(file, m, (m.versiones || []).length + 1, p => setReemplazando({ id: m.id, avance: p }));
                 // Las versiones anteriores se conservan (sin su texto, para no recargar la base)
                 const anteriores = (m.versiones || []).map(x => ({ ...x, texto: '' }));
-                guardarMaterial({ ...m, versiones: [...anteriores, v], estado: 'pendiente', avisoVisto: true, actualizado: v.fecha });
-                if (setNotification) setNotification({ message: `Versión ${v.n} subida. Quedó de nuevo en revisión.`, type: 'success' });
+                const estado = m.requierePie && !m.pie ? 'esperaPie' : 'pendiente';
+                guardarMaterial({ ...m, versiones: [...anteriores, v], estado, avisoVisto: true, actualizado: v.fecha });
+                if (setNotification) setNotification({ message: estado === 'esperaPie' ? `Versión ${v.n} subida. Falta la adaptación PIE para enviarla a revisión.` : `Versión ${v.n} subida. Quedó de nuevo en revisión.`, type: 'success' });
             } catch (err) { if (setNotification) setNotification({ message: 'No se pudo subir: ' + (err.message || err), type: 'error' }); }
             finally { setReemplazando(null); }
+        };
+
+        const subirPie = async (m, file) => {
+            setSubiendoPie({ id: m.id, avance: 0 });
+            try {
+                const a = await subirAdaptacionPIE(file, m, user, p => setSubiendoPie({ id: m.id, avance: p }));
+                const nuevo = conAdaptacionPIE(m, a);
+                guardarMaterial(nuevo);
+                if (setNotification) setNotification({ message: m.estado === 'esperaPie' ? 'Adaptación PIE subida: el material ya se envió a revisión.' : 'Adaptación PIE guardada.', type: 'success' });
+            } catch (err) { if (setNotification) setNotification({ message: 'No se pudo subir: ' + (err.message || err), type: 'error' }); }
+            finally { setSubiendoPie(null); }
         };
 
         const retirar = (m) => {
@@ -18120,6 +18489,86 @@ Responde SOLO con este JSON:
         };
 
         const solicitudes = (dbData.config && dbData.config.materialesUso || []).filter(x => x.docente === user.name).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+        const botonArchivo = (texto, icono, ocupado, clase, alElegir) => (
+            <label className={clase}>
+                {ocupado !== null ? <>Subiendo {ocupado}%</> : <><LucideIcon iconName={icono} size={15}/> {texto}</>}
+                <input type="file" className="hidden" disabled={ocupado !== null} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) alElegir(f); }}/>
+            </label>
+        );
+
+        const tarjeta = (m) => {
+            const v = ultimaVersion(m);
+            const rev = (m.revisiones || [])[(m.revisiones || []).length - 1];
+            const ia = v.ia && v.iaCompartida ? v.ia : null;
+            const expandido = abierto === m.id;
+            const avPie = subiendoPie && subiendoPie.id === m.id ? subiendoPie.avance : null;
+            const avCorr = reemplazando && reemplazando.id === m.id ? reemplazando.avance : null;
+            return (
+                <article key={m.id} id={'material-' + m.id} className="tarjeta-material" data-estado={m.estado} data-foco={foco === m.id ? 'si' : undefined}>
+                    <div className="tarjeta-material__cabeza">
+                        <div className="min-w-0">
+                            <div className="tarjeta-material__nombre">{m.titulo}</div>
+                            <div className="tarjeta-material__meta">{m.tipo}{textoClases(m) ? ` · ${textoClases(m)}` : ' · Toda la unidad'} · versión {v.n || 1} · {fechaHora(v.fecha)}</div>
+                        </div>
+                        <EstadoMaterial estado={m.estado}/>
+                    </div>
+                    {m.estado === 'esperaPie' && (
+                        <div className="falta-pie">
+                            <div className="falta-pie__titulo"><LucideIcon iconName="HeartHandshake" size={18}/> Falta el material adaptado por PIE</div>
+                            <p>Este {String(m.tipo).toLowerCase()} no se envía a revisión hasta que esté su versión adaptada. Puede subirla usted o el Equipo PIE desde su perfil; apenas esté, se envía sola.</p>
+                        </div>
+                    )}
+                    {m.estado === 'cambios' && rev && (
+                        <div className="cambios-pedidos">
+                            <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre} · {fechaHora(rev.fecha)}</div>
+                            <p className="whitespace-pre-line">{rev.comentario}</p>
+                        </div>
+                    )}
+                    {m.estado === 'aprobado' && rev && rev.comentario && <p className="text-sm text-green-800 mt-2 whitespace-pre-line"><b>{rev.porNombre}:</b> {rev.comentario}</p>}
+                    {m.pie && m.pie.archivo && (
+                        <p className="tarjeta-material__pie"><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación PIE: <a href={m.pie.archivo.url} target="_blank" rel="noopener">{m.pie.archivo.nombreOriginal || 'archivo'}</a> <span>· subió {m.pie.porUid === user.uid ? 'usted' : m.pie.porNombre} · {fechaHora(m.pie.fecha)}</span></p>
+                    )}
+                    <div className="tarjeta-material__acciones">
+                        {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="Eye" size={15}/> Abrir</a>}
+                        <button type="button" className="boton-suave" onClick={() => setAbierto(expandido ? null : m.id)}><LucideIcon iconName="History" size={15}/> {expandido ? 'Ocultar detalle' : `Historial y observaciones (${(m.versiones || []).length})`}</button>
+                        {!readOnly && m.estado === 'cambios' && botonArchivo('Subir versión corregida', 'Upload', avCorr, 'boton-primario boton-primario--alerta', f => subirCorreccion(m, f))}
+                        {!readOnly && m.estado === 'esperaPie' && botonArchivo('Subir adaptación PIE', 'HeartHandshake', avPie, 'boton-primario boton-primario--pie', f => subirPie(m, f))}
+                        {!readOnly && m.pie && m.estado === 'cambios' && botonArchivo('Reemplazar adaptación PIE', 'RefreshCw', avPie, 'boton-suave', f => subirPie(m, f))}
+                        {!readOnly && !m.pie && m.estado !== 'esperaPie' && m.estado !== 'aprobado' && botonArchivo('Agregar adaptación PIE (opcional)', 'HeartHandshake', avPie, 'boton-suave', f => subirPie(m, f))}
+                        {!readOnly && (m.estado === 'pendiente' || m.estado === 'esperaPie') && (m.versiones || []).length === 1 && !(m.revisiones || []).length && <button type="button" className="boton-texto" onClick={() => retirar(m)}>Retirar</button>}
+                    </div>
+                    {expandido && (
+                        <div className="tarjeta-material__detalle">
+                            {ia && (
+                                <details open={m.estado === 'cambios'} className="mb-4">
+                                    <summary className="font-semibold cursor-pointer">Observaciones marcadas en mi documento</summary>
+                                    <div className="revision__doble mt-3">
+                                        <div className="revision__doc"><TextoMarcado texto={v.texto} ia={ia}/></div>
+                                        <div className="revision__panel"><InformeIA ia={{ ...ia, __ubicadas: ubicarMarcas(v.texto, ia).map(x => x.id) }} onVer={irAMarca} compacto/></div>
+                                    </div>
+                                </details>
+                            )}
+                            <h4 className="font-semibold text-slate-800 mb-2">Versiones</h4>
+                            <ol className="versiones">
+                                {(m.versiones || []).slice().reverse().map(x => {
+                                    const revs = (m.revisiones || []).filter(r => r.version === x.n);
+                                    return (
+                                        <li key={x.n}>
+                                            <div className="flex flex-wrap items-center gap-2"><strong>Versión {x.n}</strong><span className="text-xs text-slate-600">{fechaHora(x.fecha)}</span>{x.archivo && <a className="text-sm text-blue-700 underline" href={x.archivo.url} target="_blank" rel="noopener">{x.archivo.nombreOriginal || 'archivo'}</a>}</div>
+                                            {revs.map((r, i) => <p key={i} className="text-sm mt-1"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · {fechaHora(r.fecha)}{r.comentario ? <span className="block whitespace-pre-line text-slate-700 mt-1">{r.comentario}</span> : null}</p>)}
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                            {(m.pieHistorial || []).length > 0 && (
+                                <p className="text-xs text-slate-600 mt-2">Adaptaciones PIE anteriores: {(m.pieHistorial || []).map((a, i) => <a key={i} className="text-blue-700 underline mr-2" href={a.archivo && a.archivo.url} target="_blank" rel="noopener">{fechaHora(a.fecha)}</a>)}</p>
+                            )}
+                        </div>
+                    )}
+                </article>
+            );
+        };
 
         return (
             <div className="materiales space-y-6 animate-fade-in">
@@ -18131,28 +18580,42 @@ Responde SOLO con este JSON:
                             <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
                             <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
                             <label className="campo"><span>Unidad</span>
-                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clase: '' })}>
+                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clases: [], clasesTxt: '' })}>
                                     {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 50)}` : ''}</option>)}
                                 </select>
                             </label>
-                            <label className="campo"><span>N° de clase <em>(opcional)</em></span>
-                                {clases.length ? (
-                                    <select value={form.clase} onChange={e => setForm({ ...form, clase: e.target.value })}>
-                                        <option value="">Toda la unidad</option>
-                                        {clases.map((s, i) => <option key={i} value={i + 1}>Clase {i + 1}{s.objetivoClase ? ` · ${String(s.objetivoClase).slice(0, 45)}` : ''}</option>)}
-                                    </select>
-                                ) : <input type="number" min="1" max="80" value={form.clase} onChange={e => setForm({ ...form, clase: e.target.value })} placeholder="Ej.: 5"/>}
-                            </label>
+                            <div className="campo campo--ancho"><span>Clase o clases <em>(opcional)</em></span>
+                                <SelectorClases sesiones={sesiones} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} texto={form.clasesTxt} onTexto={t => setForm(f => ({ ...f, clasesTxt: t }))}/>
+                            </div>
                             <label className="campo campo--ancho"><span>Comentario para quien revisa <em>(opcional)</em></span><input value={form.nota} onChange={e => setForm({ ...form, nota: e.target.value })} placeholder="Ej.: es la prueba de cierre de la unidad"/></label>
                             <label className="campo campo--ancho materiales__archivo">
                                 <span>Archivo (PDF o Word para que la IA pueda leerlo)</span>
                                 <input ref={entradaRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivo(e.target.files && e.target.files[0])}/>
                             </label>
+                            <fieldset className="campo campo--ancho bloque-pie" data-obligatorio={conPie ? 'si' : undefined}>
+                                <legend><LucideIcon iconName="HeartHandshake" size={17}/> Material adaptado por PIE {conPie ? <b className="bloque-pie__obligatorio">obligatorio</b> : <em>(opcional)</em>}</legend>
+                                {conPie ? (
+                                    <>
+                                        <p className="bloque-pie__ayuda">Los instrumentos de evaluación y las guías de trabajo van con su versión adaptada. El material no se envía a revisión hasta que estén los dos.</p>
+                                        <div className="bloque-pie__opciones" role="radiogroup">
+                                            <label><input type="radio" name="pieModo" checked={form.pieModo === 'adjunto'} onChange={() => setForm({ ...form, pieModo: 'adjunto' })}/> Lo adjunto ahora</label>
+                                            <label><input type="radio" name="pieModo" checked={form.pieModo === 'equipo'} onChange={() => setForm({ ...form, pieModo: 'equipo' })}/> Lo subirá el Equipo PIE</label>
+                                        </div>
+                                        {form.pieModo === 'adjunto'
+                                            ? <input ref={entradaPieRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivoPie(e.target.files && e.target.files[0])}/>
+                                            : <p className="bloque-pie__nota">El Equipo PIE lo verá en «Materiales por adaptar». Usted verá el aviso hasta que esté listo.</p>}
+                                    </>
+                                ) : (
+                                    <input ref={entradaPieRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivoPie(e.target.files && e.target.files[0])}/>
+                                )}
+                            </fieldset>
                         </div>
                         {error && <p className="text-sm text-red-700 mt-2" role="alert">{error}</p>}
                         <div className="mt-4 flex items-center gap-3 flex-wrap">
                             <button type="submit" className="boton-primario" disabled={avance !== null}>
-                                {avance !== null ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Subiendo {avance}%</> : <><LucideIcon iconName="Send" size={16}/> Subir y enviar a revisión</>}
+                                {avance !== null
+                                    ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> {avance.etapa === 'pie' ? 'Subiendo adaptación PIE' : 'Subiendo material'} {avance.p}%</>
+                                    : <><LucideIcon iconName="Send" size={16}/> {conPie && form.pieModo === 'equipo' ? 'Guardar (se envía cuando PIE lo adapte)' : 'Subir y enviar a revisión'}</>}
                             </button>
                         </div>
                     </form>
@@ -18161,65 +18624,31 @@ Responde SOLO con este JSON:
                 <section className="panel">
                     <h3 className="materiales__titulo"><LucideIcon iconName="Library" size={22}/> Mis materiales de este curso</h3>
                     {!mios.length && <p className="text-sm text-slate-600">Aún no ha subido materiales para este curso.</p>}
-                    <div className="materiales__lista">
-                        {mios.map(m => {
-                            const v = ultimaVersion(m);
-                            const rev = (m.revisiones || [])[(m.revisiones || []).length - 1];
-                            const ia = v.ia && v.iaCompartida ? v.ia : null;
-                            const expandido = abierto === m.id;
+                    <div className="carpetas">
+                        {numsUnidades.map((n, idx) => {
+                            const lista = grupos[n].slice().sort((a, b) => String(b.actualizado || b.creado || '').localeCompare(String(a.actualizado || a.creado || '')));
+                            const abierta = carpetas.has(n);
+                            const cuenta = (e) => lista.filter(m => m.estado === e).length;
+                            const nombre = nombreUnidad(n) || (lista[0] && lista[0].unidadNombre !== `Unidad ${n}` ? lista[0].unidadNombre : '');
                             return (
-                                <article key={m.id} id={'material-' + m.id} className="tarjeta-material" data-estado={m.estado} data-foco={foco === m.id ? 'si' : undefined}>
-                                    <div className="tarjeta-material__cabeza">
-                                        <div className="min-w-0">
-                                            <div className="tarjeta-material__nombre">{m.titulo}</div>
-                                            <div className="tarjeta-material__meta">{m.tipo} · Unidad {m.unidad}{m.clase ? ` · Clase ${m.clase}` : ''} · versión {v.n || 1} · {fechaHora(v.fecha)}</div>
-                                        </div>
-                                        <EstadoMaterial estado={m.estado}/>
-                                    </div>
-                                    {m.estado === 'cambios' && rev && (
-                                        <div className="cambios-pedidos">
-                                            <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre} · {fechaHora(rev.fecha)}</div>
-                                            <p className="whitespace-pre-line">{rev.comentario}</p>
-                                        </div>
-                                    )}
-                                    {m.estado === 'aprobado' && rev && rev.comentario && <p className="text-sm text-green-800 mt-2 whitespace-pre-line"><b>{rev.porNombre}:</b> {rev.comentario}</p>}
-                                    <div className="tarjeta-material__acciones">
-                                        {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="Eye" size={15}/> Abrir</a>}
-                                        <button type="button" className="boton-suave" onClick={() => setAbierto(expandido ? null : m.id)}><LucideIcon iconName="History" size={15}/> {expandido ? 'Ocultar detalle' : `Historial y observaciones (${(m.versiones || []).length})`}</button>
-                                        {!readOnly && m.estado === 'cambios' && (
-                                            <label className="boton-primario boton-primario--alerta">
-                                                {reemplazando && reemplazando.id === m.id ? <>Subiendo {reemplazando.avance}%</> : <><LucideIcon iconName="Upload" size={15}/> Subir versión corregida</>}
-                                                <input type="file" className="hidden" disabled={!!reemplazando} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) subirCorreccion(m, f); }}/>
-                                            </label>
-                                        )}
-                                        {!readOnly && m.estado === 'pendiente' && (m.versiones || []).length === 1 && !(m.revisiones || []).length && <button type="button" className="boton-texto" onClick={() => retirar(m)}>Retirar</button>}
-                                    </div>
-                                    {expandido && (
-                                        <div className="tarjeta-material__detalle">
-                                            {ia && (
-                                                <details open={m.estado === 'cambios'} className="mb-4">
-                                                    <summary className="font-semibold cursor-pointer">Observaciones marcadas en mi documento</summary>
-                                                    <div className="revision__doble mt-3">
-                                                        <div className="revision__doc"><TextoMarcado texto={v.texto} ia={ia}/></div>
-                                                        <div className="revision__panel"><InformeIA ia={{ ...ia, __ubicadas: ubicarMarcas(v.texto, ia).map(x => x.id) }} onVer={irAMarca} compacto/></div>
-                                                    </div>
-                                                </details>
-                                            )}
-                                            <h4 className="font-semibold text-slate-800 mb-2">Versiones</h4>
-                                            <ol className="versiones">
-                                                {(m.versiones || []).slice().reverse().map(x => {
-                                                    const revs = (m.revisiones || []).filter(r => r.version === x.n);
-                                                    return (
-                                                        <li key={x.n}>
-                                                            <div className="flex flex-wrap items-center gap-2"><strong>Versión {x.n}</strong><span className="text-xs text-slate-600">{fechaHora(x.fecha)}</span>{x.archivo && <a className="text-sm text-blue-700 underline" href={x.archivo.url} target="_blank" rel="noopener">{x.archivo.nombreOriginal || 'archivo'}</a>}</div>
-                                                            {revs.map((r, i) => <p key={i} className="text-sm mt-1"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · {fechaHora(r.fecha)}{r.comentario ? <span className="block whitespace-pre-line text-slate-700 mt-1">{r.comentario}</span> : null}</p>)}
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ol>
-                                        </div>
-                                    )}
-                                </article>
+                                <div key={n} className="carpeta" data-abierta={abierta ? 'si' : undefined}>
+                                    <button type="button" className="carpeta__cabeza" aria-expanded={abierta} onClick={() => alternarCarpeta(n)}>
+                                        <span className="carpeta__icono" aria-hidden="true"><LucideIcon iconName={abierta ? 'FolderOpen' : 'Folder'} size={26}/></span>
+                                        <span className="carpeta__texto">
+                                            <span className="carpeta__nombre">Unidad {n}{idx === 0 && numsUnidades.length > 1 && <span className="carpeta__reciente">Más reciente</span>}</span>
+                                            {nombre && <span className="carpeta__sub">{nombre}</span>}
+                                        </span>
+                                        <span className="carpeta__resumen">
+                                            <span className="carpeta__chip">{lista.length} material{lista.length === 1 ? '' : 'es'}</span>
+                                            {cuenta('cambios') > 0 && <span className="carpeta__chip" data-tono="cambios">{cuenta('cambios')} con cambios</span>}
+                                            {cuenta('esperaPie') > 0 && <span className="carpeta__chip" data-tono="pie">{cuenta('esperaPie')} falta PIE</span>}
+                                            {cuenta('pendiente') > 0 && <span className="carpeta__chip" data-tono="pendiente">{cuenta('pendiente')} en revisión</span>}
+                                            {cuenta('aprobado') > 0 && <span className="carpeta__chip" data-tono="ok">{cuenta('aprobado')} aprobado{cuenta('aprobado') === 1 ? '' : 's'}</span>}
+                                        </span>
+                                        <LucideIcon iconName="ChevronDown" size={18} className="carpeta__flecha"/>
+                                    </button>
+                                    {abierta && <div className="carpeta__contenido materiales__lista">{lista.map(tarjeta)}</div>}
+                                </div>
                             );
                         })}
                     </div>
@@ -18242,7 +18671,7 @@ Responde SOLO con este JSON:
         const cursos = agruparAsignaciones(dbData, user.uid, anio);
         const mios = (dbData.materiales || []).filter(m => m.docenteId === user.uid && String(m.anio) === String(anio));
         const deCurso = (c) => mios.filter(m => m.asignaturaId === c.asignaturaId && (c.esElectivo ? m.nombreGrupo === c.nombreGrupo : m.nivel === c.nivel && (c.letrasAgrupadas || [c.letra]).includes(m.letra)));
-        const inicial = (cursos.find(c => deCurso(c).some(m => m.estado === 'cambios')) || cursos[0] || {}).id || '';
+        const inicial = (cursos.find(c => deCurso(c).some(m => m.estado === 'cambios' || m.estado === 'esperaPie')) || cursos[0] || {}).id || '';
         const [cursoId, setCursoId] = useState(inicial);
         const [foco, setFoco] = useState(null);
         useDestino(d => {
@@ -18256,19 +18685,19 @@ Responde SOLO con este JSON:
             <div className="space-y-5 animate-fade-in">
                 <div>
                     <h2 className="text-3xl font-extrabold text-slate-900">Mis materiales</h2>
-                    <p className="text-slate-600 mt-1">Suba sus instrumentos, guías y materiales por unidad. Coordinación y UTP los revisan aquí mismo.</p>
+                    <p className="text-slate-600 mt-1">Suba sus instrumentos, guías y materiales por unidad. Quedan ordenados en carpetas, de la unidad más reciente a la más antigua.</p>
                 </div>
                 {!cursos.length ? <p className="panel text-sm">Aún no tiene cursos asignados en {anio}.</p> : (
                     <>
                         <div className="selector-cursos" role="tablist" aria-label="Curso">
                             {cursos.map(c => {
                                 const lista = deCurso(c);
-                                const cambios = lista.filter(m => m.estado === 'cambios').length;
+                                const atencion = lista.filter(m => m.estado === 'cambios' || m.estado === 'esperaPie').length;
                                 return (
                                     <button key={c.id} type="button" role="tab" aria-selected={c.id === cursoId} className="selector-cursos__item" onClick={() => { setCursoId(c.id); setFoco(null); }}>
                                         <span className="block font-semibold">{nombreAsignatura(dbData, c.asignaturaId)}</span>
                                         <span className="block text-xs">{textoCurso(c)} · {lista.length} material(es)</span>
-                                        {cambios > 0 && <span className="contador-alerta" title="Requieren cambios">{cambios}</span>}
+                                        {atencion > 0 && <span className="contador-alerta" title="Requieren cambios o adaptación PIE">{atencion}</span>}
                                     </button>
                                 );
                             })}
@@ -18280,34 +18709,139 @@ Responde SOLO con este JSON:
         );
     };
 
-    /** Ventana al entrar: si a un material le pidieron cambios, el docente lo sabe de inmediato. */
+    /** Ventana al entrar: cambios pedidos y materiales que esperan su adaptación PIE. */
     const AvisoCambiosMaterial = ({ user, dbData, setDbData }) => {
         const [cerrado, setCerrado] = useState(false);
+        // El recordatorio PIE es para lo que quedó pendiente de antes (al entrar), no para lo que se acaba de subir
+        const [inicioSesion] = useState(() => new Date().toISOString());
         const lista = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'cambios' && !m.avisoVisto);
-        if (cerrado || !lista.length) return null;
-        const marcarVistos = () => setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => lista.some(x => x.id === m.id) ? { ...m, avisoVisto: true } : m) }));
+        const faltaPie = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'esperaPie' && String(m.creado || '') < inicioSesion);
+        if (cerrado || (!lista.length && !faltaPie.length)) return null;
+        const marcarVistos = () => { if (lista.length) setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => lista.some(x => x.id === m.id) ? { ...m, avisoVisto: true } : m) })); };
         const ver = (m) => { marcarVistos(); setCerrado(true); irA({ view: 'mismateriales', materialId: m.id }); };
+        const titulo = lista.length
+            ? (lista.length === 1 ? 'Hay que hacer ajustes a un material' : `Hay que hacer ajustes a ${lista.length} materiales`)
+            : (faltaPie.length === 1 ? 'Un material espera su adaptación PIE' : `${faltaPie.length} materiales esperan su adaptación PIE`);
         return ReactDOM.createPortal(
             <div className="modal-overlay" style={{ zIndex: 92 }}>
                 <div className="aviso-cambios" role="alertdialog" aria-modal="true" aria-labelledby="aviso-cambios-titulo">
-                    <div className="aviso-cambios__icono"><LucideIcon iconName="MessageSquareWarning" size={30}/></div>
-                    <h3 id="aviso-cambios-titulo">{lista.length === 1 ? 'Hay que hacer ajustes a un material' : `Hay que hacer ajustes a ${lista.length} materiales`}</h3>
-                    <p>Coordinación o UTP revisó su material y pidió cambios. Puede ver qué hay que ajustar y subir la versión corregida en el mismo lugar.</p>
-                    <ul>
-                        {lista.slice(0, 4).map(m => {
-                            const rev = (m.revisiones || [])[(m.revisiones || []).length - 1] || {};
-                            return (
-                                <li key={m.id}>
-                                    <div className="min-w-0"><strong>{m.titulo}</strong><span>{m.asignaturaNombre} · {cursoDeMaterial(m)} · Unidad {m.unidad} · pidió {rev.porNombre || 'UTP'}</span></div>
-                                    <button type="button" className="boton-primario" onClick={() => ver(m)}>Ver los cambios</button>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    <div className="aviso-cambios__icono" data-tono={lista.length ? undefined : 'pie'}><LucideIcon iconName={lista.length ? 'MessageSquareWarning' : 'HeartHandshake'} size={30}/></div>
+                    <h3 id="aviso-cambios-titulo">{titulo}</h3>
+                    {lista.length > 0 && <p>Coordinación o UTP revisó su material y pidió cambios. Puede ver qué hay que ajustar y subir la versión corregida en el mismo lugar.</p>}
+                    {lista.length > 0 && (
+                        <ul>
+                            {lista.slice(0, 4).map(m => {
+                                const rev = (m.revisiones || [])[(m.revisiones || []).length - 1] || {};
+                                return (
+                                    <li key={m.id}>
+                                        <div className="min-w-0"><strong>{m.titulo}</strong><span>{m.asignaturaNombre} · {cursoDeMaterial(m)} · Unidad {m.unidad} · pidió {rev.porNombre || 'UTP'}</span></div>
+                                        <button type="button" className="boton-primario" onClick={() => ver(m)}>Ver los cambios</button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                    {faltaPie.length > 0 && (
+                        <>
+                            <p className={lista.length ? 'mt-4' : ''}><b>Recuerde:</b> {faltaPie.length === 1 ? 'este material no se ha enviado' : 'estos materiales no se han enviado'} a revisión porque falta la versión adaptada por PIE. Puede subirla usted o esperar al Equipo PIE.</p>
+                            <ul>
+                                {faltaPie.slice(0, 4).map(m => (
+                                    <li key={m.id} data-tono="pie">
+                                        <div className="min-w-0"><strong>{m.titulo}</strong><span>{m.tipo} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · Unidad {m.unidad}</span></div>
+                                        <button type="button" className="boton-suave" onClick={() => ver(m)}>Ir al material</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
                     <button type="button" className="boton-texto mt-2" onClick={() => setCerrado(true)}>Recordármelo más tarde</button>
                 </div>
             </div>,
             document.body
+        );
+    };
+
+    // ---------- Equipo PIE: materiales por adaptar ----------
+    /** Materiales que le tocan a una persona del Equipo PIE (si tiene niveles asignados, solo esos). */
+    const materialesParaPIE = (dbData, u) => {
+        const niveles = Array.isArray(u && u.niveles) ? u.niveles.filter(Boolean) : [];
+        return (dbData.materiales || []).filter(m => (m.requierePie || m.pie || m.estado === 'esperaPie')
+            && (!niveles.length || m.esElectivo || niveles.includes(m.nivel)));
+    };
+    const MaterialesPIE = ({ user, dbData, setDbData, setNotification }) => {
+        const [filtro, setFiltro] = useState('falta');
+        const [busca, setBusca] = useState('');
+        const [subiendo, setSubiendo] = useState(null);
+        const todos = materialesParaPIE(dbData, user);
+        const grupos = {
+            falta: todos.filter(m => m.estado === 'esperaPie'),
+            cambios: todos.filter(m => m.estado === 'cambios' && m.pie),
+            listos: todos.filter(m => m.pie && m.estado !== 'cambios')
+        };
+        const lista = (grupos[filtro] || [])
+            .filter(m => { const q = busca.trim().toLowerCase(); return !q || [m.titulo, m.docenteNombre, m.asignaturaNombre, cursoDeMaterial(m)].join(' ').toLowerCase().includes(q); })
+            .sort((a, b) => filtro === 'falta' ? String(a.creado || '').localeCompare(String(b.creado || '')) : String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
+        const subir = async (m, file) => {
+            setSubiendo({ id: m.id, avance: 0 });
+            try {
+                const a = await subirAdaptacionPIE(file, m, user, p => setSubiendo({ id: m.id, avance: p }));
+                setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(x => x.id === m.id ? conAdaptacionPIE(x, a) : x) }));
+                setNotification({ message: m.estado === 'esperaPie' ? `Adaptación subida. «${m.titulo}» ya se envió a revisión.` : 'Adaptación PIE reemplazada.', type: 'success' });
+            } catch (err) { setNotification({ message: 'No se pudo subir: ' + (err.message || err), type: 'error' }); }
+            finally { setSubiendo(null); }
+        };
+        return (
+            <div className="space-y-5 animate-fade-in">
+                <div>
+                    <h2 className="text-3xl font-extrabold text-slate-900">Materiales por adaptar</h2>
+                    <p className="text-slate-600 mt-1">Instrumentos de evaluación y guías de trabajo que esperan su versión adaptada. Apenas suba la adaptación, el material se envía a revisión.{Array.isArray(user.niveles) && user.niveles.length ? ` Se muestran sus niveles: ${user.niveles.join(', ')}.` : ''}</p>
+                </div>
+                <div className="bandeja__filtros">
+                    {[['falta', 'Por adaptar'], ['cambios', 'Con cambios solicitados'], ['listos', 'Adaptados']].map(([id, t]) => (
+                        <button key={id} type="button" className="bandeja__filtro" aria-pressed={filtro === id} data-alerta={id === 'falta' && grupos.falta.length > 0 ? 'si' : undefined} onClick={() => setFiltro(id)}>
+                            {t} <span className="cifra">{grupos[id].length}</span>
+                        </button>
+                    ))}
+                    <input className="bandeja__buscar" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar docente, asignatura o material…" aria-label="Buscar"/>
+                </div>
+                {!lista.length && <p className="panel text-sm text-slate-600">{filtro === 'falta' ? '¡Al día! No hay materiales esperando adaptación.' : 'No hay materiales en esta vista.'}</p>}
+                <div className="materiales__lista">
+                    {lista.map(m => {
+                        const v = ultimaVersion(m);
+                        const rev = (m.revisiones || [])[(m.revisiones || []).length - 1];
+                        const av = subiendo && subiendo.id === m.id ? subiendo.avance : null;
+                        return (
+                            <article key={m.id} className="tarjeta-material" data-estado={m.estado}>
+                                <div className="tarjeta-material__cabeza">
+                                    <div className="min-w-0">
+                                        <div className="tarjeta-material__nombre">{m.titulo}</div>
+                                        <div className="tarjeta-material__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYClases(m)}</div>
+                                        <div className="tarjeta-material__meta">{m.tipo} · subido {fechaHora(m.creado || v.fecha)}{m.nota ? ` · Nota: ${m.nota}` : ''}</div>
+                                    </div>
+                                    <EstadoMaterial estado={m.estado}/>
+                                </div>
+                                {m.estado === 'cambios' && rev && (
+                                    <div className="cambios-pedidos">
+                                        <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre}</div>
+                                        <p className="whitespace-pre-line">{rev.comentario}</p>
+                                    </div>
+                                )}
+                                {m.pie && m.pie.archivo && <p className="tarjeta-material__pie"><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación actual: <a href={m.pie.archivo.url} target="_blank" rel="noopener">{m.pie.archivo.nombreOriginal || 'archivo'}</a> <span>· {m.pie.porNombre} · {fechaHora(m.pie.fecha)}</span></p>}
+                                <div className="tarjeta-material__acciones">
+                                    {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="Eye" size={15}/> Ver material original</a>}
+                                    {v.archivo && <a className="boton-suave" href={enlaceDescarga(v.archivo)} target="_blank" rel="noopener"><LucideIcon iconName="Download" size={15}/> Descargar</a>}
+                                    {(m.estado === 'esperaPie' || m.estado === 'cambios') && (
+                                        <label className="boton-primario boton-primario--pie">
+                                            {av !== null ? <>Subiendo {av}%</> : <><LucideIcon iconName="Upload" size={15}/> {m.pie ? 'Subir nueva adaptación' : 'Subir adaptación PIE'}</>}
+                                            <input type="file" className="hidden" disabled={av !== null} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) subir(m, f); }}/>
+                                        </label>
+                                    )}
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            </div>
         );
     };
 
@@ -18352,7 +18886,7 @@ Responde SOLO con este JSON:
                     <p className="text-slate-600 mt-1">{user.role === ROLES.COORDINADOR ? `Materiales de los docentes de ${user.depto || 'su departamento'}.` : 'Materiales subidos por los docentes.'} Ábralos para ver el documento, analizarlo con IA y responder.</p>
                 </div>
                 <div className="bandeja__filtros">
-                    {[['pendiente', 'Por revisar'], ['cambios', 'Esperando corrección'], ['aprobado', 'Aprobados'], ['todos', 'Todos']].map(([id, t]) => (
+                    {[['pendiente', 'Por revisar'], ['cambios', 'Esperando corrección'], ['esperaPie', 'Esperan adaptación PIE'], ['aprobado', 'Aprobados'], ['todos', 'Todos']].map(([id, t]) => (
                         <button key={id} type="button" className="bandeja__filtro" aria-pressed={filtro === id} data-alerta={id === 'pendiente' && cuenta('pendiente') > 0 ? 'si' : undefined} onClick={() => setFiltro(id)}>
                             {t} <span className="cifra">{id === 'todos' ? todos.length : cuenta(id)}</span>
                         </button>
@@ -18371,8 +18905,8 @@ Responde SOLO con este JSON:
                                 <span className="bandeja__avatar" aria-hidden="true">{String(m.docenteNombre || '?').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()}</span>
                                 <span className="min-w-0 flex-1">
                                     <span className="bandeja__nombre">{m.titulo}{(v.n || 1) > 1 && m.estado === 'pendiente' && <span className="etiqueta-version">Corregido · v{v.n}</span>}</span>
-                                    <span className="bandeja__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · U{m.unidad}{m.clase ? ` · Clase ${m.clase}` : ''}</span>
-                                    <span className="bandeja__meta">{m.tipo} · {fechaHora(v.fecha)}</span>
+                                    <span className="bandeja__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYClases(m)}</span>
+                                    <span className="bandeja__meta">{m.tipo} · {fechaHora(v.fecha)}{m.pie ? <span className="etiqueta-pie"><LucideIcon iconName="HeartHandshake" size={12}/> con adaptación PIE</span> : null}</span>
                                 </span>
                                 <EstadoMaterial estado={m.estado}/>
                             </button>
@@ -18400,7 +18934,20 @@ Responde SOLO con este JSON:
         const [enviarCorreo, setEnviarCorreo] = useState(true);
         const [guardando, setGuardando] = useState(false);
         useEffect(() => { setIa(v.ia || null); setVista(v.ia ? 'texto' : 'documento'); }, [nVer]);
-        useEffect(() => { const f = (e) => { if (e.key === 'Escape' && !guardando) onCerrar(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [guardando]);
+        // La revisión ocupa su propia «página»: la flecha Atrás del navegador vuelve a la bandeja
+        const cerrarRef = useRef(onCerrar);
+        cerrarRef.current = onCerrar;
+        useEffect(() => {
+            window.history.pushState({ marinaRevision: material.id }, '');
+            const alVolver = () => cerrarRef.current();
+            window.addEventListener('popstate', alVolver);
+            return () => window.removeEventListener('popstate', alVolver);
+        }, []);
+        const cerrar = () => {
+            if (window.history.state && window.history.state.marinaRevision === material.id) window.history.back();
+            else onCerrar();
+        };
+        useEffect(() => { const f = (e) => { if (e.key === 'Escape' && !guardando) cerrar(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [guardando]);
         const texto = v.texto || textoManual;
         const ubicadas = ia ? ubicarMarcas(texto, ia).map(x => x.id) : [];
         const agregar = (t) => setComentario(c => (c.trim() ? c.trim() + '\n' : '') + '• ' + t);
@@ -18444,15 +18991,20 @@ Responde SOLO con este JSON:
             }
             setNotification({ message: (decision === 'aprobado' ? 'Material aprobado' : 'Cambios solicitados al docente') + avisoCorreo, type: avisoCorreo.startsWith(' (') ? 'error' : 'success' });
             setGuardando(false);
-            onCerrar();
+            cerrar();
         };
 
         return ReactDOM.createPortal(
             <div className="revision" role="dialog" aria-modal="true" aria-labelledby="revision-titulo">
+                <div className="revision__migas">
+                    <button type="button" className="revision__volver" onClick={cerrar} disabled={guardando}><LucideIcon iconName="ArrowLeft" size={18}/> Volver a la bandeja</button>
+                    <span className="revision__ruta" aria-label="Ubicación">Revisión de materiales <LucideIcon iconName="ChevronRight" size={14}/> <b>Revisando: {material.titulo}</b></span>
+                    <span className="revision__ayuda-volver">También puede usar la flecha Atrás del navegador o la tecla Esc.</span>
+                </div>
                 <header className="revision__barra">
                     <div className="min-w-0">
                         <h3 id="revision-titulo" className="revision__titulo">{material.titulo} <EstadoMaterial estado={material.estado}/></h3>
-                        <p className="revision__meta">{material.docenteNombre} · {material.asignaturaNombre} · {cursoDeMaterial(material)} · Unidad {material.unidad}{material.unidadNombre ? ` (${material.unidadNombre})` : ''}{material.clase ? ` · Clase ${material.clase}` : ''} · {material.tipo}</p>
+                        <p className="revision__meta">{material.docenteNombre} · {material.asignaturaNombre} · {cursoDeMaterial(material)} · Unidad {material.unidad}{material.unidadNombre ? ` (${material.unidadNombre})` : ''}{textoClases(material) ? ` · ${textoClases(material)}` : ''} · {material.tipo}</p>
                         {material.nota && <p className="revision__meta"><b>Nota del docente:</b> {material.nota}</p>}
                     </div>
                     <div className="revision__herramientas">
@@ -18461,18 +19013,24 @@ Responde SOLO con este JSON:
                                 {versiones.map(x => <option key={x.n} value={x.n}>Versión {x.n}{x.n === versiones.length ? ' (actual)' : ''}</option>)}
                             </select>
                         )}
-                        {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="ExternalLink" size={15}/> Abrir en Drive</a>}
+                        {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener" title="Se abre en una pestaña nueva"><LucideIcon iconName="ExternalLink" size={15}/> Abrir en pestaña nueva</a>}
                         {v.archivo && <a className="boton-suave" href={enlaceDescarga(v.archivo)} target="_blank" rel="noopener"><LucideIcon iconName="Download" size={15}/> Descargar</a>}
-                        <button type="button" className="boton-icono-claro" onClick={onCerrar} aria-label="Cerrar"><LucideIcon iconName="X" size={22}/></button>
+                        <button type="button" className="boton-icono-claro" onClick={cerrar} aria-label="Cerrar y volver a la bandeja" title="Cerrar y volver a la bandeja"><LucideIcon iconName="X" size={22}/></button>
                     </div>
                 </header>
                 <div className="revision__doble">
                     <section className="revision__doc" aria-label="Documento">
                         <div className="revision__pestanas" role="tablist">
                             <button type="button" role="tab" aria-selected={vista === 'documento'} onClick={() => setVista('documento')}><LucideIcon iconName="FileText" size={15}/> Documento original</button>
+                            {material.pie && material.pie.archivo && <button type="button" role="tab" aria-selected={vista === 'pie'} onClick={() => setVista('pie')}><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación PIE</button>}
                             <button type="button" role="tab" aria-selected={vista === 'texto'} onClick={() => setVista('texto')}><LucideIcon iconName="Highlighter" size={15}/> Texto {ia ? `con marcas de IA (${ubicadas.length})` : ''}</button>
                         </div>
-                        {vista === 'documento' ? (
+                        {vista === 'pie' && material.pie ? (
+                            <>
+                                <p className="revision__pie-info"><LucideIcon iconName="HeartHandshake" size={15}/> Subida por {material.pie.porNombre} · {fechaHora(material.pie.fecha)} · <a href={material.pie.archivo.url} target="_blank" rel="noopener">Abrir en pestaña nueva</a> · <a href={enlaceDescarga(material.pie.archivo)} target="_blank" rel="noopener">Descargar</a></p>
+                                <iframe className="revision__visor" src={enlaceVista(material.pie.archivo)} title="Adaptación PIE" allow="autoplay"></iframe>
+                            </>
+                        ) : vista === 'documento' ? (
                             enlaceVista(v.archivo) ? <iframe className="revision__visor" src={enlaceVista(v.archivo)} title="Documento" allow="autoplay"></iframe> : <p className="p-4 text-sm">Sin archivo.</p>
                         ) : (
                             <div className="revision__texto">
@@ -18498,7 +19056,9 @@ Responde SOLO con este JSON:
                             {errorIA && <p className="text-sm text-red-700 mt-2" role="alert">{errorIA}</p>}
                             {ia && <InformeIA ia={{ ...ia, __ubicadas: ubicadas }} onVer={verMarca} onAgregar={agregar}/>}
                         </div>
-                        {esUltima ? (
+                        {material.estado === 'esperaPie' ? (
+                            <p className="falta-pie m-3"><LucideIcon iconName="HeartHandshake" size={16}/> Aún falta la versión adaptada por PIE. El material llegará a «Por revisar» apenas esté; puede mirarlo, pero todavía no se aprueba ni se piden cambios.</p>
+                        ) : esUltima ? (
                             <div className="revision__respuesta">
                                 <label className="campo campo--ancho">
                                     <span>Retroalimentación para {String(material.docenteNombre || '').split(' ')[0]}</span>
@@ -18548,10 +19108,36 @@ Responde SOLO con este JSON:
             try { const r = await consultarServidor({ accion: 'analizarIA', sistema: 'Responde solo JSON.', usuario: 'Devuelve {"ok":true}' }); setMsg(`La IA respondió bien (${r.proveedor} · ${r.modelo}).`); }
             catch (e) { setMsg(e.message); } finally { setOcupado(false); }
         };
-        const Marca = ({ ok }) => <span className={ok ? 'text-green-700 font-semibold' : 'text-slate-500'}>{ok ? '✓ configurada' : 'sin clave'}</span>;
+        const eliminar = async (cual, nombre) => {
+            if (!window.confirm(`¿Eliminar la clave de ${nombre} guardada en el servidor? La IA dejará de usarla hasta que pegue una nueva.`)) return;
+            setOcupado(true); setMsg('');
+            try { const r = await consultarServidor({ accion: 'guardarClavesIA', gemini: cual === 'gemini' ? '-' : '', groq: cual === 'groq' ? '-' : '' }); setEstado(r); setMsg(`Clave de ${nombre} eliminada.`); }
+            catch (e) { setMsg(e.message); } finally { setOcupado(false); }
+        };
+        const fechaClave = (iso) => { if (!iso) return ''; try { return new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+        const claves = [
+            { id: 'gemini', nombre: 'Gemini', detalle: 'Google AI Studio · principal' },
+            { id: 'groq', nombre: 'Groq', detalle: 'respaldo si Gemini está ocupado' }
+        ];
         return (
             <div className="space-y-3">
-                {estado && <p className="text-sm">Gemini: <Marca ok={estado.gemini}/> · Groq (respaldo): <Marca ok={estado.groq}/></p>}
+                {estado && (
+                    <ul className="claves-ia" aria-label="Claves guardadas en el servidor">
+                        {claves.map(c => {
+                            const ok = !!estado[c.id];
+                            return (
+                                <li key={c.id} className="claves-ia__item" data-estado={ok ? 'ok' : 'falta'}>
+                                    <span className="claves-ia__icono" aria-hidden="true"><LucideIcon iconName={ok ? 'KeyRound' : 'KeySquare'} size={18}/></span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="claves-ia__nombre">{c.nombre} <small>{c.detalle}</small></span>
+                                        <span className="claves-ia__estado">{ok ? <>Guardada{estado[c.id + 'Fecha'] ? ` el ${fechaClave(estado[c.id + 'Fecha'])}` : ''} <span className="claves-ia__oculta" aria-label="clave oculta">••••••••</span></> : 'Sin clave guardada'}</span>
+                                    </span>
+                                    {ok && <button type="button" className="claves-ia__eliminar" disabled={ocupado} onClick={() => eliminar(c.id, c.nombre)}><LucideIcon iconName="Trash2" size={15}/> Eliminar</button>}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
                 <label className="block text-sm text-slate-600">Clave de Gemini (Google AI Studio)
                     <input type="password" className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white" value={gemini} onChange={e => setGemini(e.target.value)} autoComplete="off" placeholder={estado && estado.gemini ? 'Ya está guardada. Escriba una nueva solo para cambiarla.' : 'AIza…'}/>
                 </label>
@@ -18563,7 +19149,7 @@ Responde SOLO con este JSON:
                     <button type="button" onClick={probar} disabled={ocupado} className="border border-slate-900 text-slate-900 px-4 py-2 rounded font-semibold text-sm hover:bg-slate-100 disabled:opacity-50">Probar la IA</button>
                     {msg && <span className="text-sm text-slate-700">{msg}</span>}
                 </div>
-                <p className="text-xs text-slate-600">Las claves se guardan en las Propiedades del Apps Script: no quedan escritas en la página de GitHub y nadie puede leerlas desde la plataforma. Para borrar una, escriba un guion (-) y guarde.</p>
+                <p className="text-xs text-slate-600">Las claves se guardan en las Propiedades del Apps Script: no quedan escritas en la página de GitHub y nadie puede leerlas desde la plataforma (aquí solo se ve si están guardadas).</p>
             </div>
         );
     };
@@ -18802,8 +19388,10 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         const puedeRespaldar = user && [ROLES.ADMIN, ROLES.UTP, ROLES.DIRECTOR].includes(user.role);
         // Materiales: el docente ve cuántos requieren cambios; coordinación y UTP, cuántos esperan revisión
         const tieneCursos = !!user && [ROLES.DOCENTE, ROLES.COORDINADOR].includes(user.role);
-        const materialesConCambios = tieneCursos ? (dbDataState.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'cambios').length : 0;
+        const materialesConCambios = tieneCursos ? (dbDataState.materiales || []).filter(m => m.docenteId === user.uid && (m.estado === 'cambios' || m.estado === 'esperaPie')).length : 0;
         const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbDataState, user).filter(m => m.estado === 'pendiente').length : 0;
+        const esEquipoPIE = !!user && (user.role === ROLES.PIE || (user.role === ROLES.COORDINADOR && user.depto === 'PIE'));
+        const materialesPorAdaptar = esEquipoPIE ? materialesParaPIE(dbDataState, user).filter(m => m.estado === 'esperaPie').length : 0;
 
         // Menú: un destino por función, sin entradas repetidas
         const destinos = !user ? [] : [
@@ -18815,7 +19403,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 user.role === ROLES.PIE && { id: 'pie', texto: 'Sugerencias PIE', icono: 'HeartHandshake', ir: () => setView('home'), activo: view === 'home' },
                 user.role === ROLES.ADMIN && { id: 'admin', texto: 'Usuarios y claves', icono: 'Users', ir: () => setView('home'), activo: view === 'home' },
                 user.role === ROLES.MULTICOPIADO && { id: 'copias', texto: 'Centro de copiado', icono: 'Printer', ir: () => setView('home'), activo: view === 'home' },
-                tieneCursos && { id: 'mismateriales', texto: 'Mis materiales', icono: 'FolderUp', ir: () => setView('mismateriales'), activo: view === 'mismateriales', contador: materialesConCambios, alerta: materialesConCambios > 0, tituloContador: 'materiales que requieren cambios' },
+                tieneCursos && { id: 'mismateriales', texto: 'Mis materiales', icono: 'FolderUp', ir: () => setView('mismateriales'), activo: view === 'mismateriales', contador: materialesConCambios, alerta: materialesConCambios > 0, tituloContador: 'materiales que requieren cambios o adaptación PIE' },
+                esEquipoPIE && { id: 'adaptaciones', texto: 'Materiales por adaptar', icono: 'HeartHandshake', ir: () => setView('adaptaciones'), activo: view === 'adaptaciones', contador: materialesPorAdaptar, alerta: materialesPorAdaptar > 0, tituloContador: 'materiales esperando adaptación PIE' },
                 puedeRevisarMateriales(user) && { id: 'revision', texto: 'Revisión de materiales', icono: 'Inbox', ir: () => setView('revision'), activo: view === 'revision', contador: materialesPorRevisar, alerta: materialesPorRevisar > 0, tituloContador: 'materiales por revisar' }
             ].filter(Boolean) },
             { grupo: 'Colegio', items: [
@@ -18967,6 +19556,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} user={tieneCursos ? user : null} />
                                 : view === 'mismateriales' && tieneCursos ? <MisMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'revision' && puedeRevisarMateriales(user) ? <RevisionMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'adaptaciones' && esEquipoPIE ? <MaterialesPIE user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'acceso' && puedeRespaldar ? <AccesoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
                                    <RespaldoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                ) : (
