@@ -1858,6 +1858,114 @@ button:disabled { cursor: not-allowed; }
 .vista-correo { display: grid; gap: 8px; }
 .vista-correo__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-sm); color: var(--color-ink-2); }
 .vista-correo__marco { width: 100%; height: 560px; border: 1px solid var(--color-rule-2); border-radius: 12px; background: #eef2f8; }
+/* ===== v20: evaluaciones agendadas, historial, versión adaptada y retroalimentación del docente ===== */
+.uso-agenda { display: grid; gap: 8px; margin: 6px 0 10px; }
+.uso-agenda__item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--i-200, #c7d2fe); background: var(--color-sheet, #fff); cursor: pointer; font: inherit; color: var(--color-ink); }
+.uso-agenda__item:hover { border-color: var(--i-400, #818cf8); }
+.uso-agenda__item[aria-pressed="true"], .uso-agenda__item[aria-checked="true"] { border-color: var(--color-ok, #1F8A5B); background: var(--g-50, #ecfdf3); box-shadow: inset 4px 0 0 var(--color-ok, #1F8A5B); }
+.uso-agenda__fecha { font: 800 var(--text-sm)/1.2 var(--font-display, inherit); color: #16255A; white-space: nowrap; }
+.uso-agenda__curso { font-weight: 700; }
+.uso-agenda__det { grid-column: 2 / -1; font-size: var(--text-xs); color: var(--color-ink-2, #475569); }
+.uso-agenda__aviso { grid-column: 1 / -1; font-size: var(--text-xs); font-weight: 700; color: var(--w-800, #92400e); }
+.uso-agenda__item--otra { border-style: dashed; background: transparent; }
+.uso-agenda__vacio { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--w-50, #fffbeb); font-size: var(--text-sm); color: var(--w-900, #78350f); }
+.estado-ev[data-estado="hecha"] { background: #e2e8f0; color: #334155; }
+.resumen-uso__dato--agenda { padding: 2px 8px; border-radius: 999px; background: var(--i-50, #eef2ff); color: var(--i-800, #3730a3); font-weight: 700; }
+
+.mis-ev { margin-top: 10px; }
+.mis-ev__cabeza { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 4px; border: 0; background: none; font: 800 var(--text-sm)/1.2 var(--font-body, inherit); color: #16255A; text-align: left; cursor: pointer; }
+.mis-ev__cabeza:disabled { cursor: default; }
+.mis-ev__n { padding: 2px 8px; border-radius: 999px; background: var(--i-50, #eef2ff); font-size: 11px; color: var(--i-800, #3730a3); }
+.mis-ev__accion { margin-left: auto; font-size: var(--text-xs); font-weight: 700; color: var(--color-muted, #64748b); }
+.mis-ev__flecha { transition: transform .2s; }
+.mis-ev__cabeza[aria-expanded="true"] .mis-ev__flecha { transform: rotate(180deg); }
+.mis-ev__mas { display: flex; gap: 10px; justify-content: center; padding: 6px 0; }
+.mis-ev li[data-pasada="si"] { opacity: .78; }
+
+.que-sube { display: grid; gap: 8px; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: var(--i-50, #eef2ff); border: 1px solid var(--i-200, #c7d2fe); }
+.que-sube__pregunta { font-weight: 800; color: #16255A; }
+.que-sube__opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.que-sube__adaptada { display: grid; gap: 12px; padding: 14px; border-radius: 14px; border: 2px dashed #f9a8d4; background: #fdf2f8; }
+
+.aviso-version-pie { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; font-size: var(--text-sm); line-height: 1.45; background: #f1f5f9; color: #334155; }
+.aviso-version-pie svg { flex: none; margin-top: 2px; }
+.aviso-version-pie[data-tiene="si"] { background: #fdf2f8; color: #9d174d; }
+.aviso-version-pie[data-tiene="sintexto"] { background: var(--w-50, #fffbeb); color: var(--w-900, #78350f); }
+
+.adaptacion-ia { border-radius: 12px; padding: 12px 14px; background: #fdf2f8; border: 1px solid #fbcfe8; border-left: 5px solid var(--c); display: grid; gap: 8px; }
+.adaptacion-ia h5 { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 800; }
+.adaptacion-ia h5 b { color: var(--c); text-transform: uppercase; letter-spacing: .04em; }
+.adaptacion-ia > p { margin: 0; font-size: var(--text-sm); line-height: 1.5; }
+.adaptacion-ia__oa { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.adaptacion-ia__oa[data-valor="si"] { color: #1F8A5B; }
+.adaptacion-ia__oa[data-valor="parcial"] { color: #b45309; }
+.adaptacion-ia__oa[data-valor="no"] { color: #C0392B; }
+
+.retro-docente { margin-top: 12px; display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--color-sheet, #fff); border: 2px solid #fdba74; color: var(--color-ink); font-size: var(--text-sm); line-height: 1.55; }
+.retro-docente[data-decision="aprobado"] { border-color: #86efac; }
+.retro-docente__cabeza { display: flex; gap: 12px; align-items: center; }
+.retro-docente__sello { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff7ed; color: #c2410c; }
+.retro-docente[data-decision="aprobado"] .retro-docente__sello { background: #ecfdf3; color: #1F8A5B; }
+.retro-docente__titulo { font: 800 var(--text-base, 16px)/1.25 var(--font-display, inherit); color: #7c2d12; }
+.retro-docente[data-decision="aprobado"] .retro-docente__titulo { color: #14532d; }
+.retro-docente__quien { font-size: var(--text-xs); color: var(--color-muted, #64748b); }
+.retro-docente__ruta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 8px; }
+.retro-docente__ruta li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #fff7ed; color: #7c2d12; font-size: var(--text-xs); }
+.retro-docente__ruta svg { flex: none; }
+.retro-docente__panel { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: #F3F5FA; }
+.retro-docente__puntaje { display: flex; gap: 14px; align-items: center; }
+.retro-docente__resumen { margin: 4px 0 0; color: #16255A; }
+.retro-docente__escala { margin: 4px 0 0; font-size: 11px; font-weight: 700; color: var(--color-muted, #64748b); }
+.retro-docente__avance-fila { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
+.retro-docente__criterios summary { cursor: pointer; font-weight: 800; color: #16255A; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.retro-docente__criterios .criterio-ia { margin-top: 8px; }
+.retro-docente__bloques { display: grid; gap: 10px; }
+.retro-docente__seccion { border-radius: 12px; padding: 10px 12px; border: 1px solid #e2e8f0; border-left: 5px solid #94a3b8; background: #f8fafc; }
+.retro-docente__seccion[data-tono="verde"] { border-left-color: #1F8A5B; background: #f0fdf4; }
+.retro-docente__seccion[data-tono="ambar"] { border-left-color: #D98324; background: #fffbeb; }
+.retro-docente__seccion[data-tono="azul"] { border-left-color: #1d4ed8; background: #eff6ff; }
+.retro-docente__seccion[data-tono="rosa"] { border-left-color: #db2777; background: #fdf2f8; }
+.retro-docente__seccion h5 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-weight: 800; color: #0f1f4b; }
+.retro-docente__seccion[data-tono="verde"] h5 { color: #14532d; }
+.retro-docente__seccion[data-tono="ambar"] h5 { color: #7c4a03; }
+.retro-docente__seccion[data-tono="rosa"] h5 { color: #9d174d; }
+.retro-docente__seccion ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.retro-docente__seccion li::marker { font-weight: 800; }
+.retro-docente__parrafo { margin: 0; }
+.retro-docente__parrafo--titulo { font-weight: 800; color: #0f1f4b; }
+.retro-docente__parrafo[data-tono="azul"] { padding: 8px 10px; border-radius: 10px; background: #eff6ff; color: #1e3a8a; }
+.retro-docente__parrafo svg { vertical-align: -3px; }
+.retro-docente__reescritura { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.retro-docente__reescritura > div { padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; }
+.retro-docente__reescritura small { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; }
+.retro-docente__reescritura > div:first-child small { color: #9b1c1c; }
+.retro-docente__reescritura > div:last-child small { color: #14532d; }
+.retro-docente__reescritura p { margin: 4px 0 0; }
+.retro-docente__ayuda-ia { border-radius: 14px; padding: 12px 14px; background: #f5f3ff; border: 1px solid #ddd6fe; }
+.retro-docente__ayuda-ia h5 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-weight: 800; color: #5b21b6; }
+.retro-docente__ayuda-ia > p { margin: 0 0 10px; color: #4c1d95; font-size: var(--text-xs); }
+.retro-docente__prompts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; }
+.prompt-ia { display: grid; gap: 8px; align-content: space-between; padding: 10px; border-radius: 12px; background: #fff; border: 1px solid #e9e5ff; }
+.prompt-ia__cabeza { display: flex; gap: 8px; color: #5b21b6; }
+.prompt-ia__cabeza svg { flex: none; margin-top: 2px; }
+.prompt-ia__cabeza b { display: block; color: #2e1065; }
+.prompt-ia__cabeza small { display: block; color: #6b7280; font-size: 11.5px; line-height: 1.4; }
+.prompt-ia__acciones { display: grid; gap: 6px; }
+.prompt-ia__acciones details summary { cursor: pointer; font-size: 11.5px; color: #6d28d9; }
+.prompt-ia__acciones pre { white-space: pre-wrap; max-height: 14rem; overflow: auto; margin: 6px 0 0; padding: 8px; border-radius: 8px; background: #faf5ff; font: 11.5px/1.45 ui-monospace, Consolas, monospace; color: #1f2937; }
+@media (max-width: 640px) { .retro-docente__reescritura { grid-template-columns: 1fr; } .retro-docente__puntaje { flex-direction: column; align-items: flex-start; } }.retro-docente__seccion ol { list-style: decimal; }
+.uso-agenda__lista { display: grid; gap: 8px; margin-top: 4px; }
+.uso-agenda__item { grid-template-columns: auto 7.5rem minmax(0, 1fr) auto; gap: 4px 12px; }
+.uso-agenda__item--otra { grid-template-columns: auto auto minmax(0, 1fr); }
+.uso-agenda__fecha { display: grid; gap: 2px; }
+.uso-agenda__fecha small { font: 600 11px/1.2 var(--font-body, inherit); color: var(--color-muted, #64748b); }
+.uso-agenda__curso, .uso-agenda__det, .uso-agenda__aviso { display: block; }
+.uso-agenda__det { grid-column: auto; margin-top: 2px; }
+.uso-agenda__aviso { margin-top: 4px; }
+.uso-agenda__item .selector-oa__check { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--i-300, #a5b4fc); display: grid; place-items: center; background: #fff; color: #fff; }
+.uso-agenda__item[aria-pressed="true"] .selector-oa__check { background: var(--color-ok, #1F8A5B); border-color: var(--color-ok, #1F8A5B); }
+.uso-agenda > span em { font-style: normal; font-weight: 500; color: var(--color-muted, #64748b); }
+@media (max-width: 640px) { .uso-agenda__item { grid-template-columns: auto minmax(0, 1fr); } .uso-agenda__item > .estado-ev { grid-column: 2; justify-self: start; } }
 </style>
 </head>
 <body>
@@ -17739,7 +17847,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 19</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 8 de diciembre de 2026 · 20</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18056,6 +18164,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [mes, setMes] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
         const [recientes, setRecientes] = useState([]);
         const [anulando, setAnulando] = useState(null);
+        const [verHistorial, setVerHistorial] = useState(false);
+        const [limiteHistorial, setLimiteHistorial] = useState(10);
         if (!cursos.length) return null;
 
         const curso = cursos.find(c => c.id === cursoId) || null;
@@ -18074,11 +18184,16 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             : vigentes.filter(ev => ev.docenteId === user.uid);
         const esPropia = (ev) => ev.docenteId === user.uid;
 
-        const proximas = vigentes
-            .filter(ev => ev.docenteId === user.uid && ev.fecha >= hoy)
+        // Mis evaluaciones: el mes en curso, los meses siguientes y el historial (plegable)
+        const mias = vigentes
+            .filter(ev => ev.docenteId === user.uid && ev.fecha)
             .sort((a, b) => a.fecha.localeCompare(b.fecha))
-            .filter((ev, i, arr) => !ev.esElectivo || arr.findIndex(x => x.esElectivo && x.nombreGrupo === ev.nombreGrupo && x.fecha === ev.fecha && x.asignaturaId === ev.asignaturaId) === i)
-            .slice(0, 8);
+            .filter((ev, i, arr) => !ev.esElectivo || arr.findIndex(x => x.esElectivo && x.nombreGrupo === ev.nombreGrupo && x.fecha === ev.fecha && x.asignaturaId === ev.asignaturaId) === i);
+        const mesActual = hoy.slice(0, 7);
+        const delMes = mias.filter(ev => ev.fecha.slice(0, 7) === mesActual);
+        const siguientes = mias.filter(ev => ev.fecha.slice(0, 7) > mesActual);
+        const historial = mias.filter(ev => ev.fecha.slice(0, 7) < mesActual).reverse();
+        const proximas = mias.filter(ev => ev.fecha >= hoy);
 
         const elegirFecha = (f) => { setFecha(f); setMensaje(null); };
         const cambiarFecha = (f) => { setFecha(f); if (f) { const d = new Date(f + 'T12:00:00'); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); } };
@@ -18196,12 +18311,23 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                                 fechaElegida={fecha} minimo={minimo} onElegir={curso ? elegirFecha : null} dbData={dbData}
                                 titulo={curso ? `${textoCurso(curso)} (todas las asignaturas)` : 'Mis evaluaciones'}/>
                         </div>
-                        {proximas.length > 0 && (
+                        {mias.length > 0 && (
                             <div className="agenda-rapida__proximas">
-                                <h4>Mis próximas evaluaciones</h4>
+                                <h4>Mis evaluaciones</h4>
+                                {[['mes', `${MESES_AGENDA[Number(mesActual.slice(5, 7)) - 1]} (mes en curso)`, delMes], ['siguientes', 'Próximos meses', siguientes], ['historial', 'Historial', historial]].map(([id, titulo, lista]) => {
+                                    if (!lista.length) return null;
+                                    const plegado = id === 'historial' && !verHistorial;
+                                    const visibles = id === 'historial' ? lista.slice(0, limiteHistorial) : lista;
+                                    return (
+                                        <div key={id} className="mis-ev" data-grupo={id}>
+                                            <button type="button" className="mis-ev__cabeza" aria-expanded={!plegado} onClick={id === 'historial' ? () => setVerHistorial(v => !v) : undefined} disabled={id !== 'historial'}>
+                                                <span>{titulo}</span><span className="cifra mis-ev__n">{lista.length}</span>
+                                                {id === 'historial' && <><span className="mis-ev__accion">{plegado ? 'Mostrar' : 'Ocultar'}</span><LucideIcon iconName="ChevronDown" size={16} className="mis-ev__flecha"/></>}
+                                            </button>
+                                            {!plegado && (
                                 <ul>
-                                    {proximas.map(ev => (
-                                        <li key={ev.id} data-nueva={recientes.includes(ev.id) ? 'si' : undefined}>
+                                    {visibles.map(ev => (
+                                        <li key={ev.id} data-nueva={recientes.includes(ev.id) ? 'si' : undefined} data-pasada={ev.fecha < hoy ? 'si' : undefined}>
                                             <span className="cifra">{formatFechaManual(ev.fecha)}</span>
                                             <span className="min-w-0">
                                                 <span className="block truncate">{nombreAsignatura(dbData, ev.asignaturaId)} · {ev.esElectivo ? ev.nombreGrupo : `${ev.nivel} ${ev.letra}`} · {ev.instrumento}</span>
@@ -18209,13 +18335,25 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                                                     <span className="block truncate text-xs text-slate-600">{textoUnidadEv(ev)}{textoUnidadEv(ev) && ev.contenido && ev.contenido !== 'Sin contenido especificado' ? ' · ' : ''}{ev.contenido && ev.contenido !== 'Sin contenido especificado' ? ev.contenido : ''}</span>
                                                 )}
                                             </span>
-                                            <span className="estado-ev" data-estado={ev.estado === 'Aprobado' ? 'ok' : 'pendiente'}>{ev.estado === 'Aprobado' ? 'Aprobada' : 'Por aprobar'}</span>
-                                            <button type="button" className="agenda-rapida__anular" disabled={anulando === ev.id} onClick={() => anular(ev)} aria-label={`Anular ${ev.instrumento} del ${formatFechaManual(ev.fecha)}`}>
-                                                <LucideIcon iconName="CalendarX" size={15}/> {anulando === ev.id ? 'Anulando…' : 'Anular'}
-                                            </button>
+                                            <span className="estado-ev" data-estado={ev.fecha < hoy ? 'hecha' : ev.estado === 'Aprobado' ? 'ok' : 'pendiente'}>{ev.fecha < hoy ? 'Realizada' : ev.estado === 'Aprobado' ? 'Aprobada' : 'Por aprobar'}</span>
+                                            {ev.fecha >= hoy ? (
+                                                <button type="button" className="agenda-rapida__anular" disabled={anulando === ev.id} onClick={() => anular(ev)} aria-label={`Anular ${ev.instrumento} del ${formatFechaManual(ev.fecha)}`}>
+                                                    <LucideIcon iconName="CalendarX" size={15}/> {anulando === ev.id ? 'Anulando…' : 'Anular'}
+                                                </button>
+                                            ) : <span aria-hidden="true"></span>}
                                         </li>
                                     ))}
                                 </ul>
+                                            )}
+                                            {!plegado && id === 'historial' && lista.length > limiteHistorial && (
+                                                <button type="button" className="boton-texto mis-ev__mas" onClick={() => setLimiteHistorial(n => n + 10)}>Ver 10 más ({lista.length - limiteHistorial} restantes)</button>
+                                            )}
+                                            {!plegado && id === 'historial' && limiteHistorial > 10 && (
+                                                <button type="button" className="boton-texto mis-ev__mas" onClick={() => setLimiteHistorial(10)}>Mostrar menos</button>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
@@ -18383,12 +18521,14 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const numero = (m.pieHistorial || []).length + (m.pie ? 2 : 1);
         const nombreArchivo = ['Material', m.asignaturaNombre, cursoDeMaterial(m), `U${m.unidad}`, m.titulo, 'Adaptado_PIE', `v${numero}`]
             .filter(Boolean).map(limpiarNombre).join('_') + (ext ? `.${ext}` : '');
-        const r = await subirArchivoADrive(file, {
+        // Se lee también su texto: la IA analiza la versión adaptada junto con la original
+        const [r, texto] = await Promise.all([subirArchivoADrive(file, {
             nombreArchivo, docente: m.docenteNombre, anio: m.anio, carpeta: 'Materiales',
             descripcion: `Material adaptado PIE - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYClases(m)} - ${m.titulo}`
-        }, alAvanzar);
+        }, alAvanzar), extraerTextoArchivo(file).catch(() => '')]);
         return {
             n: numero, fecha: new Date().toISOString(), porUid: quien.uid, porNombre: quien.name, porRol: quien.role,
+            texto: limpiarTextoMaterial(texto), huella: huellaTexto(texto || ''),
             archivo: { fileId: r.fileId, url: r.url, nombre: r.nombre || nombreArchivo, nombreOriginal: file.name, tipoMime: file.type || '', tamano: file.size }
         };
     };
@@ -18505,6 +18645,10 @@ VERSIÓN CORREGIDA: si el mensaje incluye "OBSERVACIONES ANTERIORES", el docente
 - El "resumen" debe decir cuántas observaciones se resolvieron.
 Si no hay observaciones anteriores, deja "seguimiento" vacío.
 
+VERSIÓN ADAPTADA (PIE): muchos instrumentos tienen una versión adaptada para estudiantes con necesidades educativas especiales, que se sube aparte. Si el mensaje incluye "VERSIÓN ADAPTADA (PIE)", analiza las DOS: los criterios, fortalezas, debilidades y reescrituras se refieren a la versión ORIGINAL (las citas textuales salen solo de la original), y en "adaptacion" evalúas la versión adaptada comparada con la original: "nivel" (adecuada|mejorable|insuficiente), si "mantieneObjetivos" (si|parcial|no: evalúa los mismos OA aunque cambie la forma), un "comentario" breve, "fortalezas" (ajustes bien logrados: lenguaje simple, apoyos visuales, menos ítems por página, instrucciones paso a paso, etc.) y "ajustes" (qué mejorar en la adaptación, cada uno con un ejemplo concreto), con criterios DUA. Si NO viene versión adaptada, usa "adaptacion": {"nivel":"sin_adaptacion"} y no la menciones en el resto.
+
+CLARIDAD PARA EL DOCENTE (muy importante): el docente leerá esto tal cual. Usa lenguaje simple y directo, sin tecnicismos ni siglas sin explicar; máximo 2 oraciones por punto; ordena las debilidades de la más importante a la menos importante; cada "comoMejorar" empieza con un verbo de acción (Agregue, Cambie, Incluya…) y dice exactamente qué hacer y dónde (pregunta o sección); cada "ejemplo" es un texto concreto que el docente podría copiar en su instrumento. Las "justificacion" de los criterios son de una oración, entendibles por cualquier docente. No repitas la misma idea en dos lugares.
+
 PUNTAJE ESTABLE: puntúa cada criterio en múltiplos de 5, siempre con la misma vara y basado solo en evidencia del documento, de modo que el mismo documento reciba siempre el mismo puntaje.
 
 Reglas: cada "evidencia" y cada "antes" debe ser una cita TEXTUAL y EXACTA del documento, de 4 a 12 palabras, copiada tal cual (sin parafrasear), para poder ubicarla en el texto. Dentro de los textos usa comillas simples ('así'), nunca comillas dobles. Sé específico: nombra la pregunta, ítem o sección. Máximo 4 fortalezas, 5 debilidades y 4 reescrituras.
@@ -18517,6 +18661,7 @@ Responde SOLO con este JSON válido:
 "reescrituras":[{"id":"","antes":"cita textual","despues":""}],
 "coherencia":{"nivel":"alta|media|baja|sin_datos","comentario":"","abordados":["contenido declarado que sí aparece"],"noAbordados":["contenido declarado que no aparece"],"fueraDePlan":["lo que pide el material y no está declarado"]},
 "seguimiento":[{"observacion":"","estado":"resuelta|parcial|pendiente","comentario":"","evidencia":""}],
+"adaptacion":{"nivel":"adecuada|mejorable|insuficiente|sin_adaptacion","mantieneObjetivos":"si|parcial|no","comentario":"","fortalezas":[""],"ajustes":[""]},
 "reglasOro":["5 reglas breves"],"instrumentoSugerido":"","proximosPasos":["pasos concretos"]}`;
 
     /** Esquema para Gemini: lo obliga a responder con un JSON bien formado. */
@@ -18531,6 +18676,7 @@ Responde SOLO con este JSON válido:
             reescrituras: { type: 'ARRAY', items: obj({ id: S, antes: S, despues: S }) },
             coherencia: obj({ nivel: S, comentario: S, abordados: L, noAbordados: L, fueraDePlan: L }),
             seguimiento: { type: 'ARRAY', items: obj({ observacion: S, estado: S, comentario: S, evidencia: S }, ['observacion', 'estado', 'comentario']) },
+            adaptacion: obj({ nivel: S, mantieneObjetivos: S, comentario: S, fortalezas: L, ajustes: L }, ['nivel']),
             reglasOro: L, instrumentoSugerido: S, proximosPasos: L
         }, ['puntajeGlobal', 'resumen', 'criterios', 'fortalezas', 'debilidades', 'reescrituras', 'coherencia', 'proximosPasos']);
     })();
@@ -18603,8 +18749,17 @@ Responde SOLO con este JSON válido:
         const coherencia = co ? { nivel: ['alta', 'media', 'baja', 'sin_datos'].includes(co.nivel) ? co.nivel : 'sin_datos', comentario: co.comentario || '', abordados: lista(co.abordados), noAbordados: lista(co.noAbordados), fueraDePlan: lista(co.fueraDePlan) } : null;
         const seguimiento = lista(ia.seguimiento).filter(x => x && typeof x === 'object' && x.observacion)
             .map(x => ({ observacion: String(x.observacion), estado: ['resuelta', 'parcial', 'pendiente'].includes(x.estado) ? x.estado : 'pendiente', comentario: x.comentario || '', evidencia: x.evidencia || '' }));
-        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia, seguimiento };
+        const ad = ia.adaptacion && typeof ia.adaptacion === 'object' ? ia.adaptacion : null;
+        const adaptacion = ad && ['adecuada', 'mejorable', 'insuficiente'].includes(ad.nivel)
+            ? { nivel: ad.nivel, mantieneObjetivos: ['si', 'parcial', 'no'].includes(ad.mantieneObjetivos) ? ad.mantieneObjetivos : '', comentario: ad.comentario || '', fortalezas: lista(ad.fortalezas).filter(Boolean), ajustes: lista(ad.ajustes).filter(Boolean) }
+            : null;
+        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia, seguimiento, adaptacion };
     };
+    /** Huella del par original + adaptada (si cambia cualquiera de las dos, el análisis se rehace). */
+    const huellaConPie = (texto, textoPie) => textoPie ? huellaTexto(String(texto || '') + '\n##PIE##\n' + textoPie) : huellaTexto(texto);
+    const NIVELES_ADAPTACION = { adecuada: { texto: 'Adecuada', color: '#1F8A5B' }, mejorable: { texto: 'Mejorable', color: '#D98324' }, insuficiente: { texto: 'Insuficiente', color: '#C0392B' } };
+    const MANTIENE_OA = { si: 'Mantiene los mismos objetivos', parcial: 'Mantiene parte de los objetivos', no: 'No mantiene los objetivos' };
+    const textoAdaptacionIA = (a) => a ? `Versión adaptada (PIE) — ${NIVELES_ADAPTACION[a.nivel].texto}${a.comentario ? ': ' + a.comentario : ''}${a.ajustes.length ? ' Mejore en la adaptación: ' + a.ajustes.join('; ') + '.' : ''}` : '';
     /** Observaciones que se pidieron en la última revisión con cambios de una versión anterior (para el seguimiento). */
     const observacionesPrevias = (m, nVersion) => {
         const r = (m.revisiones || []).filter(x => x.decision === 'cambios' && x.version < nVersion && String(x.comentario || '').trim()).pop();
@@ -18627,19 +18782,20 @@ Responde SOLO con este JSON válido:
         // Si marcó clases, los objetivos ya van en el detalle de cada clase; si no, los de la unidad
         m.objetivos && !(m.clasesDetalle || []).length ? `Objetivos de la unidad:\n${m.objetivos}` : ''
     ].filter(Boolean).join('\n');
-    const analizarMaterialIA = async (m, texto, previas) => {
+    const analizarMaterialIA = async (m, texto, previas, textoPie = '') => {
         const usuario = [
             `Asignatura: ${m.asignaturaNombre}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo}`,
             `Unidad: ${m.unidad}${m.unidadNombre ? ' (' + m.unidadNombre + ')' : ''}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
             '', 'LO QUE EL DOCENTE DECLARA (para revisar la coherencia):', declaracionMaterial(m) || 'Sin declaración (sin_datos).',
             ...(previas ? ['', `OBSERVACIONES ANTERIORES (se pidieron en la versión ${previas.version}; revise si se corrigieron):`, previas.texto] : []),
-            '', 'DOCUMENTO:', texto
+            '', textoPie ? 'DOCUMENTO (VERSIÓN ORIGINAL):' : 'DOCUMENTO:', textoPie ? String(texto).slice(0, 14000) : texto,
+            ...(textoPie ? ['', 'VERSIÓN ADAPTADA (PIE) del mismo instrumento (compárela con la original):', String(textoPie).slice(0, 10000)] : ['', 'Este material NO tiene versión adaptada (PIE).'])
         ].filter(x => x !== null).join('\n');
         // Si la respuesta llega con el JSON roto, se pide una vez más antes de avisar
         let ultimoError = null;
         for (let intento = 0; intento < 2; intento++) {
             const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_IA, usuario, esquema: ESQUEMA_IA });
-            try { return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString(), huella: huellaTexto(texto), conSeguimiento: !!previas }; }
+            try { return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString(), huella: huellaConPie(texto, textoPie), conSeguimiento: !!previas, conPie: !!textoPie }; }
             catch (e) { ultimoError = e; if (!e.formato) throw e; }
         }
         throw new Error('La IA respondió dos veces con un formato incompleto. Espere un momento y pulse «Analizar con IA» otra vez.');
@@ -18660,6 +18816,7 @@ Responde SOLO con este JSON válido:
         ia.coherencia && ia.coherencia.nivel !== 'sin_datos' ? textoCoherenciaIA(ia.coherencia) : '',
         ia.fortalezas.length ? 'Lo que está bien logrado:\n' + ia.fortalezas.map((f, i) => `${i + 1}. ${textoFortalezaIA(f)}`).join('\n') : '',
         ia.debilidades.length ? 'Ajustes que le pedimos:\n' + ia.debilidades.map((d, i) => `${i + 1}. ${textoDebilidadIA(d)}`).join('\n') : '',
+        ia.adaptacion ? 'Versión adaptada (PIE):\n' + [`${NIVELES_ADAPTACION[ia.adaptacion.nivel].texto}${ia.adaptacion.mantieneObjetivos ? ' · ' + MANTIENE_OA[ia.adaptacion.mantieneObjetivos] : ''}${ia.adaptacion.comentario ? '. ' + ia.adaptacion.comentario : ''}`, ...ia.adaptacion.ajustes].map((x, i) => `${i + 1}. ${x}`).join('\n') : '',
         ia.proximosPasos.length ? 'Próximos pasos:\n' + ia.proximosPasos.map((p, i) => `${i + 1}. ${p}`).join('\n') : ''
     ].filter(Boolean).join('\n\n');
 
@@ -18779,6 +18936,18 @@ Responde SOLO con este JSON válido:
                         ))}
                     </div>
                 )}
+                {ia.adaptacion && (
+                    <div className="adaptacion-ia" style={{ '--c': NIVELES_ADAPTACION[ia.adaptacion.nivel].color }}>
+                        <h5><LucideIcon iconName="HeartHandshake" size={16}/> Versión adaptada (PIE): <b>{NIVELES_ADAPTACION[ia.adaptacion.nivel].texto}</b></h5>
+                        {ia.adaptacion.mantieneObjetivos && <p className="adaptacion-ia__oa" data-valor={ia.adaptacion.mantieneObjetivos}><LucideIcon iconName={ia.adaptacion.mantieneObjetivos === 'si' ? 'CheckCircle2' : 'AlertTriangle'} size={14}/> {MANTIENE_OA[ia.adaptacion.mantieneObjetivos]}</p>}
+                        {ia.adaptacion.comentario && <p>{ia.adaptacion.comentario}</p>}
+                        <div className="coherencia-ia__columnas">
+                            {ia.adaptacion.fortalezas.length > 0 && <div data-tipo="si"><span>Bien adaptado</span><ul>{ia.adaptacion.fortalezas.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+                            {ia.adaptacion.ajustes.length > 0 && <div data-tipo="no"><span>Mejorar en la adaptación</span><ul>{ia.adaptacion.ajustes.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+                        </div>
+                        {onAgregar && <span className="informe-ia__acciones"><BotonAgregar texto={textoAdaptacionIA(ia.adaptacion)}/></span>}
+                    </div>
+                )}
                 {!compacto && ia.reglasOro.length > 0 && (
                     <div className="informe-ia__bloque" data-tipo="oro">
                         <h5><LucideIcon iconName="Star" size={16}/> Reglas de oro</h5>
@@ -18799,7 +18968,7 @@ Responde SOLO con este JSON válido:
     // ---------- Correo atractivo con la retroalimentación ----------
     /** Retroalimentación para el correo: títulos en negrita y cada punto en su propia línea numerada. */
     const retroCorreoHtml = (texto) => bloquesRetro(texto).map(b => b.tipo === 'lista'
-        ? (b.titulo ? `<p style="margin:14px 0 8px;font-size:15px;font-weight:800;color:#0f1f4b;">${enlazar(b.titulo)}</p>` : '')
+        ? (b.titulo ? `<p style="margin:14px 0 8px;font-size:15px;font-weight:800;color:#0f1f4b;">${iconoSeccion(b.titulo).emoji} ${enlazar(b.titulo)}</p>` : '')
           + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">${b.items.map((x, i) => `<tr><td style="vertical-align:top;width:30px;padding:0 0 10px;"><div style="width:24px;height:24px;border-radius:50%;background:#e8eefc;color:#1d4ed8;font-size:12px;font-weight:800;line-height:24px;text-align:center;">${i + 1}</div></td><td style="padding:2px 0 10px 6px;font-size:14px;line-height:21px;color:#1f2a44;">${enlazar(x)}</td></tr>`).join('')}</table>`
         : `<p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#1f2a44;${b.titulo ? 'font-weight:800;color:#0f1f4b;' : ''}">${enlazar(b.texto)}</p>`).join('');
     const correoMaterialHtml = ({ material, decision, comentario, ia, revisor, enlace }) => {
@@ -18850,7 +19019,8 @@ Responde SOLO con este JSON válido:
   </td></tr>
   ${aprobado ? '' : `<tr><td style="padding:8px 28px 16px;">${caja(`${tituloSeccion('Qué debe hacer', '#7c4a03')}${pasos.map((x, i) => `<div style="font-size:14px;line-height:22px;color:#1f2a44;margin:0 0 4px;"><b>${i + 1}.</b> ${escaparHtml(x)}</div>`).join('')}`, '#fffaf2', '#fbd38d')}</td></tr>
   ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 16px;">${caja(`${tituloSeccion(`Retroalimentación de ${escaparHtml(revisor || 'UTP')}`)}${retroCorreoHtml(comentario)}`, '#ffffff', '#d7deea')}</td></tr>` : ''}
-  ${bloqueIA}`}
+  ${bloqueIA}
+  <tr><td style="padding:0 28px 16px;">${caja(`${tituloSeccion('&#129302; ¿Necesita ayuda para hacer los ajustes?', '#5b21b6')}<div style="font-size:14px;line-height:21px;color:#1f2a44;">En la plataforma, en <b>«Mis materiales»</b>, junto a esta retroalimentación encontrará <b>instrucciones listas para copiar</b> en una IA gratuita (ChatGPT, Gemini o Claude): para aplicar estos ajustes, hacer el material más auténtico, crear la pauta o rúbrica y preparar la versión adaptada (PIE).</div>`, '#f5f3ff', '#ddd6fe')}</td></tr>`}
   ${aprobado ? '' : `<tr><td style="padding:0 28px 8px;">
     <div style="font-size:13px;font-weight:800;color:#5b6784;margin:0 0 4px;">Datos del material</div>
     <table role="presentation" cellpadding="0" cellspacing="0">${fila('Tipo', material.tipo)}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}</table>
@@ -18858,6 +19028,169 @@ Responde SOLO con este JSON válido:
   <tr><td style="background:#f6f8fc;border-top:1px solid #e3e8f2;padding:16px 28px;font-size:12px;line-height:18px;color:#5b6784;">Mensaje enviado desde la Plataforma de Gestión Escolar del Colegio Marina de Chile.</td></tr>
 </table>
 </td></tr></table></body></html>`;
+    };
+
+    // ---------- Retroalimentación tal como la ve el docente (con íconos, gráficos y ayuda de IA) ----------
+    /** Ícono, emoji y tono de cada sección de la retroalimentación según su título. */
+    const iconoSeccion = (titulo) => {
+        const t = String(titulo || '').toLowerCase();
+        if (/resuelt/.test(t)) return { icono: 'CheckCircle2', emoji: '✅', tono: 'verde' };
+        if (/bien logrado|fortaleza|logr|destac/.test(t)) return { icono: 'ThumbsUp', emoji: '👍', tono: 'verde' };
+        if (/adaptad|pie\b|\(pie\)/.test(t)) return { icono: 'HeartHandshake', emoji: '🤝', tono: 'rosa' };
+        if (/coherencia/.test(t)) return { icono: 'GitCompareArrows', emoji: '🧭', tono: 'azul' };
+        if (/paso|siguiente/.test(t)) return { icono: 'ListChecks', emoji: '🪜', tono: 'azul' };
+        if (/ajust|mejor|falta|cambi|correg|pendient/.test(t)) return { icono: 'Wrench', emoji: '🛠️', tono: 'ambar' };
+        return { icono: 'MessageSquareText', emoji: '💬', tono: 'gris' };
+    };
+    /** Lo que se le pidió al docente, en una lista simple (para armar las instrucciones de la IA). */
+    const ajustesPedidos = (comentario, ia) => {
+        // Solo las listas de ajustes (o sin título); las de la versión adaptada van en su propia instrucción
+        const deTexto = bloquesRetro(comentario).filter(b => b.tipo === 'lista' && (!b.titulo || iconoSeccion(b.titulo).tono === 'ambar')).flatMap(b => b.items);
+        if (deTexto.length) return deTexto;
+        return ia ? (ia.debilidades || []).map(textoDebilidadIA) : [];
+    };
+    /** Instrucciones listas para copiar en una IA gratuita (ChatGPT, Gemini o Claude). */
+    const promptsAyudaIA = (m, comentario, ia) => {
+        const oa = oaDeMaterial(m);
+        const datos = [
+            `- Asignatura: ${m.asignaturaNombre || ''}`, `- Curso: ${cursoDeMaterial(m)}`, `- Tipo de material: ${m.tipo || ''}`,
+            `- Unidad: ${m.unidad}${m.unidadNombre ? ' (' + m.unidadNombre + ')' : ''}`, `- Título: ${m.titulo || ''}`,
+            oa.length ? `- Objetivos de aprendizaje (OA): ${oa.join(' | ')}` : '',
+            m.contenidos ? `- Contenidos: ${String(m.contenidos).split('\n').map(x => x.replace(/^[•\-–*]\s*/, '').trim()).filter(Boolean).join('; ')}` : ''
+        ].filter(Boolean).join('\n');
+        const ajustes = ajustesPedidos(comentario, ia);
+        const ajustesPie = bloquesRetro(comentario).filter(b => b.tipo === 'lista' && b.titulo && iconoSeccion(b.titulo).tono === 'rosa').flatMap(b => b.items);
+        const pegar = '\n\nA continuación pego el documento completo:\n[PEGUE AQUÍ EL TEXTO DE SU MATERIAL]';
+        const rol = 'Actúa como asesor pedagógico experto en evaluación auténtica y en el currículum chileno (Mineduc). Responde en español de Chile, con lenguaje claro.';
+        const lista = [];
+        if (ajustes.length) lista.push({
+            id: 'corregir', icono: 'Wrench', titulo: 'Aplicar los ajustes que me pidieron',
+            desc: 'La IA corrige su material punto por punto y le explica qué cambió.',
+            texto: `${rol}\n\nTengo este material:\n${datos}\n\nLa Unidad Técnico Pedagógica me pidió estos ajustes:\n${ajustes.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\nReescribe el material aplicando CADA ajuste, sin cambiar los objetivos ni los contenidos y con un lenguaje adecuado a la edad del curso. Al final, entrega una tabla con dos columnas: «Ajuste pedido» y «Qué cambié».${pegar}`
+        });
+        lista.push({
+            id: 'autentica', icono: 'Globe2', titulo: 'Hacerlo más auténtico (situación real)',
+            desc: 'Propone un contexto real, un rol para el estudiante y un producto con sentido.',
+            texto: `${rol}\n\nTengo este material:\n${datos}\n\nAyúdame a que sea una evaluación auténtica: propón 2 alternativas de situación real y cercana para mis estudiantes (de su entorno, su comunidad o la actualidad), con un rol para el estudiante, una audiencia y un producto concreto. Mantén los mismos objetivos. Luego reescribe las preguntas o la tarea usando la alternativa que mejor se ajuste, con instrucciones claras y el tiempo estimado.${pegar}`
+        });
+        lista.push({
+            id: 'pauta', icono: 'ClipboardCheck', titulo: 'Crear la pauta o rúbrica visible',
+            desc: 'Para que los estudiantes sepan desde el inicio cómo se les evaluará.',
+            texto: `${rol}\n\nTengo este material:\n${datos}\n\nCrea una rúbrica analítica (o una pauta de corrección con puntaje por pregunta, si es una prueba) para entregar a los estudiantes ANTES de la evaluación: 3 o 4 criterios alineados a los objetivos, 4 niveles de desempeño descritos con lenguaje que entienda un estudiante de este curso, y el puntaje total. Agrega una lista de cotejo breve para la autoevaluación.${pegar}`
+        });
+        lista.push({
+            id: 'dua', icono: 'HeartHandshake', titulo: 'Preparar la versión adaptada (DUA / PIE)',
+            desc: 'Una versión con apoyos para estudiantes con NEE, que evalúa los mismos objetivos.',
+            texto: `${rol} También eres especialista en Diseño Universal para el Aprendizaje (DUA) y en el Programa de Integración Escolar (PIE).\n\nTengo este material:\n${datos}\n\nCrea una versión adaptada que evalúe LOS MISMOS objetivos, con: instrucciones cortas y paso a paso, lenguaje simple, palabras clave destacadas, apoyos visuales sugeridos, menos ítems por página y ejemplos resueltos cuando corresponda.${ajustesPie.length ? `\n\nSobre mi versión adaptada actual me indicaron:\n${ajustesPie.map((x, i) => `${i + 1}. ${x}`).join('\n')}` : ''} Indica al final qué ajustes hiciste y por qué. Recuerde que la versión adaptada se sube en la plataforma junto a la original («La versión adaptada (PIE) de un material que ya subí»).${pegar}`
+        });
+        return lista;
+    };
+    const RetroDocente = ({ m, decision, comentario, ia, porNombre, fecha, enRevision = false }) => {
+        const [copiado, setCopiado] = useState('');
+        const aprobado = decision === 'aprobado';
+        const nivel = ia ? nivelIA(ia.puntajeGlobal) : null;
+        const seg = ia && (ia.seguimiento || []).length ? ia.seguimiento : null;
+        const resueltas = seg ? seg.filter(s => s.estado === 'resuelta').length : 0;
+        const bloques = bloquesRetro(comentario);
+        const prompts = aprobado ? [] : promptsAyudaIA(m, comentario, ia);
+        const copiar = async (p) => {
+            try { await navigator.clipboard.writeText(p.texto); }
+            catch (e) { const a = document.createElement('textarea'); a.value = p.texto; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+            setCopiado(p.id); setTimeout(() => setCopiado(c => c === p.id ? '' : c), 2500);
+        };
+        return (
+            <div className="retro-docente" data-decision={decision}>
+                <div className="retro-docente__cabeza">
+                    <span className="retro-docente__sello"><LucideIcon iconName={aprobado ? 'CheckCircle2' : 'AlertTriangle'} size={22}/></span>
+                    <div className="min-w-0">
+                        <div className="retro-docente__titulo">{aprobado ? 'Su material fue aprobado' : seg ? 'Versión corregida: aún faltan algunos ajustes' : 'Su material necesita algunos ajustes'}</div>
+                        <div className="retro-docente__quien">{porNombre ? `Revisó ${porNombre}` : 'Unidad Técnico Pedagógica'}{fecha ? ` · ${fechaHora(fecha)}` : ''}</div>
+                    </div>
+                </div>
+                {!aprobado && (
+                    <ol className="retro-docente__ruta" aria-label="Qué debe hacer">
+                        <li><LucideIcon iconName="BookOpenCheck" size={18}/><span><b>1. Lea</b> los ajustes de abajo</span></li>
+                        <li><LucideIcon iconName="PenLine" size={18}/><span><b>2. Corrija</b> su documento{prompts.length ? ' (la IA puede ayudarle)' : ''}</span></li>
+                        <li><LucideIcon iconName="Upload" size={18}/><span><b>3. Suba</b> la versión corregida</span></li>
+                    </ol>
+                )}
+                {ia && !aprobado && (
+                    <div className="retro-docente__panel">
+                        <div className="retro-docente__puntaje">
+                            <div className="informe-ia__medidor" style={{ '--p': ia.puntajeGlobal, '--c': nivel.color }}><span className="cifra">{ia.puntajeGlobal}</span><small>de 100</small></div>
+                            <div className="min-w-0">
+                                <div className="informe-ia__nivel" style={{ color: nivel.color }}>{nivel.texto}</div>
+                                <p className="retro-docente__resumen">{ia.resumen}</p>
+                                <p className="retro-docente__escala">Escala: <span style={{ color: '#C0392B' }}>Incipiente</span> → <span style={{ color: '#D98324' }}>En desarrollo</span> → <span style={{ color: '#16255A' }}>Consolidada</span> → <span style={{ color: '#1F8A5B' }}>Ejemplar</span></p>
+                            </div>
+                        </div>
+                        {seg && (
+                            <div className="retro-docente__avance">
+                                <div className="retro-docente__avance-fila"><span>Observaciones resueltas</span><b>{resueltas} de {seg.length}</b></div>
+                                <div className="criterio-ia__barra"><span style={{ width: `${Math.round(resueltas * 100 / seg.length)}%`, background: '#1F8A5B' }}></span></div>
+                            </div>
+                        )}
+                        <details className="retro-docente__criterios" open={!seg}>
+                            <summary><LucideIcon iconName="BarChart3" size={15}/> Cómo le fue en cada criterio de evaluación auténtica</summary>
+                            {ia.criterios.map(c => {
+                                const nv = nivelIA(c.puntaje);
+                                return (
+                                    <div key={c.id} className="criterio-ia">
+                                        <div className="criterio-ia__fila"><span>{c.nombre || (CRITERIOS_IA.find(k => k.id === c.id) || {}).nombre}</span><span className="cifra" style={{ color: c.aplicabilidad === 'aplica' ? nv.color : undefined }}>{c.aplicabilidad === 'aplica' ? `${c.puntaje} · ${nv.texto}` : 'No se observa en el documento'}</span></div>
+                                        <div className="criterio-ia__barra"><span style={{ width: `${c.aplicabilidad === 'aplica' ? c.puntaje : 0}%`, background: nv.color }}></span></div>
+                                        {c.justificacion && <p className="criterio-ia__nota">{c.justificacion}</p>}
+                                    </div>
+                                );
+                            })}
+                        </details>
+                    </div>
+                )}
+                {bloques.length > 0 && (
+                    <div className="retro-docente__bloques">
+                        {bloques.map((b, i) => {
+                            const s = iconoSeccion(b.tipo === 'lista' ? b.titulo : (b.titulo ? b.texto : ''));
+                            if (b.tipo === 'lista') return (
+                                <section key={i} className="retro-docente__seccion" data-tono={b.titulo ? s.tono : 'gris'}>
+                                    {b.titulo && <h5><LucideIcon iconName={s.icono} size={17}/> {b.titulo.replace(/:$/, '')}</h5>}
+                                    <ol>{b.items.map((x, j) => <li key={j}>{x}</li>)}</ol>
+                                </section>
+                            );
+                            const coh = /^coherencia con lo planificado/i.test(b.texto);
+                            return <p key={i} className={`retro-docente__parrafo${b.titulo ? ' retro-docente__parrafo--titulo' : ''}`} data-tono={coh ? 'azul' : undefined}>{coh && <LucideIcon iconName="GitCompareArrows" size={16}/>} {b.texto}</p>;
+                        })}
+                    </div>
+                )}
+                {ia && !aprobado && ia.reescrituras.length > 0 && !seg && (
+                    <section className="retro-docente__seccion" data-tono="azul">
+                        <h5><LucideIcon iconName="Lightbulb" size={17}/> Ejemplos de cómo reescribir</h5>
+                        {ia.reescrituras.map((r, i) => (
+                            <div key={i} className="retro-docente__reescritura">
+                                <div><small><LucideIcon iconName="X" size={12}/> Antes</small><p>{r.antes}</p></div>
+                                <div><small><LucideIcon iconName="Check" size={12}/> Mejor así</small><p>{r.despues}</p></div>
+                            </div>
+                        ))}
+                    </section>
+                )}
+                {prompts.length > 0 && (
+                    <section className="retro-docente__ayuda-ia">
+                        <h5><LucideIcon iconName="Sparkles" size={17}/> Pídale ayuda a la IA</h5>
+                        <p>Copie una de estas instrucciones y péguela en una IA gratuita (ChatGPT, Gemini o Claude). Luego pegue el texto de su material donde se indica. Ya incluyen los datos de su material{ajustesPedidos(comentario, ia).length ? ' y los ajustes que se le pidieron' : ''}. Revise siempre lo que propone la IA antes de usarlo.</p>
+                        <div className="retro-docente__prompts">
+                            {prompts.map(p => (
+                                <div key={p.id} className="prompt-ia">
+                                    <div className="prompt-ia__cabeza"><LucideIcon iconName={p.icono} size={18}/><div><b>{p.titulo}</b><small>{p.desc}</small></div></div>
+                                    <div className="prompt-ia__acciones">
+                                        <button type="button" className={copiado === p.id ? 'boton-agregado' : 'boton-suave'} onClick={() => copiar(p)}><LucideIcon iconName={copiado === p.id ? 'CheckCircle2' : 'Copy'} size={14}/> {copiado === p.id ? 'Copiado' : 'Copiar instrucción'}</button>
+                                        <details><summary>Ver el texto</summary><pre>{p.texto}</pre></details>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
+                {enRevision && <p className="declarado__nota">Así verá {String(m.docenteNombre || '').split(' ')[0] || 'el docente'} la retroalimentación en «Mis materiales». {ia ? '' : 'Si analiza con IA y comparte el análisis, también verá el puntaje y los gráficos.'}</p>}
+            </div>
+        );
     };
 
     // ---------- Docente: subir y seguir sus materiales de un curso ----------
@@ -19095,7 +19428,22 @@ Responde SOLO con este JSON válido:
     /** Cursos en que trabaja el docente (todas sus asignaturas), con los del curso actual primero. */
     const cursosDelDocente = (dbData, uid, anio, actuales) => [...new Set([...actuales, ...agruparAsignaciones(dbData, uid, anio).flatMap(a => a.esElectivo ? [textoCurso(a)] : (a.letrasAgrupadas || [a.letra]).map(l => `${a.nivel} ${l}`))])];
     const cursosDelContexto = (ctx) => ctx.esElectivo ? [`Electivo ${ctx.nombreGrupo}`] : (ctx.letrasReales || [ctx.letra]).map(l => `${ctx.nivel} ${l}`);
+    // ---------- Uso según las evaluaciones agendadas ----------
+    const cursoDeEv = (ev) => ev.esElectivo ? `Electivo ${ev.nombreGrupo}` : `${ev.nivel} ${ev.letra}`;
+    const evaluacionesVigentes = (dbData) => (dbData.evaluaciones || []).filter(ev => ev.estado !== 'Rechazado' && ev.estado !== 'Anular' && !ev.eliminado);
+    /** Evaluaciones que el docente agendó desde hoy en esta asignatura y nivel (todas sus letras: 1° medio A, B y C). */
+    const agendadasDelCurso = (dbData, uid, ctx) => {
+        const hoy = hoyISO();
+        return evaluacionesVigentes(dbData)
+            .filter(ev => ev.docenteId === uid && ev.asignaturaId === ctx.asignaturaId && String(ev.fecha) >= hoy
+                && (ctx.esElectivo ? (ev.esElectivo && ev.nombreGrupo === ctx.nombreGrupo) : (!ev.esElectivo && ev.nivel === ctx.nivel)))
+            .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || cursoDeEv(a).localeCompare(cursoDeEv(b)))
+            // Un electivo se guarda una vez por curso del grupo: se muestra una sola vez
+            .filter((ev, i, arr) => !ev.esElectivo || arr.findIndex(x => x.esElectivo && x.nombreGrupo === ev.nombreGrupo && x.fecha === ev.fecha) === i);
+    };
     const validarUso = (u) => {
+        if (u.modoUso === 'agendada' && !(u.evaluacionesUso || []).length) return 'Marque para cuál evaluación agendada es el material, o elija «No está agendada».';
+        if (u.modoUso === '') return 'Indique para cuál evaluación agendada es el material, o elija «No está agendada».';
         if (!u.fechaUso) return 'Indique la fecha en que usará el material.';
         if (anticipacion(u.fechaUso) === 'pasada') return 'La fecha de uso ya pasó: elija otra.';
         if (!(u.cursosUso || []).length) return 'Marque al menos un curso en que lo usará.';
@@ -19109,13 +19457,28 @@ Responde SOLO con este JSON válido:
             fechaUso: u.fechaUso, cursosUso: u.cursosUso, requiereCopias: !!u.requiereCopias,
             copias: u.requiereCopias ? Math.round(Number(u.copias)) : 0,
             opcionesCopia: u.requiereCopias ? (u.opcionesCopia || []) : [], indicacionesCopia: u.requiereCopias ? String(u.indicacionesCopia || '').trim() : '',
-            anticipacionAlPedir: plazo, requiereAutorizacion: plazo === 'menos24'
+            anticipacionAlPedir: plazo, requiereAutorizacion: plazo === 'menos24',
+            modoUso: u.modoUso || 'nueva', evaluacionesUso: u.modoUso === 'agendada' ? (u.evaluacionesUso || []) : [], usosAgendados: u.modoUso === 'agendada' ? (u.usosAgendados || []) : []
         };
     };
 
     /** Fecha de uso, cursos y copias (al subir y al corregir). */
-    const DatosUsoMaterial = ({ valor, onChange, cursos }) => {
+    const DatosUsoMaterial = ({ valor, onChange, cursos, agendadas = null, esEvaluacion = false, instrumentos = [], minDiasEval = 5, materiales = [], idPropio = '' }) => {
         const plazo = anticipacion(valor.fechaUso);
+        const usaAgenda = Array.isArray(agendadas);
+        const hayAgendadas = usaAgenda && agendadas.length > 0;
+        // Sin evaluaciones agendadas, se pasa directo a «otra fecha»
+        useEffect(() => { if (usaAgenda && !hayAgendadas && valor.modoUso !== 'nueva') onChange({ modoUso: 'nueva', evaluacionesUso: [], usosAgendados: [] }); }, [usaAgenda, hayAgendadas]);
+        const elegidas = valor.evaluacionesUso || [];
+        const elegirAgendada = (id) => {
+            const ids = elegidas.includes(id) ? elegidas.filter(x => x !== id) : [...elegidas, id];
+            const evs = agendadas.filter(e => ids.includes(e.id));
+            onChange({ modoUso: 'agendada', evaluacionesUso: ids, usosAgendados: evs.map(e => ({ evId: e.id, fecha: e.fecha, curso: cursoDeEv(e), instrumento: e.instrumento })),
+                fechaUso: evs.length ? evs[0].fecha : '', cursosUso: [...new Set(evs.map(cursoDeEv))] });
+        };
+        const otraFecha = () => onChange({ modoUso: 'nueva', evaluacionesUso: [], usosAgendados: [], fechaUso: '', cursosUso: valor.modoUso === 'nueva' ? valor.cursosUso : cursos.slice(0, 1) });
+        const conMaterial = (evId) => materiales.find(m => m.id !== idPropio && vigente(m) && (m.evaluacionesUso || []).includes(evId));
+        const minimoEval = (() => { const d = new Date(); d.setDate(d.getDate() + minDiasEval); return fechaISOLocal(d); })();
         const alternarCurso = (c) => onChange({ cursosUso: valor.cursosUso.includes(c) ? valor.cursosUso.filter(x => x !== c) : [...valor.cursosUso, c] });
         const alternarOpcion = (o) => {
             let s = valor.opcionesCopia.includes(o) ? valor.opcionesCopia.filter(x => x !== o) : [...valor.opcionesCopia, o];
@@ -19125,10 +19488,44 @@ Responde SOLO con este JSON válido:
         return (
             <div className="uso-mat">
                 <div className="uso-mat__titulo"><LucideIcon iconName="CalendarClock" size={18}/> Uso y copias</div>
+                {usaAgenda && (
+                    <div className="campo uso-agenda">
+                        <span>¿Para cuál evaluación agendada es? <em>(puede marcar varias: el mismo instrumento para distintos cursos del nivel)</em></span>
+                        {hayAgendadas ? (
+                            <div className="uso-agenda__lista" role="group" aria-label="Evaluaciones agendadas">
+                                {agendadas.map(ev => {
+                                    const on = valor.modoUso === 'agendada' && elegidas.includes(ev.id);
+                                    const otro = conMaterial(ev.id);
+                                    return (
+                                        <button key={ev.id} type="button" className="uso-agenda__item" aria-pressed={on} onClick={() => elegirAgendada(ev.id)}>
+                                            <span className="selector-oa__check" aria-hidden="true">{on && <LucideIcon iconName="Check" size={13}/>}</span>
+                                            <span className="uso-agenda__fecha"><b>{fechaCorta(ev.fecha)}</b><small>{diasHasta(ev.fecha) === 0 ? 'hoy' : `en ${diasHasta(ev.fecha)} día${diasHasta(ev.fecha) === 1 ? '' : 's'}`}</small></span>
+                                            <span className="min-w-0">
+                                                <span className="uso-agenda__curso">{cursoDeEv(ev)} · {ev.instrumento}</span>
+                                                <span className="uso-agenda__det">{[textoUnidadEv(ev), ev.contenido && ev.contenido !== 'Sin contenido especificado' ? ev.contenido : ''].filter(Boolean).join(' · ') || 'Sin contenido indicado'}</span>
+                                                {otro && <span className="uso-agenda__aviso"><LucideIcon iconName="Paperclip" size={11}/> Ya tiene un material: «{otro.titulo}»</span>}
+                                            </span>
+                                            <span className="estado-ev" data-estado={ev.estado === 'Aprobado' ? 'ok' : 'pendiente'}>{ev.estado === 'Aprobado' ? 'Aprobada' : 'Por aprobar'}</span>
+                                        </button>
+                                    );
+                                })}
+                                <button type="button" className="uso-agenda__item uso-agenda__item--otra" aria-pressed={valor.modoUso === 'nueva'} onClick={otraFecha}>
+                                    <span className="selector-oa__check" aria-hidden="true">{valor.modoUso === 'nueva' && <LucideIcon iconName="Check" size={13}/>}</span>
+                                    <LucideIcon iconName="CalendarPlus" size={18}/>
+                                    <span className="min-w-0"><span className="uso-agenda__curso">No está agendada: indicar otra fecha</span>
+                                        <span className="uso-agenda__det">{esEvaluacion ? 'Se agendará en el calendario de evaluaciones, si hay cupo ese día.' : 'Indique la fecha en que lo usará.'}</span></span>
+                                </button>
+                            </div>
+                        ) : (
+                            <p className="uso-agenda__vacio"><LucideIcon iconName="CalendarSearch" size={16}/> No tiene evaluaciones agendadas desde hoy en esta asignatura y nivel. Indique la fecha abajo{esEvaluacion ? ': se agendará en el calendario de evaluaciones.' : '.'}</p>
+                        )}
+                    </div>
+                )}
+                {(!usaAgenda || valor.modoUso === 'nueva') && (
                 <div className="uso-mat__fila">
-                    <label className="campo uso-mat__fecha"><span>¿Para qué fecha lo necesita?</span>
-                        <input type="date" min={hoyISO()} value={valor.fechaUso} onChange={e => onChange({ fechaUso: e.target.value })}/>
-                        <small>Mínimo 2 días de anticipación.</small>
+                    <label className="campo uso-mat__fecha"><span>{usaAgenda && esEvaluacion ? '¿Qué día aplicará la evaluación?' : '¿Para qué fecha lo necesita?'}</span>
+                        <input type="date" min={usaAgenda && esEvaluacion ? minimoEval : hoyISO()} value={valor.fechaUso} onChange={e => onChange({ fechaUso: e.target.value })}/>
+                        <small>{usaAgenda && esEvaluacion ? `Se agenda con al menos ${minDiasEval} días de anticipación y si el curso tiene cupo ese día.` : 'Mínimo 2 días de anticipación.'}</small>
                     </label>
                     <div className="campo uso-mat__cursos"><span>¿En qué curso o cursos lo usará?</span>
                         <div className="uso-mat__chips" role="group" aria-label="Cursos">
@@ -19138,7 +19535,16 @@ Responde SOLO con este JSON válido:
                             })}
                         </div>
                     </div>
+                    {usaAgenda && esEvaluacion && (
+                        <label className="campo"><span>Tipo de evaluación para el calendario</span>
+                            <select value={valor.instrumentoAgenda || ''} onChange={e => onChange({ instrumentoAgenda: e.target.value })}>
+                                <option value="">Elija…</option>
+                                {instrumentos.map(i => <option key={i} value={i}>{i}</option>)}
+                            </select>
+                        </label>
+                    )}
                 </div>
+                )}
                 {plazo === 'menos24' && (
                     <div className="aviso-plazo" data-tono="rojo" role="alert"><LucideIcon iconName="AlarmClock" size={22}/>
                         <div><b>Lo necesita en menos de 24 horas.</b> Acérquese a UTP para conversar el caso y ver la autorización. Puede enviarlo igual: quedará marcado como «requiere autorización de UTP».</div>
@@ -19207,7 +19613,10 @@ Responde SOLO con este JSON válido:
         return (
             <span className="resumen-uso">
                 {m.fechaUso && <PlazoUso fecha={m.fechaUso}/>}
-                {(m.cursosUso || []).length > 0 && <span className="resumen-uso__dato"><LucideIcon iconName="Users" size={13}/> {m.cursosUso.join(', ')}</span>}
+                {(m.usosAgendados || []).length > 1
+                    ? <span className="resumen-uso__dato" title="Evaluaciones agendadas"><LucideIcon iconName="CalendarCheck" size={13}/> {m.usosAgendados.map(u => `${u.curso} (${fechaCorta(u.fecha)})`).join(', ')}</span>
+                    : (m.cursosUso || []).length > 0 && <span className="resumen-uso__dato"><LucideIcon iconName="Users" size={13}/> {m.cursosUso.join(', ')}</span>}
+                {(m.usosAgendados || []).length > 0 && <span className="resumen-uso__dato resumen-uso__dato--agenda"><LucideIcon iconName="CalendarCheck" size={13}/> {m.agendadaDesdeMaterial ? 'Agendada al subir el material' : 'Evaluación agendada'}</span>}
                 <span className="resumen-uso__dato"><LucideIcon iconName="Printer" size={13}/> {textoCopias(m)}</span>
                 {completo && m.requiereCopias && indicacionesDeCopia(m) && <span className="resumen-uso__dato"><LucideIcon iconName="StickyNote" size={13}/> {indicacionesDeCopia(m)}</span>}
                 {m.requiereAutorizacion && !m.autorizacion && !m.impresion && <span className="etiqueta-urgente"><LucideIcon iconName="AlarmClock" size={12}/> Requiere autorización UTP</span>}
@@ -19320,7 +19729,43 @@ Responde SOLO con este JSON válido:
         const ultimoSubido = mios.slice().sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || '')))[0];
         const cursosActuales = cursosDelContexto(context);
         const cursosDocente = cursosDelDocente(dbData, user.uid, context.year, cursosActuales);
-        const usoVacio = { fechaUso: '', cursosUso: cursosActuales, requiereCopias: null, copias: '', opcionesCopia: [], indicacionesCopia: '' };
+        const usoVacio = { fechaUso: '', cursosUso: cursosActuales, requiereCopias: null, copias: '', opcionesCopia: [], indicacionesCopia: '', modoUso: '', evaluacionesUso: [], usosAgendados: [], instrumentoAgenda: '' };
+        // Evaluaciones ya agendadas por el docente en esta asignatura y nivel: el material se asocia a ellas
+        const agendadas = agendadasDelCurso(dbData, user.uid, context);
+        const minDiasEval = (dbData.config && dbData.config.minDiasAntelacion) || 5;
+        const instrumentosAgenda = (dbData.config && dbData.config.instrumentos && dbData.config.instrumentos.length) ? dbData.config.instrumentos : ['Prueba Escrita', 'Disertación', 'Trabajo Práctico', 'Rúbrica', 'Lista de Cotejo', 'Guía Evaluada'];
+        const ES_EVALUACION = (tipo) => tipo === 'Instrumento de evaluación';
+        /** Si es una evaluación que no estaba agendada, la agenda en el calendario (si hay cupo). Devuelve { error } o { nuevas }. */
+        const planAgenda = (u, datos) => {
+            if (u.modoUso !== 'nueva' || !ES_EVALUACION(datos.tipo)) return { nuevas: [] };
+            if (!u.instrumentoAgenda) return { error: 'Elija el tipo de evaluación para agendarla en el calendario.' };
+            if ((diasHasta(u.fechaUso) || 0) < minDiasEval) return { error: `Las evaluaciones se agendan con al menos ${minDiasEval} días de anticipación. Cambie la fecha de uso o, si es urgente, converse el caso con UTP.` };
+            const pares = context.esElectivo
+                ? (((dbData.gruposElectivos || []).find(g => g.nombre === context.nombreGrupo) || {}).niveles || [context.nivel]).flatMap(n => getLetrasPermitidas(n).map(l => ({ nivel: n, letra: l })))
+                : (u.cursosUso || []).map(c => ({ nivel: context.nivel, letra: String(c).split(' ').pop() }));
+            const llenos = [];
+            pares.forEach(p => {
+                const v = validarEvaluacion(dbData, u.fechaUso, p.nivel, p.letra, context.asignaturaId, !!context.esElectivo, context.nombreGrupo, user.uid);
+                if (!v.valido) { const msg = String(v.msg).replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/, '').trim(); llenos.push(msg.includes(`${p.nivel} ${p.letra}`) ? msg : `${p.nivel} ${p.letra}: ${msg}`); }
+            });
+            if (llenos.length) return { error: `No hay espacio en el calendario de evaluaciones el ${formatFechaManual(u.fechaUso)}. ${llenos.join(' · ')} Por favor, cambie la fecha de uso.` };
+            const baseId = 'ev_' + Date.now();
+            const u2 = unidades.find(x => String(x.numero) === String(datos.unidad));
+            const niveles = [...new Set(pares.map(p => p.nivel))], letras = [...new Set(pares.map(p => p.letra))];
+            const nuevas = pares.filter(p => !(dbData.evaluaciones || []).some(ev => ev.fecha === u.fechaUso && ev.asignaturaId === context.asignaturaId && ev.nivel === p.nivel && ev.letra === p.letra && ev.estado !== 'Rechazado' && !ev.eliminado))
+                .map(p => ({
+                    id: `${baseId}_${p.nivel}_${p.letra}`, fecha: u.fechaUso, asignaturaId: context.asignaturaId, nivel: p.nivel, letra: p.letra,
+                    instrumento: u.instrumentoAgenda, contenido: String(datos.contenidos || '').split('\n').map(x => x.replace(/^[•\-–*]\s*/, '').trim()).filter(Boolean).join('; ').slice(0, 300) || datos.titulo,
+                    unidad: u2 ? Number(u2.numero) : (Number(datos.unidad) || null), unidadNombre: u2 ? (u2.nombre || `Unidad ${u2.numero}`) : '',
+                    indicadores: [], contenidosSeleccionados: [], docente: user.name, docenteId: user.uid,
+                    estado: 'Pendiente', esHistorico: false, esElectivo: !!context.esElectivo, nombreGrupo: context.nombreGrupo || '',
+                    letrasAplicables: letras, nivelesAplicables: niveles, esRegistroMultiplesCursos: true,
+                    cursoOriginal: context.esElectivo ? 'GRUPO' : `${context.nivel} ${context.letra}`,
+                    createdAt: new Date().toISOString(), agendaRapida: true, desdeMaterial: true, materialTitulo: datos.titulo
+                }));
+            return { nuevas };
+        };
+        const usosDeNuevas = (nuevas) => nuevas.map(ev => ({ evId: ev.id, fecha: ev.fecha, curso: cursoDeEv(ev), instrumento: ev.instrumento }));
         const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], nota: '', pieModo: 'adjunto', contenidos: '', objetivos: '', contenidosEditados: false, oa: [], oaEditado: false, ...usoVacio };
         const [editandoUso, setEditandoUso] = useState(null); // { id, valor }
         // Carpetas por unidad: la unidad más reciente arriba, las más antiguas al final
@@ -19342,6 +19787,11 @@ Responde SOLO con este JSON válido:
         const entradaPieRef = useRef(null);
         const [reemplazando, setReemplazando] = useState(null);
         const [subiendoPie, setSubiendoPie] = useState(null);
+        // ¿Sube un material original o la versión adaptada (PIE) de uno que ya subió?
+        const [queSube, setQueSube] = useState('original');
+        const [adaptarId, setAdaptarId] = useState('');
+        const [archivoAdaptado, setArchivoAdaptado] = useState(null);
+        const entradaAdaptadaRef = useRef(null);
         useEffect(() => {
             if (!foco) return;
             setAbierto(foco);
@@ -19382,6 +19832,8 @@ Responde SOLO con este JSON válido:
             if (!form.titulo.trim()) { setError('Escriba un nombre para el material.'); return; }
             const errorUso = validarUso(form);
             if (errorUso) { setError(errorUso); return; }
+            const agenda = planAgenda(form, { tipo: form.tipo, unidad: form.unidad, contenidos: form.contenidos, titulo: form.titulo.trim() });
+            if (agenda.error) { setError(agenda.error); return; }
             if (!archivo) { setError('Elija el archivo que quiere subir.'); return; }
             if (conPie && form.pieModo === 'adjunto' && !archivoPie) { setError('Adjunte el material adaptado por PIE, o elija «Lo subirá el Equipo PIE».'); return; }
             const pieAhora = archivoPie && (!conPie || form.pieModo === 'adjunto') ? archivoPie : null;
@@ -19395,6 +19847,7 @@ Responde SOLO con este JSON válido:
                 contenidos: form.contenidos.trim(), objetivos: form.objetivos.trim(), contenidosEditados: !!form.contenidosEditados,
                 contenidosSugeridos: form.contenidosEditados ? sugerido.contenidos : '', clasesDetalle: sugerido.detalle, oaClases: (form.oa || []).length ? form.oa : sugerido.oa,
                 ...datosDeUso(form), impresion: null, autorizacion: null,
+                ...(agenda.nuevas.length ? { evaluacionesUso: agenda.nuevas.map(x => x.id), usosAgendados: usosDeNuevas(agenda.nuevas), agendadaDesdeMaterial: true } : {}),
                 requierePie: conPie, pie: null, pieHistorial: [],
                 estado: conPie && !pieAhora ? 'esperaPie' : 'pendiente', avisoVisto: true, revisiones: [], versiones: [], creado: new Date().toISOString()
             };
@@ -19407,12 +19860,13 @@ Responde SOLO con este JSON válido:
                     const a = await subirAdaptacionPIE(pieAhora, nuevo, user, p => setAvance({ etapa: 'pie', p }));
                     nuevo = { ...nuevo, pie: a };
                 }
-                guardarMaterial(nuevo);
+                const evsNuevas = agenda.nuevas.map(ev => ({ ...ev, materialId: nuevo.id }));
+                setDbData(prev => ({ ...prev, materiales: [...(prev.materiales || []).filter(x => x.id !== nuevo.id), nuevo], ...(evsNuevas.length ? { evaluaciones: [...(prev.evaluaciones || []), ...evsNuevas] } : {}) }));
                 setCarpetas(prev => new Set([...prev, nuevo.unidad]));
                 setForm({ ...vacio, unidad: form.unidad, tipo: form.tipo }); setArchivo(null); setArchivoPie(null);
                 if (entradaRef.current) entradaRef.current.value = '';
                 if (entradaPieRef.current) entradaPieRef.current.value = '';
-                const recordarUTP = nuevo.requiereAutorizacion ? ' Lo necesita en menos de 24 horas: acérquese a UTP para conversar el caso y ver la autorización.' : '';
+                const recordarUTP = (evsNuevas.length ? ' La evaluación quedó agendada en el calendario (pendiente de aprobación de UTP).' : '') + (nuevo.requiereAutorizacion ? ' Lo necesita en menos de 24 horas: acérquese a UTP para conversar el caso y ver la autorización.' : '');
                 if (setNotification) setNotification(nuevo.estado === 'esperaPie'
                     ? { message: 'Material guardado. Se enviará a revisión cuando esté la adaptación PIE.' + recordarUTP, type: recordarUTP ? 'error' : 'success' }
                     : { message: 'Material guardado y enviado a revisión.' + recordarUTP, type: recordarUTP ? 'error' : 'success' });
@@ -19444,12 +19898,31 @@ Responde SOLO con este JSON válido:
             finally { setSubiendoPie(null); }
         };
 
-        const usoDe = (m) => ({ fechaUso: m.fechaUso || '', cursosUso: (m.cursosUso && m.cursosUso.length) ? m.cursosUso : cursosDelContexto(m.esElectivo ? { esElectivo: true, nombreGrupo: m.nombreGrupo } : { nivel: m.nivel, letra: m.letra }), requiereCopias: typeof m.requiereCopias === 'boolean' ? m.requiereCopias : null, copias: m.copias ? String(m.copias) : '', opcionesCopia: m.opcionesCopia || [], indicacionesCopia: m.indicacionesCopia || '' });
+        const subirAdaptadaSuelta = async () => {
+            setError('');
+            const m = mios.find(x => x.id === adaptarId);
+            if (!m) { setError('Elija de cuál material es la versión adaptada.'); return; }
+            if (!archivoAdaptado) { setError('Elija el archivo adaptado.'); return; }
+            await subirPie(m, archivoAdaptado);
+            setArchivoAdaptado(null); setAdaptarId(''); setQueSube('original');
+            if (entradaAdaptadaRef.current) entradaAdaptadaRef.current.value = '';
+            setCarpetas(prev => new Set([...prev, m.unidad]));
+        };
+        const usoDe = (m) => ({ modoUso: m.modoUso || (m.fechaUso ? 'nueva' : ''), evaluacionesUso: m.evaluacionesUso || [], usosAgendados: m.usosAgendados || [], instrumentoAgenda: m.agendadaDesdeMaterial && (m.usosAgendados || [])[0] ? m.usosAgendados[0].instrumento : '', fechaUso: m.fechaUso || '', cursosUso: (m.cursosUso && m.cursosUso.length) ? m.cursosUso : cursosDelContexto(m.esElectivo ? { esElectivo: true, nombreGrupo: m.nombreGrupo } : { nivel: m.nivel, letra: m.letra }), requiereCopias: typeof m.requiereCopias === 'boolean' ? m.requiereCopias : null, copias: m.copias ? String(m.copias) : '', opcionesCopia: m.opcionesCopia || [], indicacionesCopia: m.indicacionesCopia || '' });
         const guardarUso = (m) => {
             const valor = editandoUso.valor;
             const err = validarUso(valor);
             if (err) { if (setNotification) setNotification({ message: err, type: 'error' }); return; }
-            const d = datosDeUso(valor);
+            // Si ya se había agendado esta fecha desde el material, no se vuelve a agendar
+            const yaAgendada = m.agendadaDesdeMaterial && valor.modoUso === 'nueva' && valor.fechaUso === m.fechaUso;
+            const agenda = yaAgendada ? { nuevas: [] } : planAgenda(valor, { tipo: m.tipo, unidad: m.unidad, contenidos: m.contenidos, titulo: m.titulo });
+            if (agenda.error) { if (setNotification) setNotification({ message: agenda.error, type: 'error' }); return; }
+            const d = { ...datosDeUso(valor),
+                ...(yaAgendada ? { evaluacionesUso: m.evaluacionesUso || [], usosAgendados: m.usosAgendados || [], agendadaDesdeMaterial: true } : {}),
+                ...(agenda.nuevas.length ? { evaluacionesUso: agenda.nuevas.map(x => x.id), usosAgendados: usosDeNuevas(agenda.nuevas), agendadaDesdeMaterial: true } : (yaAgendada ? {} : { agendadaDesdeMaterial: false })) };
+            const evsNuevas = agenda.nuevas.map(ev => ({ ...ev, materialId: m.id }));
+            // Al cambiar la fecha, la evaluación que había agendado este material se reemplaza por la nueva
+            if (evsNuevas.length || (m.agendadaDesdeMaterial && !yaAgendada)) setDbData(prev => ({ ...prev, evaluaciones: [...(prev.evaluaciones || []).filter(ev => !(ev.desdeMaterial && ev.materialId === m.id)), ...evsNuevas] }));
             // Si no cambió la fecha, se mantiene la anticipación con que se pidió originalmente
             const mismaFecha = valor.fechaUso === m.fechaUso;
             guardarMaterial({ ...m, ...d,
@@ -19516,7 +19989,8 @@ Responde SOLO con este JSON válido:
                     )}
                     {editandoUso && editandoUso.id === m.id && (
                         <div className="tarjeta-material__uso">
-                            <DatosUsoMaterial valor={editandoUso.valor} onChange={patch => setEditandoUso(e => ({ ...e, valor: { ...e.valor, ...patch } }))} cursos={cursosDocente}/>
+                            <DatosUsoMaterial valor={editandoUso.valor} onChange={patch => setEditandoUso(e => ({ ...e, valor: { ...e.valor, ...patch } }))} cursos={ES_EVALUACION(m.tipo) ? cursosActuales : cursosDocente}
+                                agendadas={agendadas} esEvaluacion={ES_EVALUACION(m.tipo)} instrumentos={instrumentosAgenda} minDiasEval={minDiasEval} materiales={dbData.materiales || []} idPropio={m.id}/>
                             <div className="flex gap-2 mt-2">
                                 <button type="button" className="boton-primario" onClick={() => guardarUso(m)}><LucideIcon iconName="Save" size={15}/> Guardar</button>
                                 <button type="button" className="boton-texto" onClick={() => setEditandoUso(null)}>Cancelar</button>
@@ -19529,13 +20003,8 @@ Responde SOLO con este JSON válido:
                             <p>Este {String(m.tipo).toLowerCase()} no se envía a revisión hasta que esté su versión adaptada. Puede subirla usted o el Equipo PIE desde su perfil; apenas esté, se envía sola.</p>
                         </div>
                     )}
-                    {m.estado === 'cambios' && rev && (
-                        <div className="cambios-pedidos">
-                            <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre} · {fechaHora(rev.fecha)}</div>
-                            <TextoRetro texto={rev.comentario}/>
-                        </div>
-                    )}
-                    {m.estado === 'aprobado' && rev && rev.comentario && <div className="retro-aprobado"><b>{rev.porNombre}:</b><TextoRetro texto={rev.comentario}/></div>}
+                    {m.estado === 'cambios' && rev && <RetroDocente m={m} decision="cambios" comentario={rev.comentario} ia={ia} porNombre={rev.porNombre} fecha={rev.fecha}/>}
+                    {m.estado === 'aprobado' && rev && rev.comentario && <RetroDocente m={m} decision="aprobado" comentario={rev.comentario} ia={null} porNombre={rev.porNombre} fecha={rev.fecha}/>}
                     {m.pie && m.pie.archivo && (
                         <p className="tarjeta-material__pie"><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación PIE: <a href={m.pie.archivo.url} target="_blank" rel="noopener">{m.pie.archivo.nombreOriginal || 'archivo'}</a> <span>· subió {m.pie.porUid === user.uid ? 'usted' : m.pie.porNombre} · {fechaHora(m.pie.fecha)}</span></p>
                     )}
@@ -19603,6 +20072,31 @@ Responde SOLO con este JSON válido:
                     <form className="panel materiales__subir" onSubmit={subirNuevo}>
                         <h3 className="materiales__titulo"><LucideIcon iconName="FolderUp" size={22}/> Subir material</h3>
                         <p className="text-sm text-slate-600 mb-4">Quedará guardado en Drive y en la plataforma, y se envía a coordinación y UTP para su revisión.</p>
+                        <div className="que-sube" role="radiogroup" aria-label="¿Qué está subiendo?">
+                            <span className="que-sube__pregunta">¿Qué está subiendo?</span>
+                            <div className="que-sube__opciones">
+                                <button type="button" role="radio" aria-checked={queSube === 'original'} className="chip-opcion chip-opcion--grande" onClick={() => { setQueSube('original'); setError(''); }}><LucideIcon iconName="FileText" size={16}/> Un material nuevo (versión original)</button>
+                                <button type="button" role="radio" aria-checked={queSube === 'adaptada'} className="chip-opcion chip-opcion--grande" onClick={() => { setQueSube('adaptada'); setError(''); }}><LucideIcon iconName="HeartHandshake" size={16}/> La versión adaptada (PIE) de un material que ya subí</button>
+                            </div>
+                        </div>
+                        {queSube === 'adaptada' ? (
+                            <div className="que-sube__adaptada">
+                                <p className="bloque-pie__ayuda">No la suba como material aparte: se guarda junto a su original, para que quien revisa vea las dos y la IA analice ambas versiones (la original y la adaptada).</p>
+                                <label className="campo"><span>¿De cuál material es la versión adaptada?</span>
+                                    <select value={adaptarId} onChange={e => setAdaptarId(e.target.value)}>
+                                        <option value="">Elija el material original…</option>
+                                        {mios.filter(vigente).sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || ''))).map(m => <option key={m.id} value={m.id}>{m.titulo} · Unidad {m.unidad} · {m.tipo}{m.pie ? ' (ya tiene adaptación: se reemplaza)' : ''}</option>)}
+                                    </select>
+                                </label>
+                                <label className="campo materiales__archivo"><span>Archivo adaptado (PDF o Word)</span>
+                                    <input ref={entradaAdaptadaRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivoAdaptado(e.target.files && e.target.files[0])}/>
+                                </label>
+                                {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+                                <div><button type="button" className="boton-primario" disabled={!!subiendoPie} onClick={subirAdaptadaSuelta}>
+                                    {subiendoPie ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Subiendo adaptación {subiendoPie.avance}%</> : <><LucideIcon iconName="HeartHandshake" size={16}/> Guardar la versión adaptada</>}
+                                </button></div>
+                            </div>
+                        ) : (<>
                         <div className="materiales__grilla">
                             <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
                             <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
@@ -19618,7 +20112,8 @@ Responde SOLO con este JSON válido:
                                 <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA} opcionesCont={opcionesCont}/>
                             </div>
                             <div className="campo--ancho">
-                                <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={cursosDocente}/>
+                                <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={ES_EVALUACION(form.tipo) ? cursosActuales : cursosDocente}
+                                    agendadas={agendadas} esEvaluacion={ES_EVALUACION(form.tipo)} instrumentos={instrumentosAgenda} minDiasEval={minDiasEval} materiales={dbData.materiales || []}/>
                             </div>
                             <label className="campo campo--ancho"><span>Comentario para quien revisa <em>(opcional)</em></span><input value={form.nota} onChange={e => setForm({ ...form, nota: e.target.value })} placeholder="Ej.: es la prueba de cierre de la unidad"/></label>
                             <label className="campo campo--ancho materiales__archivo">
@@ -19651,6 +20146,7 @@ Responde SOLO con este JSON válido:
                                     : <><LucideIcon iconName="Send" size={16}/> {conPie && form.pieModo === 'equipo' ? 'Guardar (se envía cuando PIE lo adapte)' : 'Subir y enviar a revisión'}</>}
                             </button>
                         </div>
+                        </>)}
                     </form>
                 )}
 
@@ -20374,6 +20870,8 @@ Responde SOLO con este JSON válido:
         };
         useEffect(() => { const f = (e) => { if (e.key === 'Escape' && !guardando) cerrar(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [guardando]);
         const texto = v.texto || textoManual;
+        // Versión adaptada (PIE): si tiene texto, la IA analiza las dos versiones
+        const textoPie = (material.pie && material.pie.texto) || '';
         const ubicadas = ia ? ubicarMarcas(texto, ia).map(x => x.id) : [];
         // Agregar o quitar un punto (nunca se repite)
         const agregar = (t) => setComentario(c => {
@@ -20388,7 +20886,7 @@ Responde SOLO con este JSON válido:
             setAnalizando(true); setErrorIA('');
             try {
                 // Mismo documento ya analizado: se usa ese resultado para que el puntaje no cambie
-                const huella = v.huella || huellaTexto(texto);
+                const huella = textoPie ? huellaConPie(texto, textoPie) : (v.huella || huellaTexto(texto));
                 const igual = !forzar && analisisPrevioIgual(dbData.materiales, huella, { id: material.id, n: v.n });
                 if (igual && !(previas && igual.material.id !== material.id)) {
                     const mismoMaterial = igual.material.id === material.id;
@@ -20399,7 +20897,7 @@ Responde SOLO con este JSON válido:
                     if (!comentario.trim()) setComentario(previas ? `El documento enviado es idéntico a la versión ${previas.version}, por lo que las observaciones siguen pendientes:\n\n${previas.texto}` : borradorDesdeIA(r));
                     return;
                 }
-                const r = await analizarMaterialIA(material, texto, previas);
+                const r = await analizarMaterialIA(material, texto, previas, textoPie);
                 setIa(r); setVista('texto');
                 if (!comentario.trim()) setComentario(borradorDesdeIA(r));
             } catch (e) { setErrorIA(e.message || String(e)); }
@@ -20468,9 +20966,12 @@ Responde SOLO con este JSON válido:
                         <div className="revision__pestanas" role="tablist">
                             <button type="button" role="tab" aria-selected={vista === 'documento'} onClick={() => setVista('documento')}><LucideIcon iconName="FileText" size={15}/> Documento original</button>
                             {material.pie && material.pie.archivo && <button type="button" role="tab" aria-selected={vista === 'pie'} onClick={() => setVista('pie')}><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación PIE</button>}
-                            <button type="button" role="tab" aria-selected={vista === 'texto'} onClick={() => setVista('texto')}><LucideIcon iconName="Highlighter" size={15}/> Texto {ia ? `con marcas de IA (${ubicadas.length})` : ''}</button>
+                            <button type="button" role="tab" aria-selected={vista === 'texto'} onClick={() => setVista('texto')}><LucideIcon iconName="Highlighter" size={15}/> Texto {textoPie ? 'original ' : ''}{ia ? `con marcas de IA (${ubicadas.length})` : ''}</button>
+                            {textoPie && <button type="button" role="tab" aria-selected={vista === 'textoPie'} onClick={() => setVista('textoPie')}><LucideIcon iconName="HeartHandshake" size={15}/> Texto adaptado</button>}
                         </div>
-                        {vista === 'pie' && material.pie ? (
+                        {vista === 'textoPie' ? (
+                            <div className="revision__texto"><p className="revision__pie-info"><LucideIcon iconName="HeartHandshake" size={15}/> Texto de la versión adaptada (PIE). Las marcas de la IA se muestran en la versión original.</p><TextoMarcado texto={textoPie} ia={null}/></div>
+                        ) : vista === 'pie' && material.pie ? (
                             <>
                                 <p className="revision__pie-info"><LucideIcon iconName="HeartHandshake" size={15}/> Subida por {material.pie.porNombre} · {fechaHora(material.pie.fecha)} · <a href={material.pie.archivo.url} target="_blank" rel="noopener">Abrir en pestaña nueva</a> · <a href={enlaceDescarga(material.pie.archivo)} target="_blank" rel="noopener">Descargar</a></p>
                                 <iframe className="revision__visor" src={enlaceVista(material.pie.archivo)} title="Adaptación PIE" allow="autoplay"></iframe>
@@ -20530,6 +21031,13 @@ Responde SOLO con este JSON válido:
                                     {analizando ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Analizando… (hasta 1 minuto)</> : <><LucideIcon iconName="Sparkles" size={16}/> {ia ? 'Analizar de nuevo' : 'Analizar con IA'}</>}
                                 </button>
                             </div>
+                            <p className="aviso-version-pie" data-tiene={material.pie ? (textoPie ? 'si' : 'sintexto') : 'no'}>
+                                <LucideIcon iconName={material.pie ? 'HeartHandshake' : 'FileText'} size={15}/>
+                                {!material.pie ? <span><b>Sin versión adaptada (PIE).</b> Se analiza solo la versión original. Si el docente tiene una adaptada, puede subirla en «Mis materiales» y se analizarán las dos.</span>
+                                    : textoPie ? <span><b>Tiene versión adaptada (PIE).</b> La IA analiza las dos: la original con los 8 criterios, y la adaptada comparada con la original.</span>
+                                    : <span><b>Tiene versión adaptada (PIE),</b> pero se subió antes de esta mejora y no tiene texto leído: la IA analiza solo la original. Revise la adaptación en la pestaña «Adaptación PIE».</span>}
+                            </p>
+                            {ia && material.pie && textoPie && !ia.conPie && <p className="text-sm text-amber-800 mt-1">Este análisis se hizo antes de que existiera la versión adaptada. Pulse «Analizar de nuevo» para incluirla.</p>}
                             {!ia && !analizando && <p className="text-sm text-slate-600 mt-2">La IA revisa el material con los 8 criterios de evaluación auténtica del colegio, le sugiere una retroalimentación y marca en el documento a qué se refiere cada punto.</p>}
                             {errorIA && <p className="text-sm text-red-700 mt-2" role="alert">{errorIA}</p>}
                             {previas && esUltima && (
@@ -20549,6 +21057,7 @@ Responde SOLO con este JSON válido:
                                     <span className="retro-cabeza__titulo">Retroalimentación para {String(material.docenteNombre || '').split(' ')[0]}</span>
                                     <div className="retro-cabeza__pestanas" role="tablist">
                                         <button type="button" role="tab" aria-selected={pestanaRetro === 'editar'} onClick={() => setPestanaRetro('editar')}><LucideIcon iconName="Pencil" size={14}/> Editar</button>
+                                        <button type="button" role="tab" aria-selected={pestanaRetro === 'docente'} onClick={() => setPestanaRetro('docente')}><LucideIcon iconName="MonitorSmartphone" size={14}/> Vista del docente</button>
                                         <button type="button" role="tab" aria-selected={pestanaRetro === 'correo'} onClick={() => setPestanaRetro('correo')}><LucideIcon iconName="Mail" size={14}/> Ver el correo</button>
                                     </div>
                                 </div>
@@ -20561,6 +21070,8 @@ Responde SOLO con este JSON válido:
                                         </div>
                                         <p className="declarado__nota">Esta retroalimentación va en el correo cuando <b>solicita cambios</b>. Si <b>aprueba</b>, el correo solo informa la aprobación y agradece su trabajo.</p>
                                     </>
+                                ) : pestanaRetro === 'docente' ? (
+                                    <RetroDocente m={material} decision="cambios" comentario={comentario.trim()} ia={ia && compartirIA ? ia : null} porNombre={user.name} enRevision/>
                                 ) : (
                                     <div className="vista-correo">
                                         <div className="vista-correo__barra">
