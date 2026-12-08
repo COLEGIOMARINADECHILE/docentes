@@ -1587,6 +1587,150 @@ button:disabled { cursor: not-allowed; }
 .campo input[type="radio"], .campo input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex: none; accent-color: var(--u-600); }
 .bloque-pie__opciones label { white-space: nowrap; color: var(--color-ink); }
 .selector-clases > input { max-width: 22rem; }
+/* ===== Clases como tarjetas, contenidos sugeridos y coherencia (versión 15) ===== */
+.clases-sel { display: grid; gap: 10px; }
+.clases-sel__aviso { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--i-50); border: 1px solid var(--i-200); color: var(--i-700); font-size: var(--text-sm); line-height: 1.45; }
+.clases-sel__aviso svg { flex: none; margin-top: 2px; }
+.clases-sel__barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: var(--text-sm); color: var(--color-ink-2); }
+.clases-sel__estado { margin-right: auto; }
+.clases-sel__estado b { color: var(--color-ink); }
+.clases-sel__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 8px; max-height: 21rem; overflow-y: auto; padding: 2px; }
+.clases-sel__grilla--numeros { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+.clase-tarjeta { position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink); cursor: pointer; transition: border-color var(--dur-short) var(--ease), background var(--dur-short) var(--ease), transform var(--dur-short) var(--ease); min-height: 3rem; }
+.clase-tarjeta:hover { border-color: var(--a-300); background: var(--a-50); }
+.clase-tarjeta:active { transform: scale(.98); }
+.clase-tarjeta:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.clase-tarjeta[aria-pressed="true"] { border-color: var(--color-accent); background: var(--a-50); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.clase-tarjeta__cabeza { display: flex; align-items: center; gap: 6px; }
+.clase-tarjeta__n { font: 800 var(--text-sm)/1.2 var(--font-display); }
+.clase-tarjeta__eval { font: 800 9.5px/1 var(--font-body); text-transform: uppercase; letter-spacing: .05em; padding: 3px 6px; border-radius: 999px; background: var(--w-100); color: var(--w-900); }
+.clase-tarjeta__check { margin-left: auto; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--n-300); display: grid; place-items: center; flex: none; background: var(--color-sheet); }
+.clase-tarjeta[aria-pressed="true"] .clase-tarjeta__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.clase-tarjeta__obj { font-size: 12px; line-height: 1.35; color: var(--color-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.clase-tarjeta__cont { font-size: 11px; line-height: 1.3; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clases-sel__ayuda { color: var(--color-muted); font-size: var(--text-xs); }
+@media (prefers-reduced-motion: reduce) { .clase-tarjeta { transition: none; } .clase-tarjeta:active { transform: none; } }
+
+.contenidos-mat { border-radius: 14px; border: 1px solid var(--g-200); background: color-mix(in oklch, var(--g-50) 70%, var(--color-sheet)); padding: 12px 14px; display: grid; gap: 10px; }
+.contenidos-mat__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.contenidos-mat__titulo { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--g-800); }
+.contenidos-mat__origen { font: 700 var(--text-xs)/1 var(--font-body); padding: 5px 9px; border-radius: 999px; background: var(--g-100); color: var(--g-800); }
+.contenidos-mat__origen[data-editado="si"] { background: var(--w-100); color: var(--w-900); }
+.contenidos-mat__doble { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 48rem) { .contenidos-mat__doble { grid-template-columns: 1fr; } }
+.contenidos-mat__doble textarea { min-height: 6.5rem; resize: vertical; }
+.contenidos-mat__oa { display: flex; flex-wrap: wrap; gap: 6px; }
+.contenidos-mat__chip { font: 700 11px/1.3 var(--font-body); padding: 4px 9px; border-radius: 999px; background: var(--m-100); color: var(--m-700); max-width: 100%; }
+.contenidos-mat__ayuda { color: var(--color-muted); font-size: var(--text-xs); }
+
+.declarado { border-radius: 12px; border: 1px solid var(--g-200); background: var(--g-50); padding: 10px 12px; font-size: var(--text-sm); }
+.declarado summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; font-weight: 800; color: var(--g-800); }
+.declarado summary span { font-weight: 500; color: var(--color-ink-2); font-size: var(--text-xs); }
+.declarado__doble { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+@media (max-width: 48rem) { .declarado__doble { grid-template-columns: 1fr; } }
+.declarado__doble b { display: block; color: var(--color-ink); margin-bottom: 2px; }
+.declarado__doble p { margin: 0; color: var(--color-ink-2); line-height: 1.45; }
+.declarado__nota { margin: 8px 0 0; font-size: var(--text-xs); color: var(--color-muted); }
+.declarado--plano { margin-bottom: 14px; }
+.declarado .contenidos-mat__oa { margin-top: 8px; }
+
+.coherencia-ia { border-radius: 12px; padding: 12px 14px; background: var(--i-50); border: 1px solid var(--i-200); display: grid; gap: 8px; }
+.coherencia-ia[data-nivel="alta"] { background: var(--g-50); border-color: var(--g-200); }
+.coherencia-ia[data-nivel="baja"] { background: var(--r-50); border-color: var(--r-200); }
+.coherencia-ia h5 { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 800; color: var(--color-ink); }
+.coherencia-ia h5 b { text-transform: uppercase; letter-spacing: .04em; }
+.coherencia-ia[data-nivel="alta"] h5 b { color: var(--g-700); }
+.coherencia-ia[data-nivel="media"] h5 b { color: var(--w-800); }
+.coherencia-ia[data-nivel="baja"] h5 b { color: var(--r-700); }
+.coherencia-ia > p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); line-height: 1.5; }
+.coherencia-ia__columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 8px; }
+.coherencia-ia__columnas > div { border-radius: 10px; padding: 8px 10px; background: var(--color-sheet); font-size: var(--text-xs); }
+.coherencia-ia__columnas span { font-weight: 800; display: block; margin-bottom: 4px; }
+.coherencia-ia__columnas [data-tipo="si"] span { color: var(--g-700); }
+.coherencia-ia__columnas [data-tipo="no"] span { color: var(--r-700); }
+.coherencia-ia__columnas [data-tipo="fuera"] span { color: var(--w-800); }
+.coherencia-ia__columnas ul { margin: 0; padding-left: 16px; color: var(--color-ink-2); line-height: 1.4; }
+/* ===== v16: fecha de uso, copias e impresión ===== */
+.uso-mat { border-radius: 14px; border: 1px solid var(--a-200); background: color-mix(in oklch, var(--a-50) 70%, var(--color-sheet)); padding: 12px 14px; display: grid; gap: 12px; }
+.uso-mat__titulo { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--a-800, var(--color-ink)); }
+.uso-mat__fila { display: grid; grid-template-columns: minmax(11rem, 14rem) 1fr; gap: 12px; align-items: start; }
+@media (max-width: 48rem) { .uso-mat__fila { grid-template-columns: 1fr; } }
+.uso-mat__fecha small, .uso-mat small { color: var(--color-muted); font-size: var(--text-xs); }
+.uso-mat__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.uso-mat__copias { display: grid; gap: 8px; }
+.uso-mat__pregunta { font-weight: 700; color: var(--color-ink); font-size: var(--text-sm); }
+.uso-mat__si-no { display: flex; flex-wrap: wrap; gap: 8px; }
+.uso-mat__detalle { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: start; }
+@media (max-width: 48rem) { .uso-mat__detalle { grid-template-columns: 1fr; } }
+.uso-mat__cantidad input { font: 800 1.25rem/1 var(--font-display); text-align: center; }
+.uso-mat__indicaciones { display: grid; gap: 8px; }
+.chip-opcion { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink); font: 700 var(--text-sm)/1.2 var(--font-body); cursor: pointer; transition: border-color var(--dur-short) var(--ease), background var(--dur-short) var(--ease); }
+.chip-opcion:hover { border-color: var(--a-300); background: var(--a-50); }
+.chip-opcion:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.chip-opcion[aria-pressed="true"], .chip-opcion[aria-checked="true"] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.chip-opcion--grande { padding: 10px 16px; border-radius: 12px; }
+.chip-opcion--suave { font-weight: 600; font-size: var(--text-xs); padding: 5px 10px; }
+.chip-opcion--suave[aria-pressed="true"] { background: var(--a-100); color: var(--a-900, var(--color-ink)); border-color: var(--a-400, var(--color-accent)); }
+
+.aviso-plazo { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 10px 12px; font-size: var(--text-sm); line-height: 1.45; margin-top: 8px; }
+.aviso-plazo > svg { flex: none; margin-top: 1px; }
+.aviso-plazo[data-tono="rojo"] { background: var(--r-50); border: 1px solid var(--r-200); color: var(--r-800); }
+.aviso-plazo[data-tono="ambar"] { background: var(--w-50); border: 1px solid var(--w-200); color: var(--w-900); }
+.aviso-plazo[data-tono="verde"] { background: var(--g-50); border: 1px solid var(--g-200); color: var(--g-800); }
+.uso-mat .aviso-plazo { margin-top: 0; }
+
+.plazo-uso { display: inline-flex; align-items: center; gap: 4px; font: 800 11px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.plazo-uso[data-tono="urgente"] { background: var(--r-100); color: var(--r-800); }
+.plazo-uso[data-tono="pronto"] { background: var(--w-100); color: var(--w-900); }
+.plazo-uso[data-tono="holgado"] { background: var(--g-100); color: var(--g-800); }
+.plazo-uso[data-tono="pasado"] { background: var(--n-100); color: var(--n-700, var(--color-muted)); }
+.resumen-uso { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: var(--text-xs); color: var(--color-ink-2); }
+.resumen-uso__dato { display: inline-flex; align-items: center; gap: 4px; }
+.etiqueta-urgente, .etiqueta-autorizado, .estado-impresion { display: inline-flex; align-items: center; gap: 4px; font: 800 10.5px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; }
+.etiqueta-urgente { background: var(--r-600, #c62828); color: #fff; }
+.etiqueta-autorizado { background: var(--g-100); color: var(--g-800); }
+.estado-impresion { background: var(--i-100); color: var(--i-800, var(--color-ink)); }
+.estado-impresion[data-estado="listo"] { background: var(--g-600, #1f8a5b); color: #fff; }
+.estado-impresion[data-estado="retirado"] { background: var(--n-100); color: var(--color-muted); }
+
+.seguimiento { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 0; margin: 10px 0 2px; padding: 0; }
+.seguimiento li { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--color-muted); }
+.seguimiento li + li::before { content: ''; width: 22px; height: 2px; background: var(--n-200, var(--color-rule-2)); margin: 0 6px; border-radius: 2px; }
+.seguimiento__punto { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 800 10px/1 var(--font-body); background: var(--n-100); color: var(--color-muted); border: 1.5px solid var(--n-300); }
+.seguimiento li[data-estado="hecho"] { color: var(--g-800); font-weight: 700; }
+.seguimiento li[data-estado="hecho"] .seguimiento__punto { background: var(--g-600, #1f8a5b); border-color: var(--g-600, #1f8a5b); color: #fff; }
+.seguimiento li[data-estado="hecho"] + li::before { background: var(--g-400, var(--g-200)); }
+.seguimiento li[data-estado="actual"] { color: var(--color-ink); font-weight: 700; }
+.seguimiento li[data-estado="actual"] .seguimiento__punto { border-color: var(--color-accent); color: var(--color-accent); background: var(--a-50); }
+.seguimiento li[data-estado="alerta"] { color: var(--r-700); font-weight: 700; }
+.seguimiento li[data-estado="alerta"] .seguimiento__punto { background: var(--r-600, #c62828); border-color: var(--r-600, #c62828); color: #fff; }
+.tarjeta-material__uso { margin-top: 10px; }
+
+.uso-revision { border-radius: 12px; border: 1px solid var(--a-200); background: var(--a-50); padding: 10px 12px; font-size: var(--text-sm); margin-bottom: 10px; }
+.uso-revision[data-urgente="si"] { border-color: var(--r-300, var(--r-200)); background: var(--r-50); }
+.uso-revision__titulo { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--color-ink); }
+.uso-revision__autorizo { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 700; color: var(--color-ink); cursor: pointer; }
+.uso-revision__autorizo input { width: 18px; height: 18px; flex: none; }
+.bandeja__orden { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--color-muted); margin: -6px 0 0; }
+
+.aviso-cambios__icono[data-tono="ok"] { background: var(--g-100); color: var(--g-700); }
+.aviso-cambios li[data-tono="ok"] { background: var(--g-50); box-shadow: inset 3px 0 0 var(--g-500, var(--g-600)); }
+
+.cola-imp { max-width: 80rem; margin: 0 auto 1.5rem; display: grid; gap: 14px; }
+.cola-imp__cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.cola-imp__titulo { display: flex; align-items: center; gap: 8px; font: 800 1.6rem/1.2 var(--font-display); color: var(--color-ink); margin: 0; }
+.cola-imp__sub { margin: 4px 0 0; color: var(--color-muted); font-size: var(--text-sm); }
+.cola-imp__cifras { display: flex; gap: 10px; }
+.cola-imp__cifras span { background: var(--color-sheet); border: 1px solid var(--color-rule-2); border-radius: 12px; padding: 8px 14px; font-size: var(--text-xs); color: var(--color-muted); }
+.cola-imp__cifras b { display: block; font-size: 1.5rem; color: var(--color-ink); }
+.cola-imp__lista { display: grid; gap: 10px; }
+.cola-imp__item { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--color-sheet); border: 1px solid var(--color-rule-2); border-radius: 14px; padding: 12px 14px; box-shadow: inset 4px 0 0 var(--a-400, var(--color-accent)); }
+.cola-imp__item[data-urgente="si"] { box-shadow: inset 4px 0 0 var(--r-600, #c62828); background: color-mix(in oklch, var(--r-50) 60%, var(--color-sheet)); }
+.cola-imp__copias { width: 4.5rem; text-align: center; flex: none; }
+.cola-imp__copias b { display: block; font: 800 1.9rem/1 var(--font-display); color: var(--color-ink); }
+.cola-imp__copias span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); font-weight: 700; }
+.cola-imp__acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .chip-opcion { transition: none; } }
 </style>
 </head>
 <body>
@@ -17468,7 +17612,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 14</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 16</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -17686,9 +17830,12 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const u = (c && c.unidades && c.unidades.length) ? c.unidades : [1, 2, 3, 4].map(n => ({ numero: n, nombre: `Unidad ${n}` }));
         return { cronoKey: c ? c.key : claves[0], unidades: u.slice().sort((a, b) => a.numero - b.numero) };
     };
-    const clasesDeUnidad = (dbData, ctx, cronoKey, n) => {
+    const planDeUnidad = (dbData, ctx, cronoKey, n) => {
         const k = (ctx.esMixto || ctx.esElectivo) ? `${cronoKey}-${ctx.nombreGrupo}-U${n}` : `${cronoKey}-${ctx.letra}-U${n}`;
-        const p = (dbData.planificaciones || []).find(x => x.key === k);
+        return (dbData.planificaciones || []).find(x => x.key === k) || null;
+    };
+    const clasesDeUnidad = (dbData, ctx, cronoKey, n) => {
+        const p = planDeUnidad(dbData, ctx, cronoKey, n);
         return (p && p.sesiones) || [];
     };
 
@@ -18160,21 +18307,87 @@ D. Ajusta tus expectativas a la edad y al nivel del curso.
 Si un criterio no se puede observar en el documento (por ejemplo, el uso formativo posterior), marca "aplicabilidad": "no_evidenciable" en vez de castigarlo.
 Si el material no es un instrumento de evaluación (guía, presentación), evalúalo como material de aprendizaje con los mismos criterios en lo que corresponda.
 
-Reglas: cada "evidencia" y cada "antes" debe ser una cita TEXTUAL y EXACTA del documento, de 4 a 12 palabras, copiada tal cual (sin parafrasear), para poder ubicarla en el texto. Sé específico: nombra la pregunta, ítem o sección. Máximo 4 fortalezas, 5 debilidades y 4 reescrituras.
+COHERENCIA CON LO PLANIFICADO: el docente declara las clases, contenidos y objetivos que aborda el material. Compara el documento con esa declaración (triangulación): ¿lo que pide o evalúa el material corresponde a esos contenidos y objetivos? Indica qué contenidos declarados sí aparecen, cuáles no aparecen y qué pide el material que no está en lo declarado. Si no hay declaración, usa "sin_datos".
 
-Responde SOLO con este JSON:
+Reglas: cada "evidencia" y cada "antes" debe ser una cita TEXTUAL y EXACTA del documento, de 4 a 12 palabras, copiada tal cual (sin parafrasear), para poder ubicarla en el texto. Dentro de los textos usa comillas simples ('así'), nunca comillas dobles. Sé específico: nombra la pregunta, ítem o sección. Máximo 4 fortalezas, 5 debilidades y 4 reescrituras.
+
+Responde SOLO con este JSON válido:
 {"tipoInstrumento":"","asignaturaDetectada":"","puntajeGlobal":0,"resumen":"2 a 4 oraciones",
 "criterios":[{"id":"realismo","puntaje":0,"aplicabilidad":"aplica|no_evidenciable","justificacion":""}],
 "fortalezas":[{"titulo":"","detalle":"","evidencia":"cita textual"}],
 "debilidades":[{"titulo":"","detalle":"","impacto":"","comoMejorar":"","ejemplo":"","evidencia":"cita textual"}],
 "reescrituras":[{"id":"","antes":"cita textual","despues":""}],
+"coherencia":{"nivel":"alta|media|baja|sin_datos","comentario":"","abordados":["contenido declarado que sí aparece"],"noAbordados":["contenido declarado que no aparece"],"fueraDePlan":["lo que pide el material y no está declarado"]},
 "reglasOro":["5 reglas breves"],"instrumentoSugerido":"","proximosPasos":["pasos concretos"]}`;
 
+    /** Esquema para Gemini: lo obliga a responder con un JSON bien formado. */
+    const ESQUEMA_IA = (() => {
+        const S = { type: 'STRING' }, L = { type: 'ARRAY', items: { type: 'STRING' } };
+        const obj = (props, req) => ({ type: 'OBJECT', properties: props, required: req || Object.keys(props) });
+        return obj({
+            tipoInstrumento: S, asignaturaDetectada: S, puntajeGlobal: { type: 'INTEGER' }, resumen: S,
+            criterios: { type: 'ARRAY', items: obj({ id: S, puntaje: { type: 'INTEGER' }, aplicabilidad: S, justificacion: S }) },
+            fortalezas: { type: 'ARRAY', items: obj({ titulo: S, detalle: S, evidencia: S }) },
+            debilidades: { type: 'ARRAY', items: obj({ titulo: S, detalle: S, impacto: S, comoMejorar: S, ejemplo: S, evidencia: S }, ['titulo', 'detalle', 'comoMejorar', 'evidencia']) },
+            reescrituras: { type: 'ARRAY', items: obj({ id: S, antes: S, despues: S }) },
+            coherencia: obj({ nivel: S, comentario: S, abordados: L, noAbordados: L, fueraDePlan: L }),
+            reglasOro: L, instrumentoSugerido: S, proximosPasos: L
+        }, ['puntajeGlobal', 'resumen', 'criterios', 'fortalezas', 'debilidades', 'reescrituras', 'coherencia', 'proximosPasos']);
+    })();
+
+    /**
+     * Repara los errores típicos del JSON que escriben las IA: comillas dobles dentro de un texto,
+     * saltos de línea sin escapar, comas que faltan o sobran, y respuestas cortadas.
+     */
+    const repararJSON = (s) => {
+        let out = '', enTexto = false;
+        const pila = [];
+        const siguiente = (i) => { let j = i; while (j < s.length && /\s/.test(s[j])) j++; return s[j]; };
+        const quizasComa = () => {
+            const t = out.replace(/\s+$/, '');
+            if (/["}\]\d]$|true$|false$|null$/.test(t)) out = t + ',';
+        };
+        for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (enTexto) {
+                if (ch === '\\') { out += ch + (s[i + 1] || ''); i++; continue; }
+                if (ch === '"') {
+                    const nx = siguiente(i + 1);
+                    if (nx === undefined || nx === ',' || nx === '}' || nx === ']' || nx === ':') { enTexto = false; out += '"'; }
+                    else out += '\\"'; // comilla dentro del texto
+                    continue;
+                }
+                if (ch === '\n') { out += '\\n'; continue; }
+                if (ch === '\r') continue;
+                if (ch === '\t') { out += '\\t'; continue; }
+                out += ch; continue;
+            }
+            if (ch === '"') { quizasComa(); enTexto = true; out += '"'; continue; }
+            if (ch === '{' || ch === '[') { quizasComa(); pila.push(ch); out += ch; continue; }
+            if (ch === '}' || ch === ']') { out = out.replace(/[\s,]+$/, ''); pila.pop(); out += ch; continue; }
+            if (/[\d\-tfn]/.test(ch)) {
+                // un número o true/false/null que viene pegado a otro valor sin coma
+                const t = out.replace(/\s+$/, '');
+                if (/["}\]]$/.test(t)) out = t + ',';
+            }
+            out += ch;
+        }
+        if (enTexto) out += '"';
+        out = out.replace(/[\s,]+$/, '');
+        while (pila.length) out += pila.pop() === '{' ? '}' : ']';
+        return out;
+    };
     const leerJSONIA = (t) => {
         const s = String(t || '').replace(/```json|```/g, '');
         const i = s.indexOf('{'), f = s.lastIndexOf('}');
-        if (i === -1 || f === -1) throw new Error('La IA no devolvió un análisis válido. Intente nuevamente.');
-        return JSON.parse(s.slice(i, f + 1));
+        if (i === -1) throw new Error('La IA no devolvió un análisis válido. Intente nuevamente.');
+        const bruto = f > i ? s.slice(i, f + 1) : s.slice(i);
+        try { return JSON.parse(bruto); } catch (e1) {
+            try { return JSON.parse(repararJSON(s.slice(i))); } catch (e2) {
+                console.warn('JSON de la IA sin reparar', e1.message, e2.message);
+                const err = new Error('La IA respondió con un formato incompleto.'); err.formato = true; throw err;
+            }
+        }
     };
     /** Puntaje global calculado aquí (sin los criterios no evidenciables), igual que el evaluador del colegio. */
     const completarAnalisis = (ia) => {
@@ -18186,20 +18399,37 @@ Responde SOLO con este JSON:
         const peso = usados.reduce((s, c) => s + c.peso, 0);
         const global = peso ? Math.round(usados.reduce((s, c) => s + c.puntaje * c.peso, 0) / peso) : (Number(ia.puntajeGlobal) || 0);
         const lista = (v) => Array.isArray(v) ? v : (v ? [String(v)] : []);
-        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: ia.fortalezas || [], debilidades: ia.debilidades || [], reescrituras: ia.reescrituras || [] };
+        const co = ia.coherencia && typeof ia.coherencia === 'object' ? ia.coherencia : null;
+        const coherencia = co ? { nivel: ['alta', 'media', 'baja', 'sin_datos'].includes(co.nivel) ? co.nivel : 'sin_datos', comentario: co.comentario || '', abordados: lista(co.abordados), noAbordados: lista(co.noAbordados), fueraDePlan: lista(co.fueraDePlan) } : null;
+        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia };
     };
+    /** Lo que el docente declaró al subir el material (clases, contenidos y objetivos), para triangular. */
+    const declaracionMaterial = (m) => [
+        textoClases(m) ? `Clases que aborda: ${textoClases(m)}` : 'Clases que aborda: toda la unidad',
+        (m.clasesDetalle || []).length ? 'Detalle de las clases planificadas:\n' + m.clasesDetalle.map(c => `- Clase ${c.n}: ${[c.objetivo && 'Objetivo: ' + c.objetivo, c.contenido && 'Contenido: ' + c.contenido, c.oa && 'OA: ' + c.oa].filter(Boolean).join(' | ')}`).join('\n') : '',
+        m.contenidos ? `Contenidos declarados por el docente:\n${m.contenidos}` : '',
+        m.objetivos ? `Objetivos declarados:\n${m.objetivos}` : ''
+    ].filter(Boolean).join('\n');
     const analizarMaterialIA = async (m, texto) => {
         const usuario = [
             `Asignatura: ${m.asignaturaNombre}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo}`,
-            `Unidad: ${unidadYClases(m).replace(/^Unidad /, '')}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
+            `Unidad: ${m.unidad}${m.unidadNombre ? ' (' + m.unidadNombre + ')' : ''}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
+            '', 'LO QUE EL DOCENTE DECLARA (para revisar la coherencia):', declaracionMaterial(m) || 'Sin declaración (sin_datos).',
             '', 'DOCUMENTO:', texto
         ].filter(x => x !== null).join('\n');
-        const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_IA, usuario });
-        return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString() };
+        // Si la respuesta llega con el JSON roto, se pide una vez más antes de avisar
+        let ultimoError = null;
+        for (let intento = 0; intento < 2; intento++) {
+            const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_IA, usuario, esquema: ESQUEMA_IA });
+            try { return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString() }; }
+            catch (e) { ultimoError = e; if (!e.formato) throw e; }
+        }
+        throw new Error('La IA respondió dos veces con un formato incompleto. Espere un momento y pulse «Analizar con IA» otra vez.');
     };
     /** Arma un borrador de retroalimentación con lo que propone la IA (el revisor lo ajusta). */
     const borradorDesdeIA = (ia) => [
         ia.resumen,
+        ia.coherencia && ia.coherencia.nivel !== 'sin_datos' ? `Coherencia con lo planificado (${ia.coherencia.nivel}): ${ia.coherencia.comentario}${ia.coherencia.noAbordados.length ? '\nContenidos declarados que no aparecen: ' + ia.coherencia.noAbordados.join('; ') + '.' : ''}${ia.coherencia.fueraDePlan.length ? '\nEl material pide además: ' + ia.coherencia.fueraDePlan.join('; ') + '.' : ''}` : '',
         ia.fortalezas.length ? 'Lo que está bien logrado:\n' + ia.fortalezas.map((f, i) => `${i + 1}. ${f.titulo}${f.detalle ? ': ' + f.detalle : ''}`).join('\n') : '',
         ia.debilidades.length ? 'Ajustes que le pedimos:\n' + ia.debilidades.map((d, i) => `${i + 1}. ${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}`).join('\n') : '',
         ia.proximosPasos.length ? 'Próximos pasos:\n' + ia.proximosPasos.map((p, i) => `${i + 1}. ${p}`).join('\n') : ''
@@ -18227,6 +18457,18 @@ Responde SOLO con este JSON:
                         <p className="informe-ia__resumen">{ia.resumen}</p>
                     </div>
                 </div>
+                {ia.coherencia && ia.coherencia.nivel !== 'sin_datos' && (
+                    <div className="coherencia-ia" data-nivel={ia.coherencia.nivel}>
+                        <h5><LucideIcon iconName="GitCompareArrows" size={16}/> Coherencia con lo planificado: <b>{({ alta: 'alta', media: 'media', baja: 'baja' })[ia.coherencia.nivel]}</b></h5>
+                        {ia.coherencia.comentario && <p>{ia.coherencia.comentario}</p>}
+                        <div className="coherencia-ia__columnas">
+                            {ia.coherencia.abordados.length > 0 && <div data-tipo="si"><span>Sí aborda</span><ul>{ia.coherencia.abordados.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+                            {ia.coherencia.noAbordados.length > 0 && <div data-tipo="no"><span>Declarado, pero no aparece</span><ul>{ia.coherencia.noAbordados.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+                            {ia.coherencia.fueraDePlan.length > 0 && <div data-tipo="fuera"><span>Pide algo no declarado</span><ul>{ia.coherencia.fueraDePlan.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+                        </div>
+                        {onAgregar && <span className="informe-ia__acciones"><button type="button" onClick={() => onAgregar(`Coherencia con lo planificado (${ia.coherencia.nivel}): ${ia.coherencia.comentario}${ia.coherencia.noAbordados.length ? ' No aparecen: ' + ia.coherencia.noAbordados.join('; ') + '.' : ''}${ia.coherencia.fueraDePlan.length ? ' Pide además: ' + ia.coherencia.fueraDePlan.join('; ') + '.' : ''}`)}><LucideIcon iconName="Plus" size={13}/> Agregar a la retroalimentación</button></span>}
+                    </div>
+                )}
                 <div className="informe-ia__criterios">
                     {ia.criterios.map(c => {
                         const nv = nivelIA(c.puntaje);
@@ -18335,7 +18577,7 @@ Responde SOLO con este JSON:
   <tr><td style="padding:18px 28px 6px;font-size:15px;line-height:24px;color:#1f2a44;">
     <p style="margin:0 0 12px;">Hola ${escaparHtml(String(material.docenteNombre || '').split(' ')[0])}:</p>
     <p style="margin:0 0 12px;">${aprobado ? 'Revisamos su material y está aprobado. ¡Gracias por su trabajo!' : 'Revisamos su material y le pedimos algunos ajustes. En la plataforma puede ver los cambios marcados y subir la versión corregida en el mismo lugar (la versión anterior queda guardada).'}</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${fila('Material', material.titulo)}${fila('Tipo', material.tipo)}${fila('Asignatura', material.asignaturaNombre)}${fila('Curso', cursoDeMaterial(material))}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${fila('Revisó', revisor)}</table>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${fila('Material', material.titulo)}${fila('Tipo', material.tipo)}${fila('Asignatura', material.asignaturaNombre)}${fila('Curso', cursoDeMaterial(material))}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}${aprobado && material.requiereCopias ? fila('Impresión', material.impresion ? 'Enviado al centro de copiado. Le avisaremos cuando esté listo para retiro.' : (material.requiereAutorizacion && !material.autorizacion ? 'Pendiente: por ser urgente, acérquese a UTP para la autorización.' : 'Pronto se enviará al centro de copiado.')) : ''}${fila('Revisó', revisor)}</table>
   </td></tr>
   ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fc;border-left:4px solid #C9A227;border-radius:8px;"><tr><td style="padding:14px 18px;font-size:14px;line-height:22px;color:#1f2a44;"><div style="font-size:15px;font-weight:800;color:#16255A;margin:0 0 8px;">Retroalimentación</div>${parrafosCorreo(comentario)}</td></tr></table></td></tr>` : ''}
   ${bloqueIA}
@@ -18357,28 +18599,360 @@ Responde SOLO con este JSON:
         return [...s].sort((a, b) => a - b);
     };
 
-    /** Elegir una o varias clases (opcional). Con planificación, se eligen de la lista; sin ella, se escriben. */
-    const SelectorClases = ({ sesiones, valor, onChange, texto, onTexto }) => {
-        if (!sesiones.length) {
-            return (
-                <span className="selector-clases">
-                    <input value={texto} onChange={e => { onTexto(e.target.value); onChange(parsearClases(e.target.value)); }} placeholder="Ej.: 5   ·   3, 4   ·   6-8"/>
-                    <small>{valor.length ? `Quedará como: ${textoClases({ clases: valor })}` : 'Déjelo vacío si el material es para toda la unidad.'}</small>
-                </span>
-            );
+    /** Contenidos y objetivos de las clases elegidas, sacados de la planificación (o de la unidad completa). */
+    const resumenDeClases = (sesiones, clases, plan) => {
+        const limpio = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+        const unicos = (arr) => [...new Set(arr.map(limpio).filter(Boolean))];
+        const elegidas = clases.map(n => ({ n, s: sesiones[n - 1] })).filter(x => x.s);
+        if (!elegidas.length) {
+            const base = (t) => String(t || '').split(/\n|•|;(?=\s)/).map(limpio).filter(Boolean);
+            return {
+                contenidos: unicos(base(plan && plan.contenidosBase)).map(x => '• ' + x).join('\n'),
+                objetivos: unicos(base(plan && plan.oaGlobal)).map(x => '• ' + x).join('\n'),
+                detalle: [], oa: [], origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
+            };
         }
-        const alternar = (n) => onChange(valor.includes(n) ? valor.filter(x => x !== n) : [...valor, n].sort((a, b) => a - b));
+        const detalle = elegidas.map(({ n, s }) => ({ n, objetivo: limpio(s.objetivoClase), contenido: limpio(s.contenido), oa: limpio(s.oa), indicador: limpio(s.indicador), esEvaluacion: !!s.esEvaluacion }));
+        return {
+            contenidos: unicos(detalle.map(d => d.contenido)).map(x => '• ' + x).join('\n'),
+            objetivos: detalle.filter(d => d.objetivo).map(d => `Clase ${d.n}: ${d.objetivo}`).join('\n'),
+            detalle, oa: unicos(detalle.map(d => d.oa)), origen: 'clases'
+        };
+    };
+
+    /** Elegir una o varias clases (opcional), como tarjetas con su objetivo y contenido. */
+    const SelectorClases = ({ sesiones, total, valor, onChange, conPie }) => {
+        const ultimoRef = useRef(null);
+        const tarjetas = sesiones.length
+            ? sesiones.map((s, i) => ({ n: i + 1, s }))
+            : Array.from({ length: Math.max(1, Math.min(40, total || 12)) }, (_, i) => ({ n: i + 1, s: null }));
+        const alternar = (n, e) => {
+            // Mayúscula + clic marca todo el tramo desde la última clase tocada
+            if (e && e.shiftKey && ultimoRef.current && ultimoRef.current !== n) {
+                const a = Math.min(ultimoRef.current, n), b = Math.max(ultimoRef.current, n);
+                const tramo = Array.from({ length: b - a + 1 }, (_, i) => a + i);
+                onChange([...new Set([...valor, ...tramo])].sort((x, y) => x - y));
+            } else onChange(valor.includes(n) ? valor.filter(x => x !== n) : [...valor, n].sort((x, y) => x - y));
+            ultimoRef.current = n;
+        };
+        const corto = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
         return (
-            <span className="selector-clases">
-                <span className="selector-clases__chips" role="group" aria-label="Clases">
-                    {sesiones.map((s, i) => (
-                        <button key={i} type="button" className="chip" aria-pressed={valor.includes(i + 1)} onClick={() => alternar(i + 1)} title={s.objetivoClase || ''}>
-                            {valor.includes(i + 1) && <LucideIcon iconName="Check" size={13}/>} Clase {i + 1}
+            <div className="clases-sel">
+                {conPie && (
+                    <p className="clases-sel__aviso"><LucideIcon iconName="Target" size={16}/> <span>Marque las <b>clases en que se trabajó</b> lo que este material evalúa o practica. Así se revisa la coherencia entre lo enseñado y lo que se pide.</span></p>
+                )}
+                <div className="clases-sel__barra">
+                    <span className="clases-sel__estado">{valor.length ? <><b>{textoClases({ clases: valor })}</b> elegida{valor.length === 1 ? '' : 's'}</> : <>Ninguna elegida: <b>toda la unidad</b></>}</span>
+                    <button type="button" className="boton-texto" onClick={() => onChange(tarjetas.map(t => t.n))}>Elegir todas</button>
+                    {valor.length > 0 && <button type="button" className="boton-texto" onClick={() => onChange([])}>Quitar</button>}
+                </div>
+                <div className={`clases-sel__grilla${sesiones.length ? '' : ' clases-sel__grilla--numeros'}`} role="group" aria-label="Clases de la unidad">
+                    {tarjetas.map(({ n, s }) => {
+                        const on = valor.includes(n);
+                        return (
+                            <button key={n} type="button" className="clase-tarjeta" aria-pressed={on} onClick={(e) => alternar(n, e)}
+                                title={s ? [s.objetivoClase && 'Objetivo: ' + s.objetivoClase, s.contenido && 'Contenido: ' + s.contenido].filter(Boolean).join('\n') : `Clase ${n}`}>
+                                <span className="clase-tarjeta__cabeza">
+                                    <span className="clase-tarjeta__n">Clase {n}</span>
+                                    {s && s.esEvaluacion && <span className="clase-tarjeta__eval">Evaluación</span>}
+                                    <span className="clase-tarjeta__check" aria-hidden="true">{on && <LucideIcon iconName="Check" size={14}/>}</span>
+                                </span>
+                                {s && <span className="clase-tarjeta__obj">{corto(s.objetivoClase, 90) || 'Sin objetivo escrito'}</span>}
+                                {s && s.contenido && <span className="clase-tarjeta__cont">{corto(s.contenido, 60)}</span>}
+                            </button>
+                        );
+                    })}
+                </div>
+                <small className="clases-sel__ayuda">{sesiones.length ? 'Toque para elegir. Con Mayúscula + clic marca un tramo (por ejemplo, de la clase 3 a la 6).' : 'Esta unidad aún no tiene clases planificadas: elija los números y escriba abajo los contenidos.'}</small>
+            </div>
+        );
+    };
+
+    /** Contenidos y objetivos que abordará el material: se proponen solos y el docente los puede ajustar. */
+    const ContenidosMaterial = ({ form, setForm, sugerido }) => {
+        const editado = form.contenidosEditados;
+        const restaurar = () => setForm(f => ({ ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos, contenidosEditados: false }));
+        const origen = sugerido.origen === 'clases' ? `Tomado de la planificación de ${textoClases({ clases: form.clases })}` : sugerido.origen === 'unidad' ? 'Tomado de la planificación de la unidad completa' : 'Sin planificación: escríbalos usted';
+        return (
+            <div className="contenidos-mat">
+                <div className="contenidos-mat__cabeza">
+                    <span className="contenidos-mat__titulo"><LucideIcon iconName="ListChecks" size={18}/> Lo que aborda este material</span>
+                    <span className="contenidos-mat__origen" data-editado={editado ? 'si' : undefined}>{editado ? 'Editado por usted' : origen}</span>
+                    {editado && (sugerido.contenidos || sugerido.objetivos) && <button type="button" className="boton-texto" onClick={restaurar}>Volver a lo sugerido</button>}
+                </div>
+                {sugerido.oa.length > 0 && (
+                    <div className="contenidos-mat__oa">{sugerido.oa.map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 70 ? o.slice(0, 69) + '…' : o}</span>)}</div>
+                )}
+                <div className="contenidos-mat__doble">
+                    <label className="campo"><span>Contenidos</span>
+                        <textarea rows={4} value={form.contenidos} onChange={e => setForm(f => ({ ...f, contenidos: e.target.value, contenidosEditados: true }))} placeholder="• Contenido 1&#10;• Contenido 2"/>
+                    </label>
+                    <label className="campo"><span>Objetivos</span>
+                        <textarea rows={4} value={form.objetivos} onChange={e => setForm(f => ({ ...f, objetivos: e.target.value, contenidosEditados: true }))} placeholder="Clase 3: …"/>
+                    </label>
+                </div>
+                <small className="contenidos-mat__ayuda">Puede corregirlos antes de enviar. Quien revisa los compara con el material para ver la coherencia.</small>
+            </div>
+        );
+    };
+
+    // ---------- Fecha de uso, cursos, copias e impresión ----------
+    const OPCIONES_COPIA = ['Por un lado', 'Por ambos lados', 'Blanco y negro', 'A color', 'Corcheteado', 'Tamaño oficio'];
+    const OPCIONES_EXCLUYENTES = [['Por un lado', 'Por ambos lados'], ['Blanco y negro', 'A color']];
+    const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    /** Días de calendario desde hoy hasta la fecha (negativo si ya pasó). */
+    const diasHasta = (f) => {
+        if (!f) return null;
+        const a = new Date(hoyISO() + 'T12:00:00'), b = new Date(String(f).slice(0, 10) + 'T12:00:00');
+        return isNaN(b.getTime()) ? null : Math.round((b - a) / 864e5);
+    };
+    /** Horas que faltan para el inicio de la jornada (8:00) del día de uso. */
+    const horasHasta = (f) => f ? (new Date(String(f).slice(0, 10) + 'T08:00:00') - new Date()) / 36e5 : null;
+    /** ok: 2 días o más · corto: menos de 2 días · menos24: hay que conversarlo con UTP · pasada. */
+    const anticipacion = (f) => {
+        const d = diasHasta(f);
+        if (d === null) return '';
+        if (d < 0) return 'pasada';
+        if (horasHasta(f) < 24) return 'menos24';
+        return d < 2 ? 'corto' : 'ok';
+    };
+    const fechaCorta = (f) => { try { return new Date(String(f).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return f; } };
+    /** Lo más urgente primero (por fecha de uso); sin fecha, al final y por orden de llegada. */
+    const ordenUrgencia = (a, b) => String(a.fechaUso || '9999').localeCompare(String(b.fechaUso || '9999')) || String(a.actualizado || a.creado || '').localeCompare(String(b.actualizado || b.creado || ''));
+    const PlazoUso = ({ fecha }) => {
+        const d = diasHasta(fecha);
+        if (d === null) return null;
+        const tono = d < 0 ? 'pasado' : d <= 1 ? 'urgente' : d <= 3 ? 'pronto' : 'holgado';
+        const txt = d < 0 ? `Se usó el ${fechaCorta(fecha)}` : d === 0 ? 'Se usa hoy' : d === 1 ? 'Se usa mañana' : `Se usa en ${d} días · ${fechaCorta(fecha)}`;
+        return <span className="plazo-uso" data-tono={tono} title={formatFechaManual(fecha)}><LucideIcon iconName={tono === 'urgente' ? 'AlarmClock' : 'CalendarClock'} size={13}/> {txt}</span>;
+    };
+    const textoCopias = (m) => m.requiereCopias ? `${m.copias} copia${Number(m.copias) === 1 ? '' : 's'}` : 'Sin copias';
+    const indicacionesDeCopia = (m) => [...(m.opcionesCopia || []), m.indicacionesCopia].filter(Boolean).join(' · ');
+    const ESTADOS_IMPRESION = {
+        enviado: { texto: 'Enviado a imprimir', icono: 'Printer' },
+        listo: { texto: 'Listo para retiro', icono: 'PackageCheck' },
+        retirado: { texto: 'Retirado', icono: 'CheckCheck' }
+    };
+    /** Aprobado, con copias y aún no enviado al centro de copiado. */
+    const porEnviarAImprimir = (m) => m.estado === 'aprobado' && m.requiereCopias && !m.impresion;
+    const puedeAutorizarUrgente = (u) => !!u && [ROLES.UTP, ROLES.DIRECTOR].includes(u.role);
+    /** Cursos en que trabaja el docente (todas sus asignaturas), con los del curso actual primero. */
+    const cursosDelDocente = (dbData, uid, anio, actuales) => [...new Set([...actuales, ...agruparAsignaciones(dbData, uid, anio).flatMap(a => a.esElectivo ? [textoCurso(a)] : (a.letrasAgrupadas || [a.letra]).map(l => `${a.nivel} ${l}`))])];
+    const cursosDelContexto = (ctx) => ctx.esElectivo ? [`Electivo ${ctx.nombreGrupo}`] : (ctx.letrasReales || [ctx.letra]).map(l => `${ctx.nivel} ${l}`);
+    const validarUso = (u) => {
+        if (!u.fechaUso) return 'Indique la fecha en que usará el material.';
+        if (anticipacion(u.fechaUso) === 'pasada') return 'La fecha de uso ya pasó: elija otra.';
+        if (!(u.cursosUso || []).length) return 'Marque al menos un curso en que lo usará.';
+        if (u.requiereCopias !== true && u.requiereCopias !== false) return 'Indique si el material requiere copias.';
+        if (u.requiereCopias && !(Number(u.copias) > 0)) return 'Indique cuántas copias necesita.';
+        return '';
+    };
+    const datosDeUso = (u) => {
+        const plazo = anticipacion(u.fechaUso);
+        return {
+            fechaUso: u.fechaUso, cursosUso: u.cursosUso, requiereCopias: !!u.requiereCopias,
+            copias: u.requiereCopias ? Math.round(Number(u.copias)) : 0,
+            opcionesCopia: u.requiereCopias ? (u.opcionesCopia || []) : [], indicacionesCopia: u.requiereCopias ? String(u.indicacionesCopia || '').trim() : '',
+            anticipacionAlPedir: plazo, requiereAutorizacion: plazo === 'menos24'
+        };
+    };
+
+    /** Fecha de uso, cursos y copias (al subir y al corregir). */
+    const DatosUsoMaterial = ({ valor, onChange, cursos }) => {
+        const plazo = anticipacion(valor.fechaUso);
+        const alternarCurso = (c) => onChange({ cursosUso: valor.cursosUso.includes(c) ? valor.cursosUso.filter(x => x !== c) : [...valor.cursosUso, c] });
+        const alternarOpcion = (o) => {
+            let s = valor.opcionesCopia.includes(o) ? valor.opcionesCopia.filter(x => x !== o) : [...valor.opcionesCopia, o];
+            if (!valor.opcionesCopia.includes(o)) OPCIONES_EXCLUYENTES.forEach(par => { if (par.includes(o)) s = s.filter(x => x === o || !par.includes(x)); });
+            onChange({ opcionesCopia: s });
+        };
+        return (
+            <div className="uso-mat">
+                <div className="uso-mat__titulo"><LucideIcon iconName="CalendarClock" size={18}/> Uso y copias</div>
+                <div className="uso-mat__fila">
+                    <label className="campo uso-mat__fecha"><span>¿Para qué fecha lo necesita?</span>
+                        <input type="date" min={hoyISO()} value={valor.fechaUso} onChange={e => onChange({ fechaUso: e.target.value })}/>
+                        <small>Mínimo 2 días de anticipación.</small>
+                    </label>
+                    <div className="campo uso-mat__cursos"><span>¿En qué curso o cursos lo usará?</span>
+                        <div className="uso-mat__chips" role="group" aria-label="Cursos">
+                            {cursos.map(c => {
+                                const on = valor.cursosUso.includes(c);
+                                return <button type="button" key={c} className="chip-opcion" aria-pressed={on} onClick={() => alternarCurso(c)}>{on && <LucideIcon iconName="Check" size={13}/>}{c}</button>;
+                            })}
+                        </div>
+                    </div>
+                </div>
+                {plazo === 'menos24' && (
+                    <div className="aviso-plazo" data-tono="rojo" role="alert"><LucideIcon iconName="AlarmClock" size={22}/>
+                        <div><b>Lo necesita en menos de 24 horas.</b> Acérquese a UTP para conversar el caso y ver la autorización. Puede enviarlo igual: quedará marcado como «requiere autorización de UTP».</div>
+                    </div>
+                )}
+                {plazo === 'corto' && (
+                    <div className="aviso-plazo" data-tono="ambar"><LucideIcon iconName="Clock" size={22}/>
+                        <div><b>Menos de 2 días de anticipación.</b> El plazo mínimo es de 2 días: puede que no alcance a revisarse e imprimirse a tiempo.</div>
+                    </div>
+                )}
+                {plazo === 'pasada' && <div className="aviso-plazo" data-tono="rojo" role="alert"><LucideIcon iconName="CalendarX" size={22}/><div>Esa fecha ya pasó. Elija otra.</div></div>}
+                <div className="uso-mat__copias">
+                    <span className="uso-mat__pregunta">¿Requiere copias?</span>
+                    <div className="uso-mat__si-no" role="radiogroup" aria-label="¿Requiere copias?">
+                        <button type="button" role="radio" aria-checked={valor.requiereCopias === true} className="chip-opcion chip-opcion--grande" onClick={() => onChange({ requiereCopias: true })}><LucideIcon iconName="Printer" size={16}/> Sí, necesito copias</button>
+                        <button type="button" role="radio" aria-checked={valor.requiereCopias === false} className="chip-opcion chip-opcion--grande" onClick={() => onChange({ requiereCopias: false })}><LucideIcon iconName="MonitorSmartphone" size={16}/> No requiere copias</button>
+                    </div>
+                    {valor.requiereCopias && (
+                        <div className="uso-mat__detalle">
+                            <label className="campo uso-mat__cantidad"><span>¿Cuántas copias?</span>
+                                <input type="number" min="1" max="3000" inputMode="numeric" value={valor.copias} onChange={e => onChange({ copias: e.target.value })} placeholder="Ej.: 38"/>
+                            </label>
+                            <div className="campo uso-mat__indicaciones"><span>Indicaciones <em>(opcional)</em></span>
+                                <div className="uso-mat__chips" role="group" aria-label="Indicaciones de copiado">
+                                    {OPCIONES_COPIA.map(o => {
+                                        const on = valor.opcionesCopia.includes(o);
+                                        return <button type="button" key={o} className="chip-opcion chip-opcion--suave" aria-pressed={on} onClick={() => alternarOpcion(o)}>{on && <LucideIcon iconName="Check" size={13}/>}{o}</button>;
+                                    })}
+                                </div>
+                                <input value={valor.indicacionesCopia} onChange={e => onChange({ indicacionesCopia: e.target.value })} placeholder="Otra indicación. Ej.: 5 copias de la adaptación PIE, corchetear arriba a la izquierda"/>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    /** Línea de tiempo del material: enviado, aprobado y, si lleva copias, impresión y retiro. */
+    const SeguimientoMaterial = ({ m }) => {
+        const imp = m.impresion && m.impresion.estado;
+        const pasos = [
+            { id: 'enviado', texto: m.estado === 'esperaPie' ? 'Falta PIE' : 'Enviado a revisión', hecho: true },
+            { id: 'aprobado', texto: m.estado === 'cambios' ? 'Requiere cambios' : 'Aprobado', hecho: m.estado === 'aprobado', alerta: m.estado === 'cambios' }
+        ];
+        if (m.requiereCopias) pasos.push(
+            { id: 'imprimir', texto: 'Enviado a imprimir', hecho: !!imp },
+            { id: 'listo', texto: imp === 'retirado' ? 'Retirado' : 'Listo para retiro', hecho: imp === 'listo' || imp === 'retirado' }
+        );
+        const actual = pasos.findIndex(p => !p.hecho);
+        return (
+            <ol className="seguimiento" aria-label="Seguimiento del material">
+                {pasos.map((p, i) => (
+                    <li key={p.id} data-estado={p.alerta ? 'alerta' : p.hecho ? 'hecho' : i === actual ? 'actual' : 'pendiente'}>
+                        <span className="seguimiento__punto" aria-hidden="true">{p.hecho ? <LucideIcon iconName="Check" size={12}/> : p.alerta ? '!' : i + 1}</span>
+                        <span className="seguimiento__texto">{p.texto}</span>
+                    </li>
+                ))}
+            </ol>
+        );
+    };
+
+    /** Resumen de uso y copias (bandeja, revisión y centro de copiado). */
+    const ResumenUso = ({ m, completo = false }) => {
+        if (!m.fechaUso && !m.requiereCopias) return null;
+        return (
+            <span className="resumen-uso">
+                {m.fechaUso && <PlazoUso fecha={m.fechaUso}/>}
+                {(m.cursosUso || []).length > 0 && <span className="resumen-uso__dato"><LucideIcon iconName="Users" size={13}/> {m.cursosUso.join(', ')}</span>}
+                <span className="resumen-uso__dato"><LucideIcon iconName="Printer" size={13}/> {textoCopias(m)}</span>
+                {completo && m.requiereCopias && indicacionesDeCopia(m) && <span className="resumen-uso__dato"><LucideIcon iconName="StickyNote" size={13}/> {indicacionesDeCopia(m)}</span>}
+                {m.requiereAutorizacion && !m.autorizacion && !m.impresion && <span className="etiqueta-urgente"><LucideIcon iconName="AlarmClock" size={12}/> Requiere autorización UTP</span>}
+                {m.autorizacion && <span className="etiqueta-autorizado"><LucideIcon iconName="ShieldCheck" size={12}/> Autorizó {m.autorizacion.porNombre}</span>}
+                {m.impresion && ESTADOS_IMPRESION[m.impresion.estado] && <span className="estado-impresion" data-estado={m.impresion.estado}><LucideIcon iconName={ESTADOS_IMPRESION[m.impresion.estado].icono} size={12}/> {ESTADOS_IMPRESION[m.impresion.estado].texto}</span>}
+            </span>
+        );
+    };
+
+    /** Correo al docente cuando su material está listo para retiro. */
+    const correoRetiroHtml = (m, enlace) => `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Material listo para retiro</title></head>
+<body style="margin:0;padding:0;background:#eef2f8;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f8;padding:24px 12px;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
+  <tr><td style="background:#0f1f4b;padding:20px 28px;font-size:18px;font-weight:700;color:#ffffff;">Colegio Marina de Chile<div style="font-size:13px;font-weight:400;color:#bcd0ff;">Centro de copiado</div></td></tr>
+  <tr><td style="padding:22px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ecfdf3;border:2px solid #1F8A5B;border-radius:12px;"><tr><td style="padding:14px 18px;font-size:18px;font-weight:800;color:#14532d;">&#128230; Su material está listo para retiro</td></tr></table></td></tr>
+  <tr><td style="padding:18px 28px;font-size:15px;line-height:24px;color:#1f2a44;">
+    <p style="margin:0 0 12px;">Hola ${escaparHtml(String(m.docenteNombre || '').split(' ')[0])}:</p>
+    <p style="margin:0 0 12px;">Las copias de <b>${escaparHtml(m.titulo)}</b> (${escaparHtml(textoCopias(m))}) ya están impresas. Puede retirarlas en el centro de copiado.</p>
+    <p style="margin:0;color:#5b6784;font-size:13px;">${escaparHtml(m.asignaturaNombre || '')} · ${escaparHtml((m.cursosUso || []).join(', ') || cursoDeMaterial(m))}${m.fechaUso ? ' · se usa el ' + escaparHtml(formatFechaManual(m.fechaUso)) : ''}</p>
+  </td></tr>
+  ${enlace ? `<tr><td align="center" style="padding:0 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 26px;border-radius:999px;">Ver en la plataforma</a></td></tr>` : ''}
+  <tr><td style="background:#f6f8fc;border-top:1px solid #e3e8f2;padding:14px 28px;font-size:12px;color:#5b6784;">Mensaje enviado desde la Plataforma de Gestión Escolar del Colegio Marina de Chile.</td></tr>
+</table></td></tr></table></body></html>`;
+
+    /** Centro de copiado: materiales aprobados para imprimir, el más urgente primero. */
+    const ColaImpresionMateriales = ({ user, dbData, setDbData, setNotification }) => {
+        const [filtro, setFiltro] = useState('enviado');
+        const [ocupado, setOcupado] = useState(null);
+        const conImpresion = (dbData.materiales || []).filter(m => m.impresion && ESTADOS_IMPRESION[m.impresion.estado]);
+        const grupos = {
+            enviado: conImpresion.filter(m => m.impresion.estado === 'enviado').sort(ordenUrgencia),
+            listo: conImpresion.filter(m => m.impresion.estado === 'listo').sort(ordenUrgencia),
+            retirado: conImpresion.filter(m => m.impresion.estado === 'retirado').sort((a, b) => String(b.impresion.retiradoFecha || '').localeCompare(String(a.impresion.retiradoFecha || ''))).slice(0, 60)
+        };
+        const hojas = grupos.enviado.reduce((s, m) => s + (Number(m.copias) || 0), 0);
+        const cambiar = async (m, estado) => {
+            setOcupado(m.id);
+            const ahora = new Date().toISOString();
+            const imp = { ...m.impresion, estado, [estado + 'Fecha']: ahora, [estado + 'Por']: user.name, ...(estado === 'listo' ? { avisoVisto: false } : {}) };
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(x => x.id === m.id ? { ...x, impresion: imp } : x) }));
+            let extra = '';
+            if (estado === 'listo') {
+                const docente = (dbData.users || []).find(u => u.uid === m.docenteId) || {};
+                const para = docente.email || m.docenteEmail;
+                if (para) {
+                    try {
+                        const enlace = (dbData.config && dbData.config.acceso && dbData.config.acceso.enlacePlataforma) || (window.location.origin + window.location.pathname);
+                        const asunto = `Listo para retiro: ${m.titulo}`;
+                        const r = await consultarServidor({ accion: 'enviarCorreos', mensajes: [{ para, asunto, html: correoRetiroHtml(m, enlace), texto: `${asunto}\n\nSus copias (${textoCopias(m)}) están listas en el centro de copiado.\n\n${enlace}` }] });
+                        extra = (r.enviados || []).length ? ' Se avisó al docente por correo.' : '';
+                    } catch (e) { extra = ''; }
+                }
+            }
+            setNotification && setNotification({ message: (estado === 'listo' ? `«${m.titulo}» quedó disponible para retiro.` : `«${m.titulo}» marcado como retirado.`) + extra, type: 'success' });
+            setOcupado(null);
+        };
+        const lista = grupos[filtro];
+        return (
+            <section className="cola-imp">
+                <div className="cola-imp__cabeza">
+                    <div>
+                        <h2 className="cola-imp__titulo"><LucideIcon iconName="Printer" size={24}/> Materiales aprobados para imprimir</h2>
+                        <p className="cola-imp__sub">Aprobados por coordinación o UTP. El más urgente (fecha de uso más cercana) aparece primero.</p>
+                    </div>
+                    <div className="cola-imp__cifras">
+                        <span><b className="cifra">{grupos.enviado.length}</b> por imprimir</span>
+                        <span><b className="cifra">{hojas.toLocaleString('es-CL')}</b> copias en cola</span>
+                    </div>
+                </div>
+                <div className="bandeja__filtros">
+                    {[['enviado', 'Por imprimir'], ['listo', 'Listos para retiro'], ['retirado', 'Retirados']].map(([id, t]) => (
+                        <button key={id} type="button" className="bandeja__filtro" aria-pressed={filtro === id} data-alerta={id === 'enviado' && grupos.enviado.length > 0 ? 'si' : undefined} onClick={() => setFiltro(id)}>
+                            {t} <span className="cifra">{grupos[id].length}</span>
                         </button>
                     ))}
-                </span>
-                <small>{valor.length ? <>Elegidas: {textoClases({ clases: valor })} · <button type="button" className="boton-texto" onClick={() => onChange([])}>quitar</button></> : 'Ninguna elegida = toda la unidad. Puede elegir varias.'}</small>
-            </span>
+                </div>
+                {!lista.length && <p className="panel text-sm text-slate-600">{filtro === 'enviado' ? '¡Al día! No hay materiales por imprimir.' : 'No hay materiales en esta vista.'}</p>}
+                <div className="cola-imp__lista">
+                    {lista.map(m => {
+                        const v = ultimaVersion(m);
+                        return (
+                            <article key={m.id} className="cola-imp__item" data-urgente={diasHasta(m.fechaUso) !== null && diasHasta(m.fechaUso) <= 1 && filtro === 'enviado' ? 'si' : undefined}>
+                                <div className="cola-imp__copias"><b className="cifra">{m.copias}</b><span>copias</span></div>
+                                <div className="min-w-0 flex-1">
+                                    <div className="tarjeta-material__nombre">{m.titulo}</div>
+                                    <div className="tarjeta-material__meta">{m.docenteNombre} · {m.asignaturaNombre} · {m.tipo}</div>
+                                    <ResumenUso m={m} completo/>
+                                    {m.impresion.listoFecha && <div className="tarjeta-material__meta">Listo: {fechaHora(m.impresion.listoFecha)}{m.impresion.retiradoFecha ? ` · Retirado: ${fechaHora(m.impresion.retiradoFecha)}` : ''}</div>}
+                                </div>
+                                <div className="cola-imp__acciones">
+                                    {v.archivo && <a className="boton-suave" href={v.archivo.url} target="_blank" rel="noopener"><LucideIcon iconName="Eye" size={15}/> Original</a>}
+                                    {v.archivo && <a className="boton-suave" href={enlaceDescarga(v.archivo)} target="_blank" rel="noopener"><LucideIcon iconName="Download" size={15}/> Descargar</a>}
+                                    {m.pie && m.pie.archivo && <a className="boton-suave" href={enlaceDescarga(m.pie.archivo)} target="_blank" rel="noopener"><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación PIE</a>}
+                                    {filtro === 'enviado' && <button type="button" className="boton-primario" disabled={ocupado === m.id} onClick={() => cambiar(m, 'listo')}><LucideIcon iconName="PackageCheck" size={16}/> Disponible para retiro</button>}
+                                    {filtro === 'listo' && <button type="button" className="boton-suave" disabled={ocupado === m.id} onClick={() => cambiar(m, 'retirado')}><LucideIcon iconName="CheckCheck" size={16}/> Marcar retirado</button>}
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            </section>
         );
     };
 
@@ -18388,7 +18962,11 @@ Responde SOLO con este JSON:
             && (context.esElectivo ? m.nombreGrupo === context.nombreGrupo : (m.nivel === context.nivel && (context.letrasReales || [context.letra]).includes(m.letra))));
         // El formulario parte en la unidad del último material subido (o en la primera unidad)
         const ultimoSubido = mios.slice().sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || '')))[0];
-        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], clasesTxt: '', nota: '', pieModo: 'adjunto' };
+        const cursosActuales = cursosDelContexto(context);
+        const cursosDocente = cursosDelDocente(dbData, user.uid, context.year, cursosActuales);
+        const usoVacio = { fechaUso: '', cursosUso: cursosActuales, requiereCopias: null, copias: '', opcionesCopia: [], indicacionesCopia: '' };
+        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], nota: '', pieModo: 'adjunto', contenidos: '', objetivos: '', contenidosEditados: false, ...usoVacio };
+        const [editandoUso, setEditandoUso] = useState(null); // { id, valor }
         // Carpetas por unidad: la unidad más reciente arriba, las más antiguas al final
         const grupos = mios.reduce((acc, m) => { (acc[m.unidad] = acc[m.unidad] || []).push(m); return acc; }, {});
         const numsUnidades = Object.keys(grupos).map(Number).sort((a, b) => b - a);
@@ -18414,7 +18992,14 @@ Responde SOLO con este JSON:
             setTimeout(() => { const el = document.getElementById('material-' + foco); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
         }, [foco]);
 
-        const sesiones = clasesDeUnidad(dbData, context, cronoKey, form.unidad);
+        const planUnidad = planDeUnidad(dbData, context, cronoKey, form.unidad);
+        const sesiones = (planUnidad && planUnidad.sesiones) || [];
+        const totalClases = Number((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).sesiones) || 0;
+        const sugerido = resumenDeClases(sesiones, form.clases, planUnidad);
+        // Mientras el docente no los edite, los contenidos y objetivos siguen a las clases elegidas
+        useEffect(() => {
+            setForm(f => f.contenidosEditados || (f.contenidos === sugerido.contenidos && f.objetivos === sugerido.objetivos) ? f : { ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos });
+        }, [sugerido.contenidos, sugerido.objetivos]);
         const conPie = requierePIE(form.tipo);
         const nombreUnidad = (n) => { const u = unidades.find(x => Number(x.numero) === Number(n)); return u && u.nombre && u.nombre !== `Unidad ${n}` ? u.nombre : ''; };
         const alternarCarpeta = (n) => setCarpetas(prev => { const s = new Set(prev); if (s.has(n)) s.delete(n); else s.add(n); return s; });
@@ -18425,6 +19010,8 @@ Responde SOLO con este JSON:
             e.preventDefault();
             setError('');
             if (!form.titulo.trim()) { setError('Escriba un nombre para el material.'); return; }
+            const errorUso = validarUso(form);
+            if (errorUso) { setError(errorUso); return; }
             if (!archivo) { setError('Elija el archivo que quiere subir.'); return; }
             if (conPie && form.pieModo === 'adjunto' && !archivoPie) { setError('Adjunte el material adaptado por PIE, o elija «Lo subirá el Equipo PIE».'); return; }
             const pieAhora = archivoPie && (!conPie || form.pieModo === 'adjunto') ? archivoPie : null;
@@ -18435,6 +19022,9 @@ Responde SOLO con este JSON:
                 nivel: context.nivel, letra: context.letra, esElectivo: !!context.esElectivo, nombreGrupo: context.nombreGrupo || '',
                 unidad: Number(form.unidad) || 1, unidadNombre: nombreUnidad(form.unidad),
                 clases: form.clases, clase: form.clases[0] || null, titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
+                contenidos: form.contenidos.trim(), objetivos: form.objetivos.trim(), contenidosEditados: !!form.contenidosEditados,
+                contenidosSugeridos: form.contenidosEditados ? sugerido.contenidos : '', clasesDetalle: sugerido.detalle, oaClases: sugerido.oa,
+                ...datosDeUso(form), impresion: null, autorizacion: null,
                 requierePie: conPie, pie: null, pieHistorial: [],
                 estado: conPie && !pieAhora ? 'esperaPie' : 'pendiente', avisoVisto: true, revisiones: [], versiones: [], creado: new Date().toISOString()
             };
@@ -18452,9 +19042,10 @@ Responde SOLO con este JSON:
                 setForm({ ...vacio, unidad: form.unidad, tipo: form.tipo }); setArchivo(null); setArchivoPie(null);
                 if (entradaRef.current) entradaRef.current.value = '';
                 if (entradaPieRef.current) entradaPieRef.current.value = '';
+                const recordarUTP = nuevo.requiereAutorizacion ? ' Lo necesita en menos de 24 horas: acérquese a UTP para conversar el caso y ver la autorización.' : '';
                 if (setNotification) setNotification(nuevo.estado === 'esperaPie'
-                    ? { message: 'Material guardado. Se enviará a revisión cuando esté la adaptación PIE.', type: 'success' }
-                    : { message: 'Material guardado y enviado a revisión', type: 'success' });
+                    ? { message: 'Material guardado. Se enviará a revisión cuando esté la adaptación PIE.' + recordarUTP, type: recordarUTP ? 'error' : 'success' }
+                    : { message: 'Material guardado y enviado a revisión.' + recordarUTP, type: recordarUTP ? 'error' : 'success' });
             } catch (err) { setError('No se pudo subir: ' + (err.message || err)); }
             finally { setAvance(null); }
         };
@@ -18481,6 +19072,22 @@ Responde SOLO con este JSON:
                 if (setNotification) setNotification({ message: m.estado === 'esperaPie' ? 'Adaptación PIE subida: el material ya se envió a revisión.' : 'Adaptación PIE guardada.', type: 'success' });
             } catch (err) { if (setNotification) setNotification({ message: 'No se pudo subir: ' + (err.message || err), type: 'error' }); }
             finally { setSubiendoPie(null); }
+        };
+
+        const usoDe = (m) => ({ fechaUso: m.fechaUso || '', cursosUso: (m.cursosUso && m.cursosUso.length) ? m.cursosUso : cursosDelContexto(m.esElectivo ? { esElectivo: true, nombreGrupo: m.nombreGrupo } : { nivel: m.nivel, letra: m.letra }), requiereCopias: typeof m.requiereCopias === 'boolean' ? m.requiereCopias : null, copias: m.copias ? String(m.copias) : '', opcionesCopia: m.opcionesCopia || [], indicacionesCopia: m.indicacionesCopia || '' });
+        const guardarUso = (m) => {
+            const valor = editandoUso.valor;
+            const err = validarUso(valor);
+            if (err) { if (setNotification) setNotification({ message: err, type: 'error' }); return; }
+            const d = datosDeUso(valor);
+            // Si no cambió la fecha, se mantiene la anticipación con que se pidió originalmente
+            const mismaFecha = valor.fechaUso === m.fechaUso;
+            guardarMaterial({ ...m, ...d,
+                anticipacionAlPedir: mismaFecha && m.anticipacionAlPedir ? m.anticipacionAlPedir : d.anticipacionAlPedir,
+                requiereAutorizacion: mismaFecha && typeof m.requiereAutorizacion === 'boolean' ? m.requiereAutorizacion : d.requiereAutorizacion,
+                autorizacion: mismaFecha ? (m.autorizacion || null) : null });
+            setEditandoUso(null);
+            if (setNotification) setNotification({ message: !mismaFecha && d.requiereAutorizacion ? 'Datos guardados. Lo necesita en menos de 24 horas: acérquese a UTP para conversar el caso.' : 'Fecha y copias actualizadas.', type: !mismaFecha && d.requiereAutorizacion ? 'error' : 'success' });
         };
 
         const retirar = (m) => {
@@ -18513,6 +19120,23 @@ Responde SOLO con este JSON:
                         </div>
                         <EstadoMaterial estado={m.estado}/>
                     </div>
+                    <ResumenUso m={m}/>
+                    <SeguimientoMaterial m={m}/>
+                    {m.requiereAutorizacion && !m.autorizacion && !m.impresion && m.estado !== 'aprobado' && (
+                        <div className="aviso-plazo" data-tono="rojo"><LucideIcon iconName="AlarmClock" size={20}/><div><b>Pedido con menos de 24 horas.</b> Acérquese a UTP para conversar el caso y ver la autorización.</div></div>
+                    )}
+                    {m.impresion && m.impresion.estado === 'listo' && (
+                        <div className="aviso-plazo" data-tono="verde"><LucideIcon iconName="PackageCheck" size={20}/><div><b>Sus copias están listas para retiro</b> en el centro de copiado{m.impresion.listoFecha ? ` (desde ${fechaHora(m.impresion.listoFecha)})` : ''}.</div></div>
+                    )}
+                    {editandoUso && editandoUso.id === m.id && (
+                        <div className="tarjeta-material__uso">
+                            <DatosUsoMaterial valor={editandoUso.valor} onChange={patch => setEditandoUso(e => ({ ...e, valor: { ...e.valor, ...patch } }))} cursos={cursosDocente}/>
+                            <div className="flex gap-2 mt-2">
+                                <button type="button" className="boton-primario" onClick={() => guardarUso(m)}><LucideIcon iconName="Save" size={15}/> Guardar</button>
+                                <button type="button" className="boton-texto" onClick={() => setEditandoUso(null)}>Cancelar</button>
+                            </div>
+                        </div>
+                    )}
                     {m.estado === 'esperaPie' && (
                         <div className="falta-pie">
                             <div className="falta-pie__titulo"><LucideIcon iconName="HeartHandshake" size={18}/> Falta el material adaptado por PIE</div>
@@ -18536,10 +19160,19 @@ Responde SOLO con este JSON:
                         {!readOnly && m.estado === 'esperaPie' && botonArchivo('Subir adaptación PIE', 'HeartHandshake', avPie, 'boton-primario boton-primario--pie', f => subirPie(m, f))}
                         {!readOnly && m.pie && m.estado === 'cambios' && botonArchivo('Reemplazar adaptación PIE', 'RefreshCw', avPie, 'boton-suave', f => subirPie(m, f))}
                         {!readOnly && !m.pie && m.estado !== 'esperaPie' && m.estado !== 'aprobado' && botonArchivo('Agregar adaptación PIE (opcional)', 'HeartHandshake', avPie, 'boton-suave', f => subirPie(m, f))}
+                        {!readOnly && !m.impresion && !(editandoUso && editandoUso.id === m.id) && <button type="button" className="boton-suave" onClick={() => setEditandoUso({ id: m.id, valor: usoDe(m) })}><LucideIcon iconName="CalendarClock" size={15}/> {m.fechaUso ? 'Cambiar fecha o copias' : 'Indicar fecha y copias'}</button>}
                         {!readOnly && (m.estado === 'pendiente' || m.estado === 'esperaPie') && (m.versiones || []).length === 1 && !(m.revisiones || []).length && <button type="button" className="boton-texto" onClick={() => retirar(m)}>Retirar</button>}
                     </div>
                     {expandido && (
                         <div className="tarjeta-material__detalle">
+                            {(m.contenidos || m.objetivos) && (
+                                <div className="declarado declarado--plano">
+                                    <div className="declarado__doble">
+                                        {m.contenidos && <div><b>Contenidos que declaró</b><p className="whitespace-pre-line">{m.contenidos}</p></div>}
+                                        {m.objetivos && <div><b>Objetivos</b><p className="whitespace-pre-line">{m.objetivos}</p></div>}
+                                    </div>
+                                </div>
+                            )}
                             {ia && (
                                 <details open={m.estado === 'cambios'} className="mb-4">
                                     <summary className="font-semibold cursor-pointer">Observaciones marcadas en mi documento</summary>
@@ -18580,12 +19213,18 @@ Responde SOLO con este JSON:
                             <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
                             <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
                             <label className="campo"><span>Unidad</span>
-                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clases: [], clasesTxt: '' })}>
+                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clases: [], contenidosEditados: false })}>
                                     {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 50)}` : ''}</option>)}
                                 </select>
                             </label>
-                            <div className="campo campo--ancho"><span>Clase o clases <em>(opcional)</em></span>
-                                <SelectorClases sesiones={sesiones} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} texto={form.clasesTxt} onTexto={t => setForm(f => ({ ...f, clasesTxt: t }))}/>
+                            <div className="campo campo--ancho"><span>{conPie ? '¿A qué clases corresponde lo que evalúa o practica?' : 'Clase o clases'} <em>(opcional)</em></span>
+                                <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie}/>
+                            </div>
+                            <div className="campo--ancho">
+                                <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido}/>
+                            </div>
+                            <div className="campo--ancho">
+                                <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={cursosDocente}/>
                             </div>
                             <label className="campo campo--ancho"><span>Comentario para quien revisa <em>(opcional)</em></span><input value={form.nota} onChange={e => setForm({ ...form, nota: e.target.value })} placeholder="Ej.: es la prueba de cierre de la unidad"/></label>
                             <label className="campo campo--ancho materiales__archivo">
@@ -18716,16 +19355,32 @@ Responde SOLO con este JSON:
         const [inicioSesion] = useState(() => new Date().toISOString());
         const lista = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'cambios' && !m.avisoVisto);
         const faltaPie = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'esperaPie' && String(m.creado || '') < inicioSesion);
-        if (cerrado || (!lista.length && !faltaPie.length)) return null;
-        const marcarVistos = () => { if (lista.length) setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => lista.some(x => x.id === m.id) ? { ...m, avisoVisto: true } : m) })); };
+        const listos = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.impresion && m.impresion.estado === 'listo' && m.impresion.avisoVisto === false);
+        // Si ya está listo para retiro, basta con ese aviso (no se repite como «aprobado»)
+        const aprobados = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'aprobado' && m.avisoVisto === false && !listos.some(x => x.id === m.id));
+        if (cerrado || (!lista.length && !faltaPie.length && !aprobados.length && !listos.length)) return null;
+        const marcarVistos = () => {
+            if (!lista.length && !aprobados.length && !listos.length) return;
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => {
+                let x = m;
+                if (lista.some(y => y.id === m.id) || aprobados.some(y => y.id === m.id)) x = { ...x, avisoVisto: true };
+                if (listos.some(y => y.id === m.id)) x = { ...x, avisoVisto: true, impresion: { ...x.impresion, avisoVisto: true } };
+                return x;
+            }) }));
+        };
         const ver = (m) => { marcarVistos(); setCerrado(true); irA({ view: 'mismateriales', materialId: m.id }); };
         const titulo = lista.length
             ? (lista.length === 1 ? 'Hay que hacer ajustes a un material' : `Hay que hacer ajustes a ${lista.length} materiales`)
+            : listos.length ? (listos.length === 1 ? 'Sus copias están listas para retiro' : `${listos.length} materiales listos para retiro`)
+            : aprobados.length ? (aprobados.length === 1 ? 'Su material fue aprobado' : `${aprobados.length} materiales aprobados`)
             : (faltaPie.length === 1 ? 'Un material espera su adaptación PIE' : `${faltaPie.length} materiales esperan su adaptación PIE`);
+        const icono = lista.length ? 'MessageSquareWarning' : listos.length ? 'PackageCheck' : aprobados.length ? 'CheckCircle' : 'HeartHandshake';
+        const tono = lista.length ? undefined : (listos.length || aprobados.length) ? 'ok' : 'pie';
+        const estadoCopias = (m) => !m.requiereCopias ? 'No requiere copias.' : !m.impresion ? (m.requiereAutorizacion && !m.autorizacion ? 'Por ser urgente, la impresión espera la autorización de UTP.' : 'Pronto se enviará a imprimir.') : m.impresion.estado === 'enviado' ? 'Ya se envió a imprimir; le avisaremos cuando esté listo para retiro.' : ESTADOS_IMPRESION[m.impresion.estado].texto + '.';
         return ReactDOM.createPortal(
             <div className="modal-overlay" style={{ zIndex: 92 }}>
                 <div className="aviso-cambios" role="alertdialog" aria-modal="true" aria-labelledby="aviso-cambios-titulo">
-                    <div className="aviso-cambios__icono" data-tono={lista.length ? undefined : 'pie'}><LucideIcon iconName={lista.length ? 'MessageSquareWarning' : 'HeartHandshake'} size={30}/></div>
+                    <div className="aviso-cambios__icono" data-tono={tono}><LucideIcon iconName={icono} size={30}/></div>
                     <h3 id="aviso-cambios-titulo">{titulo}</h3>
                     {lista.length > 0 && <p>Coordinación o UTP revisó su material y pidió cambios. Puede ver qué hay que ajustar y subir la versión corregida en el mismo lugar.</p>}
                     {lista.length > 0 && (
@@ -18741,9 +19396,35 @@ Responde SOLO con este JSON:
                             })}
                         </ul>
                     )}
+                    {listos.length > 0 && (
+                        <>
+                            <p className={lista.length ? 'mt-4' : ''}>Las copias ya están impresas. Puede retirarlas en el centro de copiado.</p>
+                            <ul>
+                                {listos.slice(0, 4).map(m => (
+                                    <li key={m.id} data-tono="ok">
+                                        <div className="min-w-0"><strong>{m.titulo}</strong><span>{textoCopias(m)} · {(m.cursosUso || []).join(', ') || cursoDeMaterial(m)}{m.fechaUso ? ` · se usa el ${fechaCorta(m.fechaUso)}` : ''}</span></div>
+                                        <button type="button" className="boton-suave" onClick={() => ver(m)}>Ver</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
+                    {aprobados.length > 0 && (
+                        <>
+                            <p className={lista.length || listos.length ? 'mt-4' : ''}>{aprobados.length === 1 ? 'Coordinación o UTP aprobó este material:' : 'Coordinación o UTP aprobó estos materiales:'}</p>
+                            <ul>
+                                {aprobados.slice(0, 4).map(m => (
+                                    <li key={m.id} data-tono="ok">
+                                        <div className="min-w-0"><strong>{m.titulo}</strong><span>{m.asignaturaNombre} · {cursoDeMaterial(m)} · {estadoCopias(m)}</span></div>
+                                        <button type="button" className="boton-suave" onClick={() => ver(m)}>Ver</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
                     {faltaPie.length > 0 && (
                         <>
-                            <p className={lista.length ? 'mt-4' : ''}><b>Recuerde:</b> {faltaPie.length === 1 ? 'este material no se ha enviado' : 'estos materiales no se han enviado'} a revisión porque falta la versión adaptada por PIE. Puede subirla usted o esperar al Equipo PIE.</p>
+                            <p className={lista.length || listos.length || aprobados.length ? 'mt-4' : ''}><b>Recuerde:</b> {faltaPie.length === 1 ? 'este material no se ha enviado' : 'estos materiales no se han enviado'} a revisión porque falta la versión adaptada por PIE. Puede subirla usted o esperar al Equipo PIE.</p>
                             <ul>
                                 {faltaPie.slice(0, 4).map(m => (
                                     <li key={m.id} data-tono="pie">
@@ -18754,7 +19435,16 @@ Responde SOLO con este JSON:
                             </ul>
                         </>
                     )}
-                    <button type="button" className="boton-texto mt-2" onClick={() => setCerrado(true)}>Recordármelo más tarde</button>
+                    <button type="button" className="boton-texto mt-2" onClick={() => {
+                        // Las buenas noticias (aprobado, listo para retiro) se dan por leídas; los cambios y PIE se recuerdan otra vez
+                        if (aprobados.length || listos.length) setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => {
+                            let x = m;
+                            if (aprobados.some(y => y.id === m.id)) x = { ...x, avisoVisto: true };
+                            if (listos.some(y => y.id === m.id)) x = { ...x, avisoVisto: true, impresion: { ...x.impresion, avisoVisto: true } };
+                            return x;
+                        }) }));
+                        setCerrado(true);
+                    }}>{lista.length || faltaPie.length ? 'Recordármelo más tarde' : 'Entendido'}</button>
                 </div>
             </div>,
             document.body
@@ -18869,15 +19559,15 @@ Responde SOLO con este JSON:
         const [busca, setBusca] = useState('');
         const [abiertoId, setAbiertoId] = useState(null);
         const todos = materialesParaRevisor(dbData, user);
-        const cuenta = (e) => todos.filter(m => m.estado === e).length;
+        const cuenta = (e) => e === 'imprimir' ? todos.filter(porEnviarAImprimir).length : e === 'todos' ? todos.length : todos.filter(m => m.estado === e).length;
         const lista = todos
-            .filter(m => filtro === 'todos' || m.estado === filtro)
+            .filter(m => filtro === 'todos' || (filtro === 'imprimir' ? porEnviarAImprimir(m) : m.estado === filtro))
             .filter(m => ciclo === 'todos' || cicloDeMaterial(m.nivel) === ciclo)
             .filter(m => { const q = busca.trim().toLowerCase(); return !q || [m.titulo, m.docenteNombre, m.asignaturaNombre, cursoDeMaterial(m)].join(' ').toLowerCase().includes(q); })
-            // Por revisar: el más antiguo primero (orden de llegada). El resto: lo más reciente primero.
-            .sort((a, b) => (a.estado === 'pendiente' && b.estado === 'pendiente')
-                ? String(a.actualizado || '').localeCompare(String(b.actualizado || ''))
-                : String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
+            // Lo que falta por hacer: lo más urgente primero (fecha de uso más cercana). Aprobados y «Todos»: lo más reciente primero.
+            .sort((a, b) => (filtro === 'aprobado' || filtro === 'todos')
+                ? String(b.actualizado || '').localeCompare(String(a.actualizado || ''))
+                : ordenUrgencia(a, b));
         const abierto = todos.find(m => m.id === abiertoId);
         return (
             <div className="space-y-5 animate-fade-in">
@@ -18886,9 +19576,9 @@ Responde SOLO con este JSON:
                     <p className="text-slate-600 mt-1">{user.role === ROLES.COORDINADOR ? `Materiales de los docentes de ${user.depto || 'su departamento'}.` : 'Materiales subidos por los docentes.'} Ábralos para ver el documento, analizarlo con IA y responder.</p>
                 </div>
                 <div className="bandeja__filtros">
-                    {[['pendiente', 'Por revisar'], ['cambios', 'Esperando corrección'], ['esperaPie', 'Esperan adaptación PIE'], ['aprobado', 'Aprobados'], ['todos', 'Todos']].map(([id, t]) => (
-                        <button key={id} type="button" className="bandeja__filtro" aria-pressed={filtro === id} data-alerta={id === 'pendiente' && cuenta('pendiente') > 0 ? 'si' : undefined} onClick={() => setFiltro(id)}>
-                            {t} <span className="cifra">{id === 'todos' ? todos.length : cuenta(id)}</span>
+                    {[['pendiente', 'Por revisar'], ['imprimir', 'Por enviar a imprimir'], ['cambios', 'Esperando corrección'], ['esperaPie', 'Esperan adaptación PIE'], ['aprobado', 'Aprobados'], ['todos', 'Todos']].map(([id, t]) => (
+                        <button key={id} type="button" className="bandeja__filtro" aria-pressed={filtro === id} data-alerta={(id === 'pendiente' || id === 'imprimir') && cuenta(id) > 0 ? 'si' : undefined} onClick={() => setFiltro(id)}>
+                            {t} <span className="cifra">{cuenta(id)}</span>
                         </button>
                     ))}
                     <select value={ciclo} onChange={e => setCiclo(e.target.value)} className="bandeja__ciclo" aria-label="Ciclo">
@@ -18896,7 +19586,8 @@ Responde SOLO con este JSON:
                     </select>
                     <input className="bandeja__buscar" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar docente, asignatura o material…" aria-label="Buscar"/>
                 </div>
-                {!lista.length && <p className="panel text-sm text-slate-600">{filtro === 'pendiente' ? '¡Al día! No hay materiales por revisar.' : 'No hay materiales en esta vista.'}</p>}
+                {lista.length > 0 && filtro !== 'aprobado' && filtro !== 'todos' && <p className="bandeja__orden"><LucideIcon iconName="ArrowDownWideNarrow" size={15}/> Ordenados por urgencia: primero lo que se usa antes.</p>}
+                {!lista.length && <p className="panel text-sm text-slate-600">{filtro === 'pendiente' ? '¡Al día! No hay materiales por revisar.' : filtro === 'imprimir' ? 'No hay materiales aprobados esperando ir a impresión.' : 'No hay materiales en esta vista.'}</p>}
                 <div className="bandeja">
                     {lista.map(m => {
                         const v = ultimaVersion(m);
@@ -18907,6 +19598,7 @@ Responde SOLO con este JSON:
                                     <span className="bandeja__nombre">{m.titulo}{(v.n || 1) > 1 && m.estado === 'pendiente' && <span className="etiqueta-version">Corregido · v{v.n}</span>}</span>
                                     <span className="bandeja__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYClases(m)}</span>
                                     <span className="bandeja__meta">{m.tipo} · {fechaHora(v.fecha)}{m.pie ? <span className="etiqueta-pie"><LucideIcon iconName="HeartHandshake" size={12}/> con adaptación PIE</span> : null}</span>
+                                    <ResumenUso m={m}/>
                                 </span>
                                 <EstadoMaterial estado={m.estado}/>
                             </button>
@@ -18933,6 +19625,23 @@ Responde SOLO con este JSON:
         const [compartirIA, setCompartirIA] = useState(true);
         const [enviarCorreo, setEnviarCorreo] = useState(true);
         const [guardando, setGuardando] = useState(false);
+        const [aImprimir, setAImprimir] = useState(true);
+        const [autorizo, setAutorizo] = useState(false);
+        // Pedidos con menos de 24 horas: la impresión la autoriza UTP o Dirección, después de conversar el caso
+        const faltaAutorizar = !!material.requiereAutorizacion && !material.autorizacion;
+        const puedeAutorizar = puedeAutorizarUrgente(user);
+        const datosImpresion = (ahora) => {
+            const autorizacion = faltaAutorizar && puedeAutorizar && autorizo ? { porUid: user.uid, porNombre: user.name, porRol: user.role, fecha: ahora } : (material.autorizacion || null);
+            const listo = !faltaAutorizar || !!autorizacion;
+            return { autorizacion, impresion: listo ? { estado: 'enviado', enviadoFecha: ahora, enviadoPor: user.name, enviadoPorUid: user.uid } : null };
+        };
+        const enviarAImprimir = () => {
+            if (faltaAutorizar && !(puedeAutorizar && autorizo)) { setNotification({ message: puedeAutorizar ? 'Marque que conversó el caso y autoriza la impresión urgente.' : 'Este pedido urgente necesita la autorización de UTP.', type: 'error' }); return; }
+            const ahora = new Date().toISOString();
+            const d = datosImpresion(ahora);
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(x => x.id === material.id ? { ...x, ...d } : x) }));
+            setNotification({ message: `«${material.titulo}» se envió al centro de copiado.`, type: 'success' });
+        };
         useEffect(() => { setIa(v.ia || null); setVista(v.ia ? 'texto' : 'documento'); }, [nVer]);
         // La revisión ocupa su propia «página»: la flecha Atrás del navegador vuelve a la bandeja
         const cerrarRef = useRef(onCerrar);
@@ -18969,8 +19678,10 @@ Responde SOLO con este JSON:
             setGuardando(true);
             const ahora = new Date().toISOString();
             const nuevasVersiones = versiones.map(x => x.n !== v.n ? x : { ...x, texto: x.texto || limpiarTextoMaterial(textoManual), ...(ia ? { ia, iaCompartida: compartirIA } : {}) });
+            const imprimirYa = decision === 'aprobado' && material.requiereCopias && !material.impresion && aImprimir;
             const nuevo = {
-                ...material, versiones: nuevasVersiones, estado: decision, avisoVisto: decision !== 'cambios', actualizado: ahora,
+                ...material, versiones: nuevasVersiones, estado: decision, avisoVisto: false, actualizado: ahora,
+                ...(imprimirYa ? datosImpresion(ahora) : {}),
                 revisiones: [...(material.revisiones || []), { fecha: ahora, porUid: user.uid, porNombre: user.name, porRol: user.role, decision, comentario: comentario.trim(), version: v.n, conIA: !!ia }]
             };
             setDbData(prev => ({ ...prev, materiales: [...(prev.materiales || []).filter(x => x.id !== material.id), nuevo] }));
@@ -18989,7 +19700,8 @@ Responde SOLO con este JSON:
                     } catch (e) { avisoCorreo = ` (correo no enviado: ${e.message})`; }
                 }
             }
-            setNotification({ message: (decision === 'aprobado' ? 'Material aprobado' : 'Cambios solicitados al docente') + avisoCorreo, type: avisoCorreo.startsWith(' (') ? 'error' : 'success' });
+            const avisoImp = decision !== 'aprobado' || !material.requiereCopias ? '' : nuevo.impresion ? ' · enviado a imprimir' : ' · queda en «Por enviar a imprimir»';
+            setNotification({ message: (decision === 'aprobado' ? 'Material aprobado' : 'Cambios solicitados al docente') + avisoImp + avisoCorreo, type: avisoCorreo.startsWith(' (') ? 'error' : 'success' });
             setGuardando(false);
             cerrar();
         };
@@ -19045,6 +19757,38 @@ Responde SOLO con este JSON:
                         )}
                     </section>
                     <section className="revision__panel" aria-label="Retroalimentación">
+                        {(material.fechaUso || typeof material.requiereCopias === 'boolean') && (
+                            <div className="uso-revision" data-urgente={faltaAutorizar ? 'si' : undefined}>
+                                <div className="uso-revision__titulo"><LucideIcon iconName="CalendarClock" size={17}/> Uso y copias</div>
+                                <ResumenUso m={material} completo/>
+                                {faltaAutorizar && !material.impresion && (
+                                    <div className="aviso-plazo" data-tono="rojo">
+                                        <LucideIcon iconName="AlarmClock" size={20}/>
+                                        <div>
+                                            <b>Pedido con menos de 24 horas.</b> Se le indicó al docente que se acerque a UTP para conversar el caso.
+                                            {puedeAutorizar
+                                                ? <label className="uso-revision__autorizo"><input type="checkbox" checked={autorizo} onChange={e => setAutorizo(e.target.checked)}/> Conversé el caso con el docente y autorizo la impresión urgente</label>
+                                                : <span className="block mt-1">La impresión la autoriza UTP o Dirección. Puede revisarlo y aprobarlo: quedará en «Por enviar a imprimir» para UTP.</span>}
+                                        </div>
+                                    </div>
+                                )}
+                                {porEnviarAImprimir(material) && (
+                                    <button type="button" className="boton-primario mt-2" onClick={enviarAImprimir}><LucideIcon iconName="Printer" size={16}/> Enviar al centro de copiado ({textoCopias(material)})</button>
+                                )}
+                            </div>
+                        )}
+                        {(material.contenidos || material.objetivos || (material.clasesDetalle || []).length > 0) && (
+                            <details className="declarado" open>
+                                <summary><LucideIcon iconName="ListChecks" size={17}/> Lo que declara el docente <span>{textoClases(material) || 'Toda la unidad'}{material.contenidosEditados ? ' · ajustó lo sugerido' : ' · desde su planificación'}</span></summary>
+                                {(material.oaClases || []).length > 0 && <div className="contenidos-mat__oa">{material.oaClases.map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 80 ? o.slice(0, 79) + '…' : o}</span>)}</div>}
+                                <div className="declarado__doble">
+                                    {material.contenidos && <div><b>Contenidos</b><p className="whitespace-pre-line">{material.contenidos}</p></div>}
+                                    {material.objetivos && <div><b>Objetivos</b><p className="whitespace-pre-line">{material.objetivos}</p></div>}
+                                </div>
+                                {material.contenidosEditados && material.contenidosSugeridos && <p className="declarado__nota">Lo que proponía la planificación: {material.contenidosSugeridos.replace(/\n/g, ' ')}</p>}
+                                <p className="declarado__nota">La IA compara el documento con esta declaración (coherencia).</p>
+                            </details>
+                        )}
                         <div className="revision__ia">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <h4 className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="Sparkles" size={18}/> Análisis con IA</h4>
@@ -19068,6 +19812,9 @@ Responde SOLO con este JSON:
                                 <div className="revision__opciones">
                                     {ia && <label><input type="checkbox" checked={compartirIA} onChange={e => setCompartirIA(e.target.checked)}/> Compartir el análisis de IA con el docente</label>}
                                     <label><input type="checkbox" checked={enviarCorreo} onChange={e => setEnviarCorreo(e.target.checked)}/> Enviar también por correo</label>
+                                    {material.requiereCopias && !material.impresion && (!faltaAutorizar || puedeAutorizar) && (
+                                        <label><input type="checkbox" checked={aImprimir} onChange={e => setAImprimir(e.target.checked)}/> Al aprobar, enviar al centro de copiado ({textoCopias(material)}){faltaAutorizar ? ' — requiere marcar la autorización de arriba' : ''}</label>
+                                    )}
                                 </div>
                                 <div className="revision__decision">
                                     <button type="button" className="boton-decision boton-decision--cambios" disabled={guardando} onClick={() => decidir('cambios')}><LucideIcon iconName="RotateCcw" size={18}/> Solicitar cambios</button>
@@ -19389,7 +20136,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         // Materiales: el docente ve cuántos requieren cambios; coordinación y UTP, cuántos esperan revisión
         const tieneCursos = !!user && [ROLES.DOCENTE, ROLES.COORDINADOR].includes(user.role);
         const materialesConCambios = tieneCursos ? (dbDataState.materiales || []).filter(m => m.docenteId === user.uid && (m.estado === 'cambios' || m.estado === 'esperaPie')).length : 0;
-        const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbDataState, user).filter(m => m.estado === 'pendiente').length : 0;
+        const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbDataState, user).filter(m => m.estado === 'pendiente' || porEnviarAImprimir(m)).length : 0;
+        const materialesPorImprimir = user && user.role === ROLES.MULTICOPIADO ? (dbDataState.materiales || []).filter(m => m.impresion && m.impresion.estado === 'enviado').length : 0;
         const esEquipoPIE = !!user && (user.role === ROLES.PIE || (user.role === ROLES.COORDINADOR && user.depto === 'PIE'));
         const materialesPorAdaptar = esEquipoPIE ? materialesParaPIE(dbDataState, user).filter(m => m.estado === 'esperaPie').length : 0;
 
@@ -19402,10 +20150,10 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 esGestionInstitucional && { id: 'utp', texto: 'Gestión académica', icono: 'BarChart2', ir: () => { setCoordMode('personal'); setView('home'); }, activo: view === 'home' },
                 user.role === ROLES.PIE && { id: 'pie', texto: 'Sugerencias PIE', icono: 'HeartHandshake', ir: () => setView('home'), activo: view === 'home' },
                 user.role === ROLES.ADMIN && { id: 'admin', texto: 'Usuarios y claves', icono: 'Users', ir: () => setView('home'), activo: view === 'home' },
-                user.role === ROLES.MULTICOPIADO && { id: 'copias', texto: 'Centro de copiado', icono: 'Printer', ir: () => setView('home'), activo: view === 'home' },
+                user.role === ROLES.MULTICOPIADO && { id: 'copias', texto: 'Centro de copiado', icono: 'Printer', ir: () => setView('home'), activo: view === 'home', contador: materialesPorImprimir, alerta: materialesPorImprimir > 0, tituloContador: 'materiales por imprimir' },
                 tieneCursos && { id: 'mismateriales', texto: 'Mis materiales', icono: 'FolderUp', ir: () => setView('mismateriales'), activo: view === 'mismateriales', contador: materialesConCambios, alerta: materialesConCambios > 0, tituloContador: 'materiales que requieren cambios o adaptación PIE' },
                 esEquipoPIE && { id: 'adaptaciones', texto: 'Materiales por adaptar', icono: 'HeartHandshake', ir: () => setView('adaptaciones'), activo: view === 'adaptaciones', contador: materialesPorAdaptar, alerta: materialesPorAdaptar > 0, tituloContador: 'materiales esperando adaptación PIE' },
-                puedeRevisarMateriales(user) && { id: 'revision', texto: 'Revisión de materiales', icono: 'Inbox', ir: () => setView('revision'), activo: view === 'revision', contador: materialesPorRevisar, alerta: materialesPorRevisar > 0, tituloContador: 'materiales por revisar' }
+                puedeRevisarMateriales(user) && { id: 'revision', texto: 'Revisión de materiales', icono: 'Inbox', ir: () => setView('revision'), activo: view === 'revision', contador: materialesPorRevisar, alerta: materialesPorRevisar > 0, tituloContador: 'materiales por revisar o por enviar a imprimir' }
             ].filter(Boolean) },
             { grupo: 'Colegio', items: [
                 { id: 'public', texto: tieneCursos ? 'Agendar y ver evaluaciones' : 'Calendarios de evaluación', icono: 'CalendarDays', ir: () => setView('public'), activo: view === 'public' },
@@ -19570,7 +20318,12 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
 
                                        {user.role === ROLES.ADMIN && <AdminPanel dbData={dbDataState} setDbData={setDbData} />}
 
-                                       {user.role === ROLES.MULTICOPIADO && <MulticopiadoDashboard user={user} dbData={dbDataState} setDbData={setDbData} />}
+                                       {user.role === ROLES.MULTICOPIADO && (
+                                           <>
+                                               <ColaImpresionMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
+                                               <MulticopiadoDashboard user={user} dbData={dbDataState} setDbData={setDbData} />
+                                           </>
+                                       )}
 
                                        {/* Coordinadores: sus cursos o la gestión de su departamento (PIE tiene su propio panel) */}
                                        {user.role === ROLES.COORDINADOR && (
