@@ -1966,6 +1966,20 @@ button:disabled { cursor: not-allowed; }
 .uso-agenda__item[aria-pressed="true"] .selector-oa__check { background: var(--color-ok, #1F8A5B); border-color: var(--color-ok, #1F8A5B); }
 .uso-agenda > span em { font-style: normal; font-weight: 500; color: var(--color-muted, #64748b); }
 @media (max-width: 640px) { .uso-agenda__item { grid-template-columns: auto minmax(0, 1fr); } .uso-agenda__item > .estado-ev { grid-column: 2; justify-self: start; } }
+/* ===== v21: formulario de subida en pasos ===== */
+.paso-subir { position: relative; margin: 0 0 14px; padding: 14px 16px 16px; border-radius: 16px; border: 1px solid #dbe3f0; background: var(--color-sheet, #fff); }
+.paso-subir[data-listo="si"] { border-color: #bbf7d0; }
+.paso-subir__cabeza { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.paso-subir__n { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #16255A; color: #fff; font: 800 15px/1 var(--font-display, inherit); }
+.paso-subir[data-listo="si"] .paso-subir__n { background: var(--color-ok, #1F8A5B); }
+.paso-subir__titulo { margin: 4px 0 0; font: 800 var(--text-base, 16px)/1.25 var(--font-display, inherit); color: #0f1f4b; }
+.paso-subir__ayuda { margin: 2px 0 0; font-size: var(--text-xs); color: var(--color-ink-2, #475569); }
+.paso-subir__cuerpo { display: grid; gap: 14px; padding-left: 44px; }
+.paso-subir .que-sube { margin: 0; padding: 0; background: none; border: 0; }
+.paso-subir .uso-mat { border: 0; padding: 0; background: none; }
+.paso-subir .uso-mat__titulo, .paso-subir .contenidos-mat__titulo { display: none; }
+.paso-subir .contenidos-mat { margin: 0; }
+@media (max-width: 640px) { .paso-subir__cuerpo { padding-left: 0; } }
 </style>
 </head>
 <body>
@@ -17847,7 +17861,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 8 de diciembre de 2026 · 20</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 8 de diciembre de 2026 · 21</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18068,6 +18082,39 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     const planDeUnidad = (dbData, ctx, cronoKey, n) => {
         const k = (ctx.esMixto || ctx.esElectivo) ? `${cronoKey}-${ctx.nombreGrupo}-U${n}` : `${cronoKey}-${ctx.letra}-U${n}`;
         return (dbData.planificaciones || []).find(x => x.key === k) || null;
+    };
+    /** Unidad de la base curricular (la misma que completa la planificación cuando sus campos están vacíos). */
+    const unidadBaseDe = (dbData, ctx, n) => {
+        const planes = dbData.planificaciones || [];
+        if (ctx.esMixto) { const g = planes.find(x => x.key === `${ctx.asignaturaId}-GLOBAL-${ctx.year}-U${n}`); if (g) return g; }
+        let b = planes.find(x => x.key === `${ctx.asignaturaId}-${ctx.nivel}-${ctx.year}-U${n}`);
+        if (!b) {
+            const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp('^' + esc(ctx.asignaturaId) + '-' + esc(ctx.nivel) + '-\\d{4}-U' + n + '$');
+            b = planes.filter(x => esUnidadBase(x) && re.test(x.key)).sort((a, c) => String(c.key).localeCompare(String(a.key)))[0];
+        }
+        return b || null;
+    };
+    /**
+     * Planificación de la unidad para los materiales: la del curso, completada con la de otro curso del mismo nivel
+     * (si planificó solo en una letra) y con la base curricular. Así siempre aparecen las clases, los OA y los contenidos.
+     */
+    const planCompletoDeUnidad = (dbData, ctx, cronoKey, n, unidadCrono) => {
+        const propio = planDeUnidad(dbData, ctx, cronoKey, n);
+        const letras = (ctx.letrasReales || [ctx.letra]).concat(['A', 'B', 'C', 'D', 'E', 'F']);
+        const hermano = (ctx.esMixto || ctx.esElectivo) ? null
+            : letras.map(l => (dbData.planificaciones || []).find(x => x.key === `${cronoKey}-${l}-U${n}`)).find(p => p && p !== propio && ((p.sesiones || []).length || p.contenidosBase));
+        const base = unidadBaseDe(dbData, ctx, n);
+        const fuentes = [propio, hermano, base].filter(Boolean);
+        if (!fuentes.length && !unidadCrono) return null;
+        const primero = (campo) => { for (const f of fuentes) if (String(f[campo] || '').trim()) return f[campo]; return ''; };
+        const conSesiones = fuentes.find(f => (f.sesiones || []).length);
+        return {
+            ...(fuentes[0] || {}),
+            oaGlobal: primero('oaGlobal') || (unidadCrono && unidadCrono.oa) || '',
+            contenidosBase: primero('contenidosBase') || (unidadCrono && (Array.isArray(unidadCrono.contenidos) ? unidadCrono.contenidos.join('\n') : unidadCrono.contenidos)) || '',
+            sesiones: conSesiones ? conSesiones.sesiones : []
+        };
     };
     const clasesDeUnidad = (dbData, ctx, cronoKey, n) => {
         const p = planDeUnidad(dbData, ctx, cronoKey, n);
@@ -19267,8 +19314,11 @@ Responde SOLO con este JSON válido:
             };
         }
         const detalle = elegidas.map(({ n, s }) => ({ n, objetivo: limpio(s.objetivoClase), contenido: limpio(s.contenido), oa: limpio(s.oa), indicador: limpio(s.indicador), esEvaluacion: !!s.esEvaluacion }));
+        // Si las clases elegidas no tienen contenido escrito, se proponen los de la unidad
+        const deClases = unicos(detalle.flatMap(d => partirContenidos(d.contenido)));
+        const deUnidad = unicos(partirContenidos(plan && plan.contenidosBase));
         return {
-            contenidos: unicos(detalle.map(d => d.contenido)).map(x => '• ' + x).join('\n'),
+            contenidos: (deClases.length ? deClases : deUnidad).map(x => '• ' + x).join('\n'),
             objetivos: detalle.filter(d => d.objetivo).map(d => `Clase ${d.n}: ${d.objetivo}`).join('\n'),
             detalle, oa: oaQueCalzan(soloOA([plan && plan.oaGlobal]), detalle.map(d => d.oa)).concat(soloOA(detalle.map(d => d.oa))).filter((o, i, a) => a.findIndex(x => codigoOA(x) === codigoOA(o)) === i), origen: 'clases'
         };
@@ -19427,6 +19477,13 @@ Responde SOLO con este JSON válido:
     const puedeAutorizarUrgente = (u) => !!u && [ROLES.UTP, ROLES.DIRECTOR].includes(u.role);
     /** Cursos en que trabaja el docente (todas sus asignaturas), con los del curso actual primero. */
     const cursosDelDocente = (dbData, uid, anio, actuales) => [...new Set([...actuales, ...agruparAsignaciones(dbData, uid, anio).flatMap(a => a.esElectivo ? [textoCurso(a)] : (a.letrasAgrupadas || [a.letra]).map(l => `${a.nivel} ${l}`))])];
+    /** Cursos del docente en esta misma asignatura y nivel (1° Medio A, B y C), en orden; en un electivo, su grupo. */
+    const cursosDelNivel = (dbData, uid, ctx) => {
+        if (ctx.esElectivo) return [`Electivo ${ctx.nombreGrupo}`];
+        const letras = new Set(ctx.letrasReales || [ctx.letra]);
+        agruparAsignaciones(dbData, uid, ctx.year).filter(a => !a.esElectivo && a.asignaturaId === ctx.asignaturaId && a.nivel === ctx.nivel).forEach(a => (a.letrasAgrupadas || [a.letra]).forEach(l => letras.add(l)));
+        return [...letras].sort().map(l => `${ctx.nivel} ${l}`);
+    };
     const cursosDelContexto = (ctx) => ctx.esElectivo ? [`Electivo ${ctx.nombreGrupo}`] : (ctx.letrasReales || [ctx.letra]).map(l => `${ctx.nivel} ${l}`);
     // ---------- Uso según las evaluaciones agendadas ----------
     const cursoDeEv = (ev) => ev.esElectivo ? `Electivo ${ev.nombreGrupo}` : `${ev.nivel} ${ev.letra}`;
@@ -19462,6 +19519,20 @@ Responde SOLO con este JSON válido:
         };
     };
 
+    /** Un paso numerado del formulario para subir materiales. */
+    const PasoSubir = ({ n, titulo, ayuda, listo, children }) => (
+        <section className="paso-subir" data-listo={listo ? 'si' : undefined} aria-labelledby={`paso-subir-${n}`}>
+            <div className="paso-subir__cabeza">
+                <span className="paso-subir__n" aria-hidden="true">{listo ? <LucideIcon iconName="Check" size={16}/> : n}</span>
+                <div className="min-w-0">
+                    <h4 id={`paso-subir-${n}`} className="paso-subir__titulo">Paso {n}. {titulo}</h4>
+                    {ayuda && <p className="paso-subir__ayuda">{ayuda}</p>}
+                </div>
+            </div>
+            <div className="paso-subir__cuerpo">{children}</div>
+        </section>
+    );
+
     /** Fecha de uso, cursos y copias (al subir y al corregir). */
     const DatosUsoMaterial = ({ valor, onChange, cursos, agendadas = null, esEvaluacion = false, instrumentos = [], minDiasEval = 5, materiales = [], idPropio = '' }) => {
         const plazo = anticipacion(valor.fechaUso);
@@ -19476,7 +19547,7 @@ Responde SOLO con este JSON válido:
             onChange({ modoUso: 'agendada', evaluacionesUso: ids, usosAgendados: evs.map(e => ({ evId: e.id, fecha: e.fecha, curso: cursoDeEv(e), instrumento: e.instrumento })),
                 fechaUso: evs.length ? evs[0].fecha : '', cursosUso: [...new Set(evs.map(cursoDeEv))] });
         };
-        const otraFecha = () => onChange({ modoUso: 'nueva', evaluacionesUso: [], usosAgendados: [], fechaUso: '', cursosUso: valor.modoUso === 'nueva' ? valor.cursosUso : cursos.slice(0, 1) });
+        const otraFecha = () => onChange({ modoUso: 'nueva', evaluacionesUso: [], usosAgendados: [], fechaUso: '', cursosUso: valor.modoUso === 'nueva' || (valor.cursosUso || []).length ? valor.cursosUso : cursos.slice(0, 1) });
         const conMaterial = (evId) => materiales.find(m => m.id !== idPropio && vigente(m) && (m.evaluacionesUso || []).includes(evId));
         const minimoEval = (() => { const d = new Date(); d.setDate(d.getDate() + minDiasEval); return fechaISOLocal(d); })();
         const alternarCurso = (c) => onChange({ cursosUso: valor.cursosUso.includes(c) ? valor.cursosUso.filter(x => x !== c) : [...valor.cursosUso, c] });
@@ -19490,7 +19561,7 @@ Responde SOLO con este JSON válido:
                 <div className="uso-mat__titulo"><LucideIcon iconName="CalendarClock" size={18}/> Uso y copias</div>
                 {usaAgenda && (
                     <div className="campo uso-agenda">
-                        <span>¿Para cuál evaluación agendada es? <em>(puede marcar varias: el mismo instrumento para distintos cursos del nivel)</em></span>
+                        <span>{esEvaluacion ? '¿Para cuál evaluación agendada es?' : '¿Lo usará en una evaluación agendada?'} <em>(puede marcar varias: el mismo material para distintos cursos del nivel)</em></span>
                         {hayAgendadas ? (
                             <div className="uso-agenda__lista" role="group" aria-label="Evaluaciones agendadas">
                                 {agendadas.map(ev => {
@@ -19512,7 +19583,7 @@ Responde SOLO con este JSON válido:
                                 <button type="button" className="uso-agenda__item uso-agenda__item--otra" aria-pressed={valor.modoUso === 'nueva'} onClick={otraFecha}>
                                     <span className="selector-oa__check" aria-hidden="true">{valor.modoUso === 'nueva' && <LucideIcon iconName="Check" size={13}/>}</span>
                                     <LucideIcon iconName="CalendarPlus" size={18}/>
-                                    <span className="min-w-0"><span className="uso-agenda__curso">No está agendada: indicar otra fecha</span>
+                                    <span className="min-w-0"><span className="uso-agenda__curso">{esEvaluacion ? 'No está agendada: indicar otra fecha' : 'No: indicar la fecha en que lo usará'}</span>
                                         <span className="uso-agenda__det">{esEvaluacion ? 'Se agendará en el calendario de evaluaciones, si hay cupo ese día.' : 'Indique la fecha en que lo usará.'}</span></span>
                                 </button>
                             </div>
@@ -19728,7 +19799,8 @@ Responde SOLO con este JSON válido:
         // El formulario parte en la unidad del último material subido (o en la primera unidad)
         const ultimoSubido = mios.slice().sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || '')))[0];
         const cursosActuales = cursosDelContexto(context);
-        const cursosDocente = cursosDelDocente(dbData, user.uid, context.year, cursosActuales);
+        // Cursos para marcar: los de esta asignatura y nivel (el curso abierto queda marcado al partir)
+        const cursosDocente = cursosDelNivel(dbData, user.uid, context);
         const usoVacio = { fechaUso: '', cursosUso: cursosActuales, requiereCopias: null, copias: '', opcionesCopia: [], indicacionesCopia: '', modoUso: '', evaluacionesUso: [], usosAgendados: [], instrumentoAgenda: '' };
         // Evaluaciones ya agendadas por el docente en esta asignatura y nivel: el material se asocia a ellas
         const agendadas = agendadasDelCurso(dbData, user.uid, context);
@@ -19800,7 +19872,7 @@ Responde SOLO con este JSON válido:
             setTimeout(() => { const el = document.getElementById('material-' + foco); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
         }, [foco]);
 
-        const planUnidad = planDeUnidad(dbData, context, cronoKey, form.unidad);
+        const planUnidad = planCompletoDeUnidad(dbData, context, cronoKey, form.unidad, unidades.find(u => String(u.numero) === String(form.unidad)));
         const sesiones = (planUnidad && planUnidad.sesiones) || [];
         const totalClases = Number((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).sesiones) || 0;
         const sugerido = resumenDeClases(sesiones, form.clases, planUnidad);
@@ -19989,7 +20061,7 @@ Responde SOLO con este JSON válido:
                     )}
                     {editandoUso && editandoUso.id === m.id && (
                         <div className="tarjeta-material__uso">
-                            <DatosUsoMaterial valor={editandoUso.valor} onChange={patch => setEditandoUso(e => ({ ...e, valor: { ...e.valor, ...patch } }))} cursos={ES_EVALUACION(m.tipo) ? cursosActuales : cursosDocente}
+                            <DatosUsoMaterial valor={editandoUso.valor} onChange={patch => setEditandoUso(e => ({ ...e, valor: { ...e.valor, ...patch } }))} cursos={cursosDocente}
                                 agendadas={agendadas} esEvaluacion={ES_EVALUACION(m.tipo)} instrumentos={instrumentosAgenda} minDiasEval={minDiasEval} materiales={dbData.materiales || []} idPropio={m.id}/>
                             <div className="flex gap-2 mt-2">
                                 <button type="button" className="boton-primario" onClick={() => guardarUso(m)}><LucideIcon iconName="Save" size={15}/> Guardar</button>
@@ -20072,14 +20144,16 @@ Responde SOLO con este JSON válido:
                     <form className="panel materiales__subir" onSubmit={subirNuevo}>
                         <h3 className="materiales__titulo"><LucideIcon iconName="FolderUp" size={22}/> Subir material</h3>
                         <p className="text-sm text-slate-600 mb-4">Quedará guardado en Drive y en la plataforma, y se envía a coordinación y UTP para su revisión.</p>
+                        <PasoSubir n={1} titulo="¿Qué está subiendo?" listo>
                         <div className="que-sube" role="radiogroup" aria-label="¿Qué está subiendo?">
-                            <span className="que-sube__pregunta">¿Qué está subiendo?</span>
                             <div className="que-sube__opciones">
                                 <button type="button" role="radio" aria-checked={queSube === 'original'} className="chip-opcion chip-opcion--grande" onClick={() => { setQueSube('original'); setError(''); }}><LucideIcon iconName="FileText" size={16}/> Un material nuevo (versión original)</button>
                                 <button type="button" role="radio" aria-checked={queSube === 'adaptada'} className="chip-opcion chip-opcion--grande" onClick={() => { setQueSube('adaptada'); setError(''); }}><LucideIcon iconName="HeartHandshake" size={16}/> La versión adaptada (PIE) de un material que ya subí</button>
                             </div>
                         </div>
+                        </PasoSubir>
                         {queSube === 'adaptada' ? (
+                            <PasoSubir n={2} titulo="Elija el material original y suba su versión adaptada">
                             <div className="que-sube__adaptada">
                                 <p className="bloque-pie__ayuda">No la suba como material aparte: se guarda junto a su original, para que quien revisa vea las dos y la IA analice ambas versiones (la original y la adaptada).</p>
                                 <label className="campo"><span>¿De cuál material es la versión adaptada?</span>
@@ -20096,7 +20170,9 @@ Responde SOLO con este JSON válido:
                                     {subiendoPie ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Subiendo adaptación {subiendoPie.avance}%</> : <><LucideIcon iconName="HeartHandshake" size={16}/> Guardar la versión adaptada</>}
                                 </button></div>
                             </div>
+                            </PasoSubir>
                         ) : (<>
+                        <PasoSubir n={2} titulo="Datos del material" listo={!!form.titulo.trim()}>
                         <div className="materiales__grilla">
                             <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
                             <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
@@ -20105,17 +20181,22 @@ Responde SOLO con este JSON válido:
                                     {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 50)}` : ''}</option>)}
                                 </select>
                             </label>
-                            <div className="campo campo--ancho"><span>{conPie ? '¿A qué clases corresponde lo que evalúa o practica?' : 'Clase o clases'} <em>(opcional)</em></span>
-                                <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie}/>
-                            </div>
-                            <div className="campo--ancho">
-                                <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA} opcionesCont={opcionesCont}/>
-                            </div>
-                            <div className="campo--ancho">
-                                <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={ES_EVALUACION(form.tipo) ? cursosActuales : cursosDocente}
-                                    agendadas={agendadas} esEvaluacion={ES_EVALUACION(form.tipo)} instrumentos={instrumentosAgenda} minDiasEval={minDiasEval} materiales={dbData.materiales || []}/>
-                            </div>
-                            <label className="campo campo--ancho"><span>Comentario para quien revisa <em>(opcional)</em></span><input value={form.nota} onChange={e => setForm({ ...form, nota: e.target.value })} placeholder="Ej.: es la prueba de cierre de la unidad"/></label>
+                        </div>
+                        </PasoSubir>
+                        <PasoSubir n={3} titulo={conPie ? 'Clases, objetivos y contenidos que evalúa' : 'Clases, objetivos y contenidos que trabaja'}
+                            ayuda="Elija las clases (opcional). Los OA y contenidos se marcan solos desde su planificación; puede quitar o agregar."
+                            listo={partirContenidos(form.contenidos).length > 0}>
+                            <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie}/>
+                            <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA} opcionesCont={opcionesCont}/>
+                        </PasoSubir>
+                        <PasoSubir n={4} titulo={ES_EVALUACION(form.tipo) ? '¿Para cuál evaluación es y en qué cursos?' : '¿Cuándo y en qué cursos lo usará?'}
+                            ayuda="Si ya está agendada, solo márquela (puede marcar varios cursos). Después indique si necesita copias."
+                            listo={(form.modoUso === 'agendada' ? (form.evaluacionesUso || []).length > 0 : !!form.fechaUso) && typeof form.requiereCopias === 'boolean'}>
+                            <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={cursosDocente}
+                                agendadas={agendadas} esEvaluacion={ES_EVALUACION(form.tipo)} instrumentos={instrumentosAgenda} minDiasEval={minDiasEval} materiales={dbData.materiales || []}/>
+                        </PasoSubir>
+                        <PasoSubir n={5} titulo="Archivos" ayuda={conPie ? 'Suba el archivo original y su versión adaptada (PIE).' : 'Suba el archivo (PDF o Word para que la IA pueda leerlo).'} listo={!!archivo}>
+                        <div className="materiales__grilla">
                             <label className="campo campo--ancho materiales__archivo">
                                 <span>Archivo (PDF o Word para que la IA pueda leerlo)</span>
                                 <input ref={entradaRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivo(e.target.files && e.target.files[0])}/>
@@ -20137,7 +20218,9 @@ Responde SOLO con este JSON válido:
                                     <input ref={entradaPieRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" onChange={e => setArchivoPie(e.target.files && e.target.files[0])}/>
                                 )}
                             </fieldset>
+                            <label className="campo campo--ancho"><span>Comentario para quien revisa <em>(opcional)</em></span><input value={form.nota} onChange={e => setForm({ ...form, nota: e.target.value })} placeholder="Ej.: es la prueba de cierre de la unidad"/></label>
                         </div>
+                        </PasoSubir>
                         {error && <p className="text-sm text-red-700 mt-2" role="alert">{error}</p>}
                         <div className="mt-4 flex items-center gap-3 flex-wrap">
                             <button type="submit" className="boton-primario" disabled={avance !== null}>
