@@ -1731,6 +1731,36 @@ button:disabled { cursor: not-allowed; }
 .cola-imp__copias span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); font-weight: 700; }
 .cola-imp__acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 @media (prefers-reduced-motion: reduce) { .chip-opcion { transition: none; } }
+/* ===== v17: retroalimentación ordenada, «Agregado», seguimiento ===== */
+.texto-retro { display: grid; gap: 6px; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink); }
+.texto-retro p { margin: 0; }
+.texto-retro__titulo { font-weight: 800; color: var(--color-ink); margin-top: 4px !important; }
+.texto-retro ol { margin: 2px 0 0; padding-left: 0; list-style: none; counter-reset: retro; display: grid; gap: 5px; }
+.texto-retro li { counter-increment: retro; position: relative; padding-left: 28px; }
+.texto-retro li::before { content: counter(retro); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: var(--a-100); color: var(--a-900, var(--color-ink)); font: 800 11px/20px var(--font-body); text-align: center; }
+.cambios-pedidos .texto-retro { margin-top: 6px; }
+.retro-aprobado { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--g-50); border: 1px solid var(--g-200); font-size: var(--text-sm); color: var(--g-800); }
+.retro-aprobado .texto-retro { margin-top: 4px; color: var(--color-ink); }
+.tarjeta-material__contenidos { margin: 0 0 12px; font-size: var(--text-xs); color: var(--color-ink-2); line-height: 1.5; }
+
+.informe-ia__acciones button.boton-agregado { background: var(--g-600, #1f8a5b); border-color: var(--g-600, #1f8a5b); color: #fff; }
+.informe-ia__acciones button.boton-agregado:hover { background: var(--g-700); border-color: var(--g-700); color: #fff; }
+.item-ia[data-agregado="si"], .seguimiento-ia__item[data-agregado="si"] { box-shadow: inset 0 0 0 2px var(--g-500, var(--g-600)); background: color-mix(in oklch, var(--g-50) 75%, var(--color-sheet)); }
+
+.informe-ia__igual { display: flex; gap: 6px; align-items: center; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--i-50); border: 1px solid var(--i-200); font-size: var(--text-sm); color: var(--color-ink); }
+.seguimiento-ia { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--a-50); border: 1px solid var(--a-200); }
+.seguimiento-ia h5 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-weight: 800; color: var(--color-ink); }
+.seguimiento-ia h5 b { margin-left: auto; font-size: var(--text-xs); padding: 4px 9px; border-radius: 999px; background: var(--color-sheet); }
+.seguimiento-ia__item { display: flex; gap: 10px; align-items: flex-start; background: var(--color-sheet); border-radius: 10px; padding: 10px 12px; font-size: var(--text-sm); line-height: 1.45; }
+.seguimiento-ia__item p { margin: 3px 0 0; color: var(--color-ink-2); }
+.seguimiento-ia__item q { display: block; margin-top: 5px; padding-left: 10px; border-left: 3px solid var(--color-rule); color: var(--color-muted); font-style: italic; }
+.seguimiento-ia__estado { flex: none; font: 800 10.5px/1 var(--font-body); text-transform: uppercase; letter-spacing: .04em; padding: 5px 8px; border-radius: 999px; }
+.seguimiento-ia__item[data-estado="resuelta"] .seguimiento-ia__estado { background: var(--g-100); color: var(--g-800); }
+.seguimiento-ia__item[data-estado="parcial"] .seguimiento-ia__estado { background: var(--w-100); color: var(--w-900); }
+.seguimiento-ia__item[data-estado="pendiente"] .seguimiento-ia__estado { background: var(--r-100); color: var(--r-800); }
+.obs-previas { border-radius: 12px; border: 1px solid var(--w-200); background: var(--w-50); padding: 10px 12px; margin: 10px 0; font-size: var(--text-sm); }
+.obs-previas summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 800; color: var(--w-900); }
+.obs-previas .texto-retro { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -17612,7 +17642,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 16</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 17</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18119,6 +18149,12 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const seguidas = c.every((x, i) => i === 0 || x === c[i - 1] + 1);
         return seguidas && c.length > 2 ? `Clases ${c[0]} a ${c[c.length - 1]}` : `Clases ${c.slice(0, -1).join(', ')} y ${c[c.length - 1]}`;
     };
+    /** OA a los que está vinculado el material (de las clases marcadas o, si no marcó clases, de la unidad). */
+    const oaDeMaterial = (m) => {
+        if ((m.oaClases || []).length) return m.oaClases;
+        if ((m.clasesDetalle || []).length || !m.objetivos) return [];
+        return String(m.objetivos).split('\n').map(l => l.replace(/^[•\-–*]\s*/, '').trim()).filter(Boolean);
+    };
     const unidadYClases = (m) => `Unidad ${m.unidad}${textoClases(m) ? ' · ' + textoClases(m) : ''}`;
     const LIMITE_TEXTO_MATERIAL = 25000;
     const EstadoMaterial = ({ estado }) => {
@@ -18164,6 +18200,60 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         } catch (e) { console.warn('No se pudo leer el texto del archivo', e); }
         return '';
     };
+    /** Huella del texto (sin mayúsculas ni espacios extra): dos archivos con el mismo contenido tienen la misma huella. */
+    const huellaTexto = (t) => {
+        const s = String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        if (!s) return '';
+        let h = 0x811c9dc5;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return h.toString(36) + '-' + s.length;
+    };
+    /**
+     * Ordena un texto de retroalimentación en bloques: títulos («Ajustes que le pedimos:») y listas
+     * (líneas con 1., •, - o varios « • » seguidos en una misma línea).
+     */
+    const bloquesRetro = (texto) => {
+        const esItem = (l) => /^(\d+[.)]|[•\-–*])\s+/.test(l);
+        const sinMarca = (l) => l.replace(/^(\d+[.)]|[•\-–*])\s+/, '').trim();
+        const bloques = [];
+        String(texto || '').replace(/\r/g, '').split(/\n\s*\n/).forEach(parte => {
+            let actual = null;
+            const lineas = [];
+            parte.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+                // «Título: • a • b • c» (o «• a • b») en una sola línea → título + lista
+                const trozos = l.split(/\s+•\s+/);
+                if (trozos.length > 1) {
+                    if (trozos[0].replace(/^•\s*/, '').trim()) lineas.push(trozos[0]);
+                    trozos.slice(1).forEach(x => lineas.push('• ' + x));
+                } else lineas.push(l);
+            });
+            lineas.forEach(l => {
+                if (esItem(l)) {
+                    if (!actual || actual.tipo !== 'lista') { actual = { tipo: 'lista', titulo: '', items: [] }; bloques.push(actual); }
+                    actual.items.push(sinMarca(l));
+                } else if (/:$/.test(l) && l.length < 90) {
+                    actual = { tipo: 'lista', titulo: l, items: [] }; bloques.push(actual);
+                } else {
+                    actual = { tipo: 'parrafo', texto: l }; bloques.push(actual);
+                }
+            });
+        });
+        // Quita ítems repetidos dentro de cada lista y títulos sin ítems pasan a párrafo
+        return bloques.map(b => b.tipo === 'lista'
+            ? (b.items.length ? { ...b, items: [...new Set(b.items)] } : { tipo: 'parrafo', texto: b.titulo, titulo: true })
+            : b);
+    };
+    /** La retroalimentación en pantalla, ordenada en títulos y listas. */
+    const TextoRetro = ({ texto, className = '' }) => (
+        <div className={`texto-retro ${className}`}>
+            {bloquesRetro(texto).map((b, i) => b.tipo === 'lista' ? (
+                <div key={i} className="texto-retro__bloque">
+                    {b.titulo && <p className="texto-retro__titulo">{b.titulo}</p>}
+                    <ol>{b.items.map((x, j) => <li key={j}>{x}</li>)}</ol>
+                </div>
+            ) : <p key={i} className={b.titulo ? 'texto-retro__titulo' : ''}>{b.texto}</p>)}
+        </div>
+    );
     const limpiarTextoMaterial = (t) => String(t || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, LIMITE_TEXTO_MATERIAL);
     const limpiarNombre = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
@@ -18183,7 +18273,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         return {
             n: numero, fecha: new Date().toISOString(),
             archivo: { fileId: r.fileId, url: r.url, nombre: r.nombre || nombreArchivo, nombreOriginal: file.name, tipoMime: file.type || '', tamano: file.size },
-            texto: limpiarTextoMaterial(texto)
+            texto: limpiarTextoMaterial(texto), huella: huellaTexto(texto)
         };
     };
 
@@ -18309,6 +18399,14 @@ Si el material no es un instrumento de evaluación (guía, presentación), eval�
 
 COHERENCIA CON LO PLANIFICADO: el docente declara las clases, contenidos y objetivos que aborda el material. Compara el documento con esa declaración (triangulación): ¿lo que pide o evalúa el material corresponde a esos contenidos y objetivos? Indica qué contenidos declarados sí aparecen, cuáles no aparecen y qué pide el material que no está en lo declarado. Si no hay declaración, usa "sin_datos".
 
+VERSIÓN CORREGIDA: si el mensaje incluye "OBSERVACIONES ANTERIORES", el docente ya recibió retroalimentación y subió una corrección. Entonces:
+- En "seguimiento" pon una entrada por cada observación anterior, con "estado": "resuelta", "parcial" o "pendiente", un "comentario" breve de qué cambió y una "evidencia" (cita textual del documento nuevo; vacía si no hay).
+- En "debilidades" incluye SOLO las observaciones anteriores que siguen parciales o pendientes. No agregues observaciones nuevas, salvo un error grave (por ejemplo, una respuesta incorrecta en la pauta).
+- El "resumen" debe decir cuántas observaciones se resolvieron.
+Si no hay observaciones anteriores, deja "seguimiento" vacío.
+
+PUNTAJE ESTABLE: puntúa cada criterio en múltiplos de 5, siempre con la misma vara y basado solo en evidencia del documento, de modo que el mismo documento reciba siempre el mismo puntaje.
+
 Reglas: cada "evidencia" y cada "antes" debe ser una cita TEXTUAL y EXACTA del documento, de 4 a 12 palabras, copiada tal cual (sin parafrasear), para poder ubicarla en el texto. Dentro de los textos usa comillas simples ('así'), nunca comillas dobles. Sé específico: nombra la pregunta, ítem o sección. Máximo 4 fortalezas, 5 debilidades y 4 reescrituras.
 
 Responde SOLO con este JSON válido:
@@ -18318,6 +18416,7 @@ Responde SOLO con este JSON válido:
 "debilidades":[{"titulo":"","detalle":"","impacto":"","comoMejorar":"","ejemplo":"","evidencia":"cita textual"}],
 "reescrituras":[{"id":"","antes":"cita textual","despues":""}],
 "coherencia":{"nivel":"alta|media|baja|sin_datos","comentario":"","abordados":["contenido declarado que sí aparece"],"noAbordados":["contenido declarado que no aparece"],"fueraDePlan":["lo que pide el material y no está declarado"]},
+"seguimiento":[{"observacion":"","estado":"resuelta|parcial|pendiente","comentario":"","evidencia":""}],
 "reglasOro":["5 reglas breves"],"instrumentoSugerido":"","proximosPasos":["pasos concretos"]}`;
 
     /** Esquema para Gemini: lo obliga a responder con un JSON bien formado. */
@@ -18331,6 +18430,7 @@ Responde SOLO con este JSON válido:
             debilidades: { type: 'ARRAY', items: obj({ titulo: S, detalle: S, impacto: S, comoMejorar: S, ejemplo: S, evidencia: S }, ['titulo', 'detalle', 'comoMejorar', 'evidencia']) },
             reescrituras: { type: 'ARRAY', items: obj({ id: S, antes: S, despues: S }) },
             coherencia: obj({ nivel: S, comentario: S, abordados: L, noAbordados: L, fueraDePlan: L }),
+            seguimiento: { type: 'ARRAY', items: obj({ observacion: S, estado: S, comentario: S, evidencia: S }, ['observacion', 'estado', 'comentario']) },
             reglasOro: L, instrumentoSugerido: S, proximosPasos: L
         }, ['puntajeGlobal', 'resumen', 'criterios', 'fortalezas', 'debilidades', 'reescrituras', 'coherencia', 'proximosPasos']);
     })();
@@ -18401,50 +18501,87 @@ Responde SOLO con este JSON válido:
         const lista = (v) => Array.isArray(v) ? v : (v ? [String(v)] : []);
         const co = ia.coherencia && typeof ia.coherencia === 'object' ? ia.coherencia : null;
         const coherencia = co ? { nivel: ['alta', 'media', 'baja', 'sin_datos'].includes(co.nivel) ? co.nivel : 'sin_datos', comentario: co.comentario || '', abordados: lista(co.abordados), noAbordados: lista(co.noAbordados), fueraDePlan: lista(co.fueraDePlan) } : null;
-        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia };
+        const seguimiento = lista(ia.seguimiento).filter(x => x && typeof x === 'object' && x.observacion)
+            .map(x => ({ observacion: String(x.observacion), estado: ['resuelta', 'parcial', 'pendiente'].includes(x.estado) ? x.estado : 'pendiente', comentario: x.comentario || '', evidencia: x.evidencia || '' }));
+        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia, seguimiento };
+    };
+    /** Observaciones que se pidieron en la última revisión con cambios de una versión anterior (para el seguimiento). */
+    const observacionesPrevias = (m, nVersion) => {
+        const r = (m.revisiones || []).filter(x => x.decision === 'cambios' && x.version < nVersion && String(x.comentario || '').trim()).pop();
+        return r ? { texto: r.comentario.trim(), version: r.version, porNombre: r.porNombre, fecha: r.fecha } : null;
+    };
+    /** Busca un análisis ya hecho de un documento idéntico (misma huella), para no cambiar el puntaje. */
+    const analisisPrevioIgual = (materiales, huella, excluir) => {
+        if (!huella) return null;
+        for (const m of materiales || []) for (const v of m.versiones || []) {
+            if (v.ia && (v.huella === huella || v.ia.huella === huella) && !(m.id === excluir.id && v.n === excluir.n)) return { ia: v.ia, material: m, version: v.n };
+        }
+        return null;
     };
     /** Lo que el docente declaró al subir el material (clases, contenidos y objetivos), para triangular. */
     const declaracionMaterial = (m) => [
         textoClases(m) ? `Clases que aborda: ${textoClases(m)}` : 'Clases que aborda: toda la unidad',
         (m.clasesDetalle || []).length ? 'Detalle de las clases planificadas:\n' + m.clasesDetalle.map(c => `- Clase ${c.n}: ${[c.objetivo && 'Objetivo: ' + c.objetivo, c.contenido && 'Contenido: ' + c.contenido, c.oa && 'OA: ' + c.oa].filter(Boolean).join(' | ')}`).join('\n') : '',
+        (m.oaClases || []).length ? `OA vinculados: ${m.oaClases.join(' | ')}` : '',
         m.contenidos ? `Contenidos declarados por el docente:\n${m.contenidos}` : '',
-        m.objetivos ? `Objetivos declarados:\n${m.objetivos}` : ''
+        // Si marcó clases, los objetivos ya van en el detalle de cada clase; si no, los de la unidad
+        m.objetivos && !(m.clasesDetalle || []).length ? `Objetivos de la unidad:\n${m.objetivos}` : ''
     ].filter(Boolean).join('\n');
-    const analizarMaterialIA = async (m, texto) => {
+    const analizarMaterialIA = async (m, texto, previas) => {
         const usuario = [
             `Asignatura: ${m.asignaturaNombre}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo}`,
             `Unidad: ${m.unidad}${m.unidadNombre ? ' (' + m.unidadNombre + ')' : ''}`, `Título: ${m.titulo}`, m.nota ? `Comentario del docente: ${m.nota}` : '',
             '', 'LO QUE EL DOCENTE DECLARA (para revisar la coherencia):', declaracionMaterial(m) || 'Sin declaración (sin_datos).',
+            ...(previas ? ['', `OBSERVACIONES ANTERIORES (se pidieron en la versión ${previas.version}; revise si se corrigieron):`, previas.texto] : []),
             '', 'DOCUMENTO:', texto
         ].filter(x => x !== null).join('\n');
         // Si la respuesta llega con el JSON roto, se pide una vez más antes de avisar
         let ultimoError = null;
         for (let intento = 0; intento < 2; intento++) {
             const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_IA, usuario, esquema: ESQUEMA_IA });
-            try { return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString() }; }
+            try { return { ...completarAnalisis(leerJSONIA(r.texto)), proveedor: r.proveedor, modelo: r.modelo, fecha: new Date().toISOString(), huella: huellaTexto(texto), conSeguimiento: !!previas }; }
             catch (e) { ultimoError = e; if (!e.formato) throw e; }
         }
         throw new Error('La IA respondió dos veces con un formato incompleto. Espere un momento y pulse «Analizar con IA» otra vez.');
     };
     /** Arma un borrador de retroalimentación con lo que propone la IA (el revisor lo ajusta). */
-    const borradorDesdeIA = (ia) => [
+    const ESTADOS_SEGUIMIENTO = { resuelta: 'Resuelta', parcial: 'Parcialmente', pendiente: 'Pendiente' };
+    const textoFortalezaIA = (f) => `${f.titulo}${f.detalle ? ' — ' + f.detalle : ''}`;
+    const textoDebilidadIA = (d) => `${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}${d.ejemplo ? ' Por ejemplo: ' + d.ejemplo : ''}`;
+    const textoCoherenciaIA = (c) => c ? `Coherencia con lo planificado (${c.nivel}): ${c.comentario}${c.noAbordados.length ? ' No aparecen: ' + c.noAbordados.join('; ') + '.' : ''}${c.fueraDePlan.length ? ' Pide además: ' + c.fueraDePlan.join('; ') + '.' : ''}` : '';
+    const textoSeguimiento = (s) => `${s.observacion}${s.comentario ? ' — ' + s.comentario : ''}`;
+    const borradorDesdeIA = (ia) => (ia.seguimiento || []).length ? [
+        // Versión corregida: la retroalimentación se centra solo en las observaciones anteriores
         ia.resumen,
-        ia.coherencia && ia.coherencia.nivel !== 'sin_datos' ? `Coherencia con lo planificado (${ia.coherencia.nivel}): ${ia.coherencia.comentario}${ia.coherencia.noAbordados.length ? '\nContenidos declarados que no aparecen: ' + ia.coherencia.noAbordados.join('; ') + '.' : ''}${ia.coherencia.fueraDePlan.length ? '\nEl material pide además: ' + ia.coherencia.fueraDePlan.join('; ') + '.' : ''}` : '',
-        ia.fortalezas.length ? 'Lo que está bien logrado:\n' + ia.fortalezas.map((f, i) => `${i + 1}. ${f.titulo}${f.detalle ? ': ' + f.detalle : ''}`).join('\n') : '',
-        ia.debilidades.length ? 'Ajustes que le pedimos:\n' + ia.debilidades.map((d, i) => `${i + 1}. ${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}`).join('\n') : '',
+        ia.seguimiento.filter(s => s.estado === 'resuelta').length ? 'Observaciones resueltas:\n' + ia.seguimiento.filter(s => s.estado === 'resuelta').map((s, i) => `${i + 1}. ${textoSeguimiento(s)}`).join('\n') : '',
+        ia.seguimiento.filter(s => s.estado !== 'resuelta').length ? 'Aún falta ajustar:\n' + ia.seguimiento.filter(s => s.estado !== 'resuelta').map((s, i) => `${i + 1}. ${textoSeguimiento(s)}${s.estado === 'parcial' ? ' (avance parcial)' : ''}`).join('\n') : 'Se resolvieron todas las observaciones. ¡Gracias por el trabajo!'
+    ].filter(Boolean).join('\n\n') : [
+        ia.resumen,
+        ia.coherencia && ia.coherencia.nivel !== 'sin_datos' ? textoCoherenciaIA(ia.coherencia) : '',
+        ia.fortalezas.length ? 'Lo que está bien logrado:\n' + ia.fortalezas.map((f, i) => `${i + 1}. ${textoFortalezaIA(f)}`).join('\n') : '',
+        ia.debilidades.length ? 'Ajustes que le pedimos:\n' + ia.debilidades.map((d, i) => `${i + 1}. ${textoDebilidadIA(d)}`).join('\n') : '',
         ia.proximosPasos.length ? 'Próximos pasos:\n' + ia.proximosPasos.map((p, i) => `${i + 1}. ${p}`).join('\n') : ''
     ].filter(Boolean).join('\n\n');
 
     /** Informe visual de la IA. onVer ubica la marca en el documento; onAgregar suma el punto a la retroalimentación. */
-    const InformeIA = ({ ia, onVer, onAgregar, compacto = false }) => {
+    const InformeIA = ({ ia, onVer, onAgregar, comentario = '', compacto = false }) => {
         const nivel = nivelIA(ia.puntajeGlobal);
         const marcas = new Set((ia.__ubicadas || []));
+        // Un punto está «agregado» mientras su texto siga en la retroalimentación
+        const agregado = (texto) => !!texto && String(comentario).includes(texto);
+        const BotonAgregar = ({ texto }) => onAgregar ? (
+            agregado(texto)
+                ? <button type="button" className="boton-agregado" onClick={() => onAgregar(texto)} title="Pulse para quitarlo de la retroalimentación"><LucideIcon iconName="CheckCircle2" size={13}/> Agregado a la retroalimentación</button>
+                : <button type="button" onClick={() => onAgregar(texto)}><LucideIcon iconName="Plus" size={13}/> Agregar a la retroalimentación</button>
+        ) : null;
         const BotonesItem = ({ id, texto }) => (
             <span className="informe-ia__acciones">
                 {onVer && marcas.has(id) && <button type="button" onClick={() => onVer(id)}><LucideIcon iconName="Crosshair" size={13}/> Ver en el documento</button>}
-                {onAgregar && <button type="button" onClick={() => onAgregar(texto)}><LucideIcon iconName="Plus" size={13}/> Agregar a la retroalimentación</button>}
+                <BotonAgregar texto={texto}/>
             </span>
         );
+        const textoCoherencia = textoCoherenciaIA(ia.coherencia);
+        const textoDebilidad = textoDebilidadIA;
         return (
             <div className="informe-ia">
                 <div className="informe-ia__cabeza">
@@ -18457,6 +18594,23 @@ Responde SOLO con este JSON válido:
                         <p className="informe-ia__resumen">{ia.resumen}</p>
                     </div>
                 </div>
+                {ia.igualA && <p className="informe-ia__igual"><LucideIcon iconName="Copy" size={15}/> {ia.igualA}</p>}
+                {(ia.seguimiento || []).length > 0 && (
+                    <div className="seguimiento-ia">
+                        <h5><LucideIcon iconName="ListTodo" size={16}/> Seguimiento de las observaciones anteriores <b>{ia.seguimiento.filter(s => s.estado === 'resuelta').length} de {ia.seguimiento.length} resueltas</b></h5>
+                        {ia.seguimiento.map((s, i) => (
+                            <div key={i} className="seguimiento-ia__item" data-estado={s.estado} data-agregado={agregado(textoSeguimiento(s)) ? 'si' : undefined}>
+                                <span className="seguimiento-ia__estado">{ESTADOS_SEGUIMIENTO[s.estado]}</span>
+                                <div className="min-w-0">
+                                    <strong>{s.observacion}</strong>
+                                    {s.comentario && <p>{s.comentario}</p>}
+                                    {s.evidencia && <q>{s.evidencia}</q>}
+                                    <span className="informe-ia__acciones"><BotonAgregar texto={textoSeguimiento(s)}/></span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
                 {ia.coherencia && ia.coherencia.nivel !== 'sin_datos' && (
                     <div className="coherencia-ia" data-nivel={ia.coherencia.nivel}>
                         <h5><LucideIcon iconName="GitCompareArrows" size={16}/> Coherencia con lo planificado: <b>{({ alta: 'alta', media: 'media', baja: 'baja' })[ia.coherencia.nivel]}</b></h5>
@@ -18466,7 +18620,7 @@ Responde SOLO con este JSON válido:
                             {ia.coherencia.noAbordados.length > 0 && <div data-tipo="no"><span>Declarado, pero no aparece</span><ul>{ia.coherencia.noAbordados.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
                             {ia.coherencia.fueraDePlan.length > 0 && <div data-tipo="fuera"><span>Pide algo no declarado</span><ul>{ia.coherencia.fueraDePlan.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
                         </div>
-                        {onAgregar && <span className="informe-ia__acciones"><button type="button" onClick={() => onAgregar(`Coherencia con lo planificado (${ia.coherencia.nivel}): ${ia.coherencia.comentario}${ia.coherencia.noAbordados.length ? ' No aparecen: ' + ia.coherencia.noAbordados.join('; ') + '.' : ''}${ia.coherencia.fueraDePlan.length ? ' Pide además: ' + ia.coherencia.fueraDePlan.join('; ') + '.' : ''}`)}><LucideIcon iconName="Plus" size={13}/> Agregar a la retroalimentación</button></span>}
+                        {onAgregar && <span className="informe-ia__acciones"><BotonAgregar texto={textoCoherencia}/></span>}
                     </div>
                 )}
                 <div className="informe-ia__criterios">
@@ -18485,11 +18639,11 @@ Responde SOLO con este JSON válido:
                     <div className="informe-ia__bloque" data-tipo="fortaleza">
                         <h5><LucideIcon iconName="ThumbsUp" size={16}/> Fortalezas</h5>
                         {ia.fortalezas.map((f, i) => (
-                            <div key={i} className="item-ia">
+                            <div key={i} className="item-ia" data-agregado={agregado(textoFortalezaIA(f)) ? 'si' : undefined}>
                                 <strong><span className="item-ia__n">F{i + 1}</span> {f.titulo}</strong>
                                 {f.detalle && <p>{f.detalle}</p>}
                                 {f.evidencia && <q>{f.evidencia}</q>}
-                                <BotonesItem id={`f${i}`} texto={`Fortaleza: ${f.titulo}${f.detalle ? ' — ' + f.detalle : ''}`}/>
+                                <BotonesItem id={`f${i}`} texto={textoFortalezaIA(f)}/>
                             </div>
                         ))}
                     </div>
@@ -18498,14 +18652,14 @@ Responde SOLO con este JSON válido:
                     <div className="informe-ia__bloque" data-tipo="mejora">
                         <h5><LucideIcon iconName="Wrench" size={16}/> Aspectos a mejorar</h5>
                         {ia.debilidades.map((d, i) => (
-                            <div key={i} className="item-ia">
+                            <div key={i} className="item-ia" data-agregado={agregado(textoDebilidad(d)) ? 'si' : undefined}>
                                 <strong><span className="item-ia__n">M{i + 1}</span> {d.titulo}</strong>
                                 {d.detalle && <p>{d.detalle}</p>}
                                 {d.impacto && <p className="item-ia__impacto"><b>Por qué importa:</b> {d.impacto}</p>}
                                 {d.comoMejorar && <p className="item-ia__como"><b>Cómo mejorarlo:</b> {d.comoMejorar}</p>}
                                 {d.ejemplo && <p className="item-ia__ejemplo"><b>Ejemplo:</b> {d.ejemplo}</p>}
                                 {d.evidencia && <q>{d.evidencia}</q>}
-                                <BotonesItem id={`d${i}`} texto={`${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}${d.ejemplo ? ' Por ejemplo: ' + d.ejemplo : ''}`}/>
+                                <BotonesItem id={`d${i}`} texto={textoDebilidad(d)}/>
                             </div>
                         ))}
                     </div>
@@ -18514,7 +18668,7 @@ Responde SOLO con este JSON válido:
                     <div className="informe-ia__bloque" data-tipo="reescritura">
                         <h5><LucideIcon iconName="PenLine" size={16}/> Reescrituras sugeridas</h5>
                         {ia.reescrituras.map((r, i) => (
-                            <div key={i} className="item-ia reescritura-ia">
+                            <div key={i} className="item-ia reescritura-ia" data-agregado={agregado(`Reescriba «${r.antes}» así: «${r.despues}»`) ? 'si' : undefined}>
                                 <span className="item-ia__n">R{i + 1}</span>
                                 <div className="reescritura-ia__par">
                                     <div><small>Antes</small><p>{r.antes}</p></div>
@@ -18543,45 +18697,60 @@ Responde SOLO con este JSON válido:
     };
 
     // ---------- Correo atractivo con la retroalimentación ----------
+    /** Retroalimentación para el correo: títulos en negrita y cada punto en su propia línea numerada. */
+    const retroCorreoHtml = (texto) => bloquesRetro(texto).map(b => b.tipo === 'lista'
+        ? (b.titulo ? `<p style="margin:14px 0 8px;font-size:15px;font-weight:800;color:#0f1f4b;">${enlazar(b.titulo)}</p>` : '')
+          + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">${b.items.map((x, i) => `<tr><td style="vertical-align:top;width:30px;padding:0 0 10px;"><div style="width:24px;height:24px;border-radius:50%;background:#e8eefc;color:#1d4ed8;font-size:12px;font-weight:800;line-height:24px;text-align:center;">${i + 1}</div></td><td style="padding:2px 0 10px 6px;font-size:14px;line-height:21px;color:#1f2a44;">${enlazar(x)}</td></tr>`).join('')}</table>`
+        : `<p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#1f2a44;${b.titulo ? 'font-weight:800;color:#0f1f4b;' : ''}">${enlazar(b.texto)}</p>`).join('');
     const correoMaterialHtml = ({ material, decision, comentario, ia, revisor, enlace }) => {
         const aprobado = decision === 'aprobado';
         const nivel = ia ? nivelIA(ia.puntajeGlobal) : null;
-        const fila = (k, v) => v ? `<tr><td style="padding:4px 12px 4px 0;color:#5b6784;font-size:13px;white-space:nowrap;">${k}</td><td style="padding:4px 0;font-size:14px;color:#1f2a44;font-weight:600;">${escaparHtml(v)}</td></tr>` : '';
-        const lista = (items, color, fondo, borde) => items.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px;background:${fondo};border:1px solid ${borde};border-radius:10px;"><tr><td style="padding:12px 14px;font-size:14px;line-height:21px;color:${color};">${x}</td></tr></table>`).join('');
+        const fila = (k, v) => v ? `<tr><td style="padding:3px 14px 3px 0;color:#5b6784;font-size:13px;white-space:nowrap;vertical-align:top;">${k}</td><td style="padding:3px 0;font-size:13px;color:#1f2a44;font-weight:600;">${escaparHtml(v)}</td></tr>` : '';
+        const nombre = escaparHtml(String(material.docenteNombre || '').split(' ')[0]);
+        const seg = ia && (ia.seguimiento || []).length ? ia.seguimiento : null;
+        const resueltas = seg ? seg.filter(s => s.estado === 'resuelta').length : 0;
+        const estadoImpresion = !material.requiereCopias ? '' : material.impresion ? 'Ya se envió al centro de copiado. Le avisaremos cuando esté listo para retiro.' : (material.requiereAutorizacion && !material.autorizacion ? 'Por ser un pedido urgente, acérquese a UTP para la autorización de la impresión.' : 'Pronto se enviará al centro de copiado.');
+        const pasos = aprobado
+            ? [estadoImpresion || 'No necesita hacer nada más.']
+            : ['Lea los ajustes de abajo.', 'Corrija el documento.', 'En la plataforma, entre a «Mis materiales» y pulse «Subir versión corregida».'];
+        const titulo = aprobado ? 'Su material fue aprobado' : 'Su material necesita ajustes';
+        const caja = (contenido, fondo, borde) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${fondo};border:1px solid ${borde};border-radius:12px;"><tr><td style="padding:16px 18px;">${contenido}</td></tr></table>`;
+        const tituloSeccion = (t, color) => `<div style="font-size:16px;font-weight:800;color:${color || '#0f1f4b'};margin:0 0 10px;">${t}</div>`;
         const bloqueIA = ia ? `
-  <tr><td style="padding:0 28px 8px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5fa;border-radius:12px;"><tr>
-      <td style="padding:16px 18px;width:90px;" align="center"><div style="width:76px;height:76px;border-radius:50%;background:${nivel.color};color:#fff;font-size:26px;font-weight:800;line-height:76px;text-align:center;">${ia.puntajeGlobal}</div></td>
-      <td style="padding:16px 18px 16px 0;font-size:14px;line-height:21px;color:#1f2a44;"><div style="font-size:16px;font-weight:800;color:${nivel.color};">${nivel.texto}</div>${escaparHtml(ia.resumen || '')}</td>
+  <tr><td style="padding:0 28px 16px;">${caja(`${tituloSeccion('Análisis de apoyo (criterios de evaluación auténtica)')}<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td style="width:70px;vertical-align:top;"><div style="width:60px;height:60px;border-radius:50%;background:${nivel.color};color:#fff;font-size:22px;font-weight:800;line-height:60px;text-align:center;">${ia.puntajeGlobal}</div></td>
+      <td style="padding-left:12px;font-size:14px;line-height:21px;color:#1f2a44;vertical-align:top;"><div style="font-size:15px;font-weight:800;color:${nivel.color};">${nivel.texto} · ${ia.puntajeGlobal} de 100</div>${escaparHtml(ia.resumen || '')}${seg ? `<div style="margin-top:6px;font-weight:700;">Observaciones anteriores resueltas: ${resueltas} de ${seg.length}</div>` : ''}</td>
     </tr></table>
-  </td></tr>
-  ${ia.fortalezas.length ? `<tr><td style="padding:10px 28px 0;"><div style="font-size:15px;font-weight:800;color:#1F8A5B;margin:0 0 8px;">&#10004; Fortalezas</div>${lista(ia.fortalezas.map(f => `<b>${escaparHtml(f.titulo)}</b><br>${escaparHtml(f.detalle || '')}`), '#14532d', '#ecfdf3', '#b7ebcd')}</td></tr>` : ''}
-  ${ia.debilidades.length ? `<tr><td style="padding:10px 28px 0;"><div style="font-size:15px;font-weight:800;color:#D98324;margin:0 0 8px;">&#9998; Aspectos a mejorar</div>${lista(ia.debilidades.map(d => `<b>${escaparHtml(d.titulo)}</b><br>${escaparHtml(d.detalle || '')}${d.comoMejorar ? `<br><span style="color:#7c4a03;"><b>Cómo mejorarlo:</b> ${escaparHtml(d.comoMejorar)}</span>` : ''}${d.ejemplo ? `<br><i>Ejemplo: ${escaparHtml(d.ejemplo)}</i>` : ''}`), '#5a3a07', '#fff7ed', '#fbd38d')}</td></tr>` : ''}
-  ${ia.reescrituras.length ? `<tr><td style="padding:10px 28px 0;"><div style="font-size:15px;font-weight:800;color:#16255A;margin:0 0 8px;">&#8635; Antes y después</div>${lista(ia.reescrituras.map(r => `<span style="color:#9b1c1c;text-decoration:line-through;">${escaparHtml(r.antes)}</span><br><span style="color:#14532d;font-weight:600;">${escaparHtml(r.despues)}</span>`), '#1f2a44', '#ffffff', '#d7deea')}</td></tr>` : ''}` : '';
-        const titulo = aprobado ? 'Su material fue aprobado' : 'Su material necesita algunos ajustes';
+    ${ia.reescrituras.length && !seg ? `<div style="font-size:14px;font-weight:800;color:#0f1f4b;margin:14px 0 8px;">Ejemplos de cómo reescribir</div>${ia.reescrituras.map(r => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;background:#ffffff;border:1px solid #d7deea;border-radius:10px;"><tr><td style="padding:10px 12px;font-size:13px;line-height:20px;"><span style="color:#5b6784;">Antes:</span> <span style="color:#9b1c1c;">${escaparHtml(r.antes)}</span><br><span style="color:#5b6784;">Mejor así:</span> <span style="color:#14532d;font-weight:600;">${escaparHtml(r.despues)}</span></td></tr></table>`).join('')}` : ''}`, '#f6f8fc', '#e3e8f2')}</td></tr>` : '';
         return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escaparHtml(titulo)}</title></head>
 <body style="margin:0;padding:0;background:#eef2f8;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f8;padding:24px 12px;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
 <tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(15,31,75,0.12);">
   <tr><td style="height:6px;line-height:6px;font-size:0;background:linear-gradient(90deg,#1d4ed8 0 33%,#ffffff 33% 66%,#dc2626 66% 100%);background-color:#1d4ed8;">&nbsp;</td></tr>
-  <tr><td style="background:#0f1f4b;padding:22px 28px;">
+  <tr><td style="background:#0f1f4b;padding:20px 28px;">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-      <td style="background:#ffffff;border-radius:12px;padding:8px;"><img src="{{LOGO}}" alt="Colegio Marina de Chile" width="60" style="display:block;width:60px;height:auto;border:0;"></td>
+      <td style="background:#ffffff;border-radius:12px;padding:8px;"><img src="{{LOGO}}" alt="Colegio Marina de Chile" width="52" style="display:block;width:52px;height:auto;border:0;"></td>
       <td style="padding-left:16px;"><div style="font-size:18px;font-weight:700;color:#ffffff;">Colegio Marina de Chile</div><div style="font-size:13px;color:#bcd0ff;">Revisión de materiales · Unidad Técnico Pedagógica</div></td>
     </tr></table>
   </td></tr>
   <tr><td style="padding:22px 28px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${aprobado ? '#ecfdf3' : '#fff7ed'};border:2px solid ${aprobado ? '#1F8A5B' : '#D98324'};border-radius:12px;"><tr><td style="padding:14px 18px;font-size:18px;font-weight:800;color:${aprobado ? '#14532d' : '#7c4a03'};">${aprobado ? '&#9989;' : '&#9888;&#65039;'} ${escaparHtml(titulo)}</td></tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${aprobado ? '#ecfdf3' : '#fff7ed'};border:2px solid ${aprobado ? '#1F8A5B' : '#D98324'};border-radius:12px;"><tr><td style="padding:14px 18px;">
+      <div style="font-size:19px;font-weight:800;color:${aprobado ? '#14532d' : '#7c4a03'};">${aprobado ? '&#9989;' : '&#9888;&#65039;'} ${escaparHtml(titulo)}</div>
+      <div style="font-size:14px;color:#1f2a44;margin-top:4px;"><b>${escaparHtml(material.titulo)}</b> · ${escaparHtml(material.asignaturaNombre || '')} · ${escaparHtml(cursoDeMaterial(material))}</div>
+    </td></tr></table>
   </td></tr>
-  <tr><td style="padding:18px 28px 6px;font-size:15px;line-height:24px;color:#1f2a44;">
-    <p style="margin:0 0 12px;">Hola ${escaparHtml(String(material.docenteNombre || '').split(' ')[0])}:</p>
-    <p style="margin:0 0 12px;">${aprobado ? 'Revisamos su material y está aprobado. ¡Gracias por su trabajo!' : 'Revisamos su material y le pedimos algunos ajustes. En la plataforma puede ver los cambios marcados y subir la versión corregida en el mismo lugar (la versión anterior queda guardada).'}</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${fila('Material', material.titulo)}${fila('Tipo', material.tipo)}${fila('Asignatura', material.asignaturaNombre)}${fila('Curso', cursoDeMaterial(material))}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}${aprobado && material.requiereCopias ? fila('Impresión', material.impresion ? 'Enviado al centro de copiado. Le avisaremos cuando esté listo para retiro.' : (material.requiereAutorizacion && !material.autorizacion ? 'Pendiente: por ser urgente, acérquese a UTP para la autorización.' : 'Pronto se enviará al centro de copiado.')) : ''}${fila('Revisó', revisor)}</table>
+  <tr><td style="padding:18px 28px 8px;font-size:15px;line-height:24px;color:#1f2a44;">
+    <p style="margin:0 0 10px;">Hola ${nombre}:</p>
+    <p style="margin:0;">${aprobado ? 'Revisamos su material y está <b>aprobado</b>. ¡Gracias por su trabajo!' : seg ? `Revisamos la versión corregida. Resolvió <b>${resueltas} de ${seg.length}</b> observaciones; abajo está lo que aún falta.` : 'Revisamos su material y le pedimos algunos ajustes antes de aprobarlo.'}</p>
   </td></tr>
-  ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fc;border-left:4px solid #C9A227;border-radius:8px;"><tr><td style="padding:14px 18px;font-size:14px;line-height:22px;color:#1f2a44;"><div style="font-size:15px;font-weight:800;color:#16255A;margin:0 0 8px;">Retroalimentación</div>${parrafosCorreo(comentario)}</td></tr></table></td></tr>` : ''}
+  <tr><td style="padding:8px 28px 16px;">${caja(`${tituloSeccion(aprobado ? 'Qué sigue' : 'Qué debe hacer', aprobado ? '#14532d' : '#7c4a03')}${pasos.map((x, i) => `<div style="font-size:14px;line-height:22px;color:#1f2a44;margin:0 0 4px;">${pasos.length > 1 ? `<b>${i + 1}.</b> ` : ''}${escaparHtml(x)}</div>`).join('')}`, aprobado ? '#f3fbf6' : '#fffaf2', aprobado ? '#b7ebcd' : '#fbd38d')}</td></tr>
+  ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 16px;">${caja(`${tituloSeccion(`Retroalimentación de ${escaparHtml(revisor || 'UTP')}`)}${retroCorreoHtml(comentario)}`, '#ffffff', '#d7deea')}</td></tr>` : ''}
   ${bloqueIA}
-  ${enlace ? `<tr><td align="center" style="padding:18px 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:999px;">${aprobado ? 'Ver en la plataforma' : 'Ver los cambios y subir la corrección'}</a></td></tr>` : ''}
+  <tr><td style="padding:0 28px 8px;">
+    <div style="font-size:13px;font-weight:800;color:#5b6784;margin:0 0 4px;">Datos del material</div>
+    <table role="presentation" cellpadding="0" cellspacing="0">${fila('Tipo', material.tipo)}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}</table>
+  </td></tr>  ${enlace ? `<tr><td align="center" style="padding:18px 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:999px;">${aprobado ? 'Ver en la plataforma' : 'Ver los cambios y subir la corrección'}</a></td></tr>` : ''}
   <tr><td style="background:#f6f8fc;border-top:1px solid #e3e8f2;padding:16px 28px;font-size:12px;line-height:18px;color:#5b6784;">Mensaje enviado desde la Plataforma de Gestión Escolar del Colegio Marina de Chile.</td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -18609,7 +18778,7 @@ Responde SOLO con este JSON válido:
             return {
                 contenidos: unicos(base(plan && plan.contenidosBase)).map(x => '• ' + x).join('\n'),
                 objetivos: unicos(base(plan && plan.oaGlobal)).map(x => '• ' + x).join('\n'),
-                detalle: [], oa: [], origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
+                detalle: [], oa: unicos(base(plan && plan.oaGlobal)), origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
             };
         }
         const detalle = elegidas.map(({ n, s }) => ({ n, objetivo: limpio(s.objetivoClase), contenido: limpio(s.contenido), oa: limpio(s.oa), indicador: limpio(s.indicador), esEvaluacion: !!s.esEvaluacion }));
@@ -18672,6 +18841,8 @@ Responde SOLO con este JSON válido:
     const ContenidosMaterial = ({ form, setForm, sugerido }) => {
         const editado = form.contenidosEditados;
         const restaurar = () => setForm(f => ({ ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos, contenidosEditados: false }));
+        // Los objetivos ya no se editan: siempre siguen a las clases elegidas
+        useEffect(() => { if (form.objetivos !== sugerido.objetivos) setForm(f => ({ ...f, objetivos: sugerido.objetivos })); }, [sugerido.objetivos]);
         const origen = sugerido.origen === 'clases' ? `Tomado de la planificación de ${textoClases({ clases: form.clases })}` : sugerido.origen === 'unidad' ? 'Tomado de la planificación de la unidad completa' : 'Sin planificación: escríbalos usted';
         return (
             <div className="contenidos-mat">
@@ -18683,21 +18854,17 @@ Responde SOLO con este JSON válido:
                 {sugerido.oa.length > 0 && (
                     <div className="contenidos-mat__oa">{sugerido.oa.map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 70 ? o.slice(0, 69) + '…' : o}</span>)}</div>
                 )}
-                <div className="contenidos-mat__doble">
-                    <label className="campo"><span>Contenidos</span>
-                        <textarea rows={4} value={form.contenidos} onChange={e => setForm(f => ({ ...f, contenidos: e.target.value, contenidosEditados: true }))} placeholder="• Contenido 1&#10;• Contenido 2"/>
-                    </label>
-                    <label className="campo"><span>Objetivos</span>
-                        <textarea rows={4} value={form.objetivos} onChange={e => setForm(f => ({ ...f, objetivos: e.target.value, contenidosEditados: true }))} placeholder="Clase 3: …"/>
-                    </label>
-                </div>
-                <small className="contenidos-mat__ayuda">Puede corregirlos antes de enviar. Quien revisa los compara con el material para ver la coherencia.</small>
+                <label className="campo"><span>Contenidos</span>
+                    <textarea rows={3} value={form.contenidos} onChange={e => setForm(f => ({ ...f, contenidos: e.target.value, contenidosEditados: true }))} placeholder="• Contenido 1&#10;• Contenido 2"/>
+                </label>
+                <small className="contenidos-mat__ayuda">Puede corregirlos antes de enviar. Los objetivos de las clases marcadas se toman solos de su planificación para revisar la coherencia.</small>
             </div>
         );
     };
 
     // ---------- Fecha de uso, cursos, copias e impresión ----------
-    const OPCIONES_COPIA = ['Por un lado', 'Por ambos lados', 'Blanco y negro', 'A color', 'Corcheteado', 'Tamaño oficio'];
+    // Sin «Corcheteado»: no hay personal para corchetear
+    const OPCIONES_COPIA = ['Por un lado', 'Por ambos lados', 'Blanco y negro', 'A color', 'Tamaño oficio'];
     const OPCIONES_EXCLUYENTES = [['Por un lado', 'Por ambos lados'], ['Blanco y negro', 'A color']];
     const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     /** Días de calendario desde hoy hasta la fecha (negativo si ya pasó). */
@@ -18812,7 +18979,7 @@ Responde SOLO con este JSON válido:
                                         return <button type="button" key={o} className="chip-opcion chip-opcion--suave" aria-pressed={on} onClick={() => alternarOpcion(o)}>{on && <LucideIcon iconName="Check" size={13}/>}{o}</button>;
                                     })}
                                 </div>
-                                <input value={valor.indicacionesCopia} onChange={e => onChange({ indicacionesCopia: e.target.value })} placeholder="Otra indicación. Ej.: 5 copias de la adaptación PIE, corchetear arriba a la izquierda"/>
+                                <input value={valor.indicacionesCopia} onChange={e => onChange({ indicacionesCopia: e.target.value })} placeholder="Otra indicación. Ej.: 5 copias de la adaptación PIE"/>
                             </div>
                         </div>
                     )}
@@ -19146,10 +19313,10 @@ Responde SOLO con este JSON válido:
                     {m.estado === 'cambios' && rev && (
                         <div className="cambios-pedidos">
                             <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre} · {fechaHora(rev.fecha)}</div>
-                            <p className="whitespace-pre-line">{rev.comentario}</p>
+                            <TextoRetro texto={rev.comentario}/>
                         </div>
                     )}
-                    {m.estado === 'aprobado' && rev && rev.comentario && <p className="text-sm text-green-800 mt-2 whitespace-pre-line"><b>{rev.porNombre}:</b> {rev.comentario}</p>}
+                    {m.estado === 'aprobado' && rev && rev.comentario && <div className="retro-aprobado"><b>{rev.porNombre}:</b><TextoRetro texto={rev.comentario}/></div>}
                     {m.pie && m.pie.archivo && (
                         <p className="tarjeta-material__pie"><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación PIE: <a href={m.pie.archivo.url} target="_blank" rel="noopener">{m.pie.archivo.nombreOriginal || 'archivo'}</a> <span>· subió {m.pie.porUid === user.uid ? 'usted' : m.pie.porNombre} · {fechaHora(m.pie.fecha)}</span></p>
                     )}
@@ -19165,13 +19332,8 @@ Responde SOLO con este JSON válido:
                     </div>
                     {expandido && (
                         <div className="tarjeta-material__detalle">
-                            {(m.contenidos || m.objetivos) && (
-                                <div className="declarado declarado--plano">
-                                    <div className="declarado__doble">
-                                        {m.contenidos && <div><b>Contenidos que declaró</b><p className="whitespace-pre-line">{m.contenidos}</p></div>}
-                                        {m.objetivos && <div><b>Objetivos</b><p className="whitespace-pre-line">{m.objetivos}</p></div>}
-                                    </div>
-                                </div>
+                            {m.contenidos && (
+                                <p className="tarjeta-material__contenidos"><b>Contenidos:</b> {m.contenidos.split('\n').map(l => l.replace(/^[•\-–*]\s*/, '').trim()).filter(Boolean).join(' · ')}</p>
                             )}
                             {ia && (
                                 <details open={m.estado === 'cambios'} className="mb-4">
@@ -19189,7 +19351,7 @@ Responde SOLO con este JSON válido:
                                     return (
                                         <li key={x.n}>
                                             <div className="flex flex-wrap items-center gap-2"><strong>Versión {x.n}</strong><span className="text-xs text-slate-600">{fechaHora(x.fecha)}</span>{x.archivo && <a className="text-sm text-blue-700 underline" href={x.archivo.url} target="_blank" rel="noopener">{x.archivo.nombreOriginal || 'archivo'}</a>}</div>
-                                            {revs.map((r, i) => <p key={i} className="text-sm mt-1"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · {fechaHora(r.fecha)}{r.comentario ? <span className="block whitespace-pre-line text-slate-700 mt-1">{r.comentario}</span> : null}</p>)}
+                                            {revs.map((r, i) => <p key={i} className="text-sm mt-1"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · {fechaHora(r.fecha)}{r.comentario ? <TextoRetro texto={r.comentario} className="mt-1"/> : null}</p>)}
                                         </li>
                                     );
                                 })}
@@ -19513,7 +19675,7 @@ Responde SOLO con este JSON válido:
                                 {m.estado === 'cambios' && rev && (
                                     <div className="cambios-pedidos">
                                         <div className="cambios-pedidos__titulo"><LucideIcon iconName="AlertTriangle" size={18}/> Cambios solicitados por {rev.porNombre}</div>
-                                        <p className="whitespace-pre-line">{rev.comentario}</p>
+                                        <TextoRetro texto={rev.comentario}/>
                                     </div>
                                 )}
                                 {m.pie && m.pie.archivo && <p className="tarjeta-material__pie"><LucideIcon iconName="HeartHandshake" size={15}/> Adaptación actual: <a href={m.pie.archivo.url} target="_blank" rel="noopener">{m.pie.archivo.nombreOriginal || 'archivo'}</a> <span>· {m.pie.porNombre} · {fechaHora(m.pie.fecha)}</span></p>}
@@ -19659,14 +19821,31 @@ Responde SOLO con este JSON válido:
         useEffect(() => { const f = (e) => { if (e.key === 'Escape' && !guardando) cerrar(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [guardando]);
         const texto = v.texto || textoManual;
         const ubicadas = ia ? ubicarMarcas(texto, ia).map(x => x.id) : [];
-        const agregar = (t) => setComentario(c => (c.trim() ? c.trim() + '\n' : '') + '• ' + t);
+        // Agregar o quitar un punto (nunca se repite)
+        const agregar = (t) => setComentario(c => {
+            if (c.includes(t)) return c.split('\n').filter(l => !l.includes(t)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+            return (c.trim() ? c.trim() + '\n' : '') + '• ' + t;
+        });
+        const previas = observacionesPrevias(material, v.n);
         const verMarca = (id) => { setVista('texto'); setTimeout(() => irAMarca(id), 120); };
 
-        const analizar = async () => {
+        const analizar = async (forzar) => {
             if (!texto.trim()) { setErrorIA('No hay texto para analizar. Pegue el texto del documento abajo.'); setVista('texto'); return; }
             setAnalizando(true); setErrorIA('');
             try {
-                const r = await analizarMaterialIA(material, texto);
+                // Mismo documento ya analizado: se usa ese resultado para que el puntaje no cambie
+                const huella = v.huella || huellaTexto(texto);
+                const igual = !forzar && analisisPrevioIgual(dbData.materiales, huella, { id: material.id, n: v.n });
+                if (igual && !(previas && igual.material.id !== material.id)) {
+                    const mismoMaterial = igual.material.id === material.id;
+                    const r = { ...igual.ia, huella, fecha: new Date().toISOString(),
+                        igualA: mismoMaterial ? `El documento es idéntico a la versión ${igual.version}: se mantiene el mismo análisis y puntaje.` : `Este documento es idéntico a «${igual.material.titulo}» (ya analizado): se mantiene el mismo análisis y puntaje.`,
+                        seguimiento: previas ? [{ observacion: 'Observaciones de la versión ' + previas.version, estado: 'pendiente', comentario: 'El docente subió el mismo documento, sin cambios.', evidencia: '' }] : (igual.ia.seguimiento || []) };
+                    setIa(r); setVista('texto');
+                    if (!comentario.trim()) setComentario(previas ? `El documento enviado es idéntico a la versión ${previas.version}, por lo que las observaciones siguen pendientes:\n\n${previas.texto}` : borradorDesdeIA(r));
+                    return;
+                }
+                const r = await analizarMaterialIA(material, texto, previas);
                 setIa(r); setVista('texto');
                 if (!comentario.trim()) setComentario(borradorDesdeIA(r));
             } catch (e) { setErrorIA(e.message || String(e)); }
@@ -19677,7 +19856,7 @@ Responde SOLO con este JSON válido:
             if (decision === 'cambios' && !comentario.trim()) { setNotification({ message: 'Escriba qué cambios necesita el material.', type: 'error' }); return; }
             setGuardando(true);
             const ahora = new Date().toISOString();
-            const nuevasVersiones = versiones.map(x => x.n !== v.n ? x : { ...x, texto: x.texto || limpiarTextoMaterial(textoManual), ...(ia ? { ia, iaCompartida: compartirIA } : {}) });
+            const nuevasVersiones = versiones.map(x => x.n !== v.n ? x : { ...x, texto: x.texto || limpiarTextoMaterial(textoManual), huella: x.huella || huellaTexto(x.texto || textoManual), ...(ia ? { ia, iaCompartida: compartirIA } : {}) });
             const imprimirYa = decision === 'aprobado' && material.requiereCopias && !material.impresion && aImprimir;
             const nuevo = {
                 ...material, versiones: nuevasVersiones, estado: decision, avisoVisto: false, actualizado: ahora,
@@ -19780,25 +19959,33 @@ Responde SOLO con este JSON válido:
                         {(material.contenidos || material.objetivos || (material.clasesDetalle || []).length > 0) && (
                             <details className="declarado" open>
                                 <summary><LucideIcon iconName="ListChecks" size={17}/> Lo que declara el docente <span>{textoClases(material) || 'Toda la unidad'}{material.contenidosEditados ? ' · ajustó lo sugerido' : ' · desde su planificación'}</span></summary>
-                                {(material.oaClases || []).length > 0 && <div className="contenidos-mat__oa">{material.oaClases.map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 80 ? o.slice(0, 79) + '…' : o}</span>)}</div>}
                                 <div className="declarado__doble">
+                                    <div><b>OA vinculados</b>{oaDeMaterial(material).length
+                                        ? <div className="contenidos-mat__oa">{oaDeMaterial(material).map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 90 ? o.slice(0, 89) + '…' : o}</span>)}</div>
+                                        : <p>Sin OA registrado en la planificación.</p>}</div>
                                     {material.contenidos && <div><b>Contenidos</b><p className="whitespace-pre-line">{material.contenidos}</p></div>}
-                                    {material.objetivos && <div><b>Objetivos</b><p className="whitespace-pre-line">{material.objetivos}</p></div>}
                                 </div>
                                 {material.contenidosEditados && material.contenidosSugeridos && <p className="declarado__nota">Lo que proponía la planificación: {material.contenidosSugeridos.replace(/\n/g, ' ')}</p>}
-                                <p className="declarado__nota">La IA compara el documento con esta declaración (coherencia).</p>
+                                <p className="declarado__nota">{(material.clasesDetalle || []).length ? 'La IA compara el documento con los objetivos de las clases marcadas (coherencia).' : 'La IA compara el documento con lo declarado (coherencia).'}</p>
                             </details>
                         )}
                         <div className="revision__ia">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <h4 className="font-bold text-slate-900 flex items-center gap-2"><LucideIcon iconName="Sparkles" size={18}/> Análisis con IA</h4>
-                                <button type="button" className="boton-ia" onClick={analizar} disabled={analizando || !esUltima}>
+                                <button type="button" className="boton-ia" onClick={() => analizar(!!ia)} disabled={analizando || !esUltima} title={ia ? 'Pide un análisis nuevo a la IA (el puntaje puede variar)' : undefined}>
                                     {analizando ? <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }}></span> Analizando… (hasta 1 minuto)</> : <><LucideIcon iconName="Sparkles" size={16}/> {ia ? 'Analizar de nuevo' : 'Analizar con IA'}</>}
                                 </button>
                             </div>
                             {!ia && !analizando && <p className="text-sm text-slate-600 mt-2">La IA revisa el material con los 8 criterios de evaluación auténtica del colegio, le sugiere una retroalimentación y marca en el documento a qué se refiere cada punto.</p>}
                             {errorIA && <p className="text-sm text-red-700 mt-2" role="alert">{errorIA}</p>}
-                            {ia && <InformeIA ia={{ ...ia, __ubicadas: ubicadas }} onVer={verMarca} onAgregar={agregar}/>}
+                            {previas && esUltima && (
+                                <details className="obs-previas" open={!ia}>
+                                    <summary><LucideIcon iconName="History" size={16}/> Versión corregida: observaciones que se pidieron en la versión {previas.version}</summary>
+                                    <TextoRetro texto={previas.texto}/>
+                                    <p className="declarado__nota">La IA revisará solo si estas observaciones se corrigieron.</p>
+                                </details>
+                            )}
+                            {ia && <InformeIA ia={{ ...ia, __ubicadas: ubicadas }} onVer={verMarca} onAgregar={agregar} comentario={comentario}/>}
                         </div>
                         {material.estado === 'esperaPie' ? (
                             <p className="falta-pie m-3"><LucideIcon iconName="HeartHandshake" size={16}/> Aún falta la versión adaptada por PIE. El material llegará a «Por revisar» apenas esté; puede mirarlo, pero todavía no se aprueba ni se piden cambios.</p>
@@ -19826,7 +20013,7 @@ Responde SOLO con este JSON válido:
                             <div className="revision__historial">
                                 <h4 className="font-semibold text-slate-800 mb-2">Revisiones anteriores</h4>
                                 {(material.revisiones || []).slice().reverse().map((r, i) => (
-                                    <div key={i} className="text-sm mb-2"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · v{r.version} · {fechaHora(r.fecha)}{r.comentario && <p className="whitespace-pre-line text-slate-700 mt-1">{r.comentario}</p>}</div>
+                                    <div key={i} className="text-sm mb-2"><EstadoMaterial estado={r.decision}/> <b>{r.porNombre}</b> · v{r.version} · {fechaHora(r.fecha)}{r.comentario && <TextoRetro texto={r.comentario} className="mt-1"/>}</div>
                                 ))}
                             </div>
                         )}
