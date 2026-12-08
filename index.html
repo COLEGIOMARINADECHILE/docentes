@@ -1816,6 +1816,48 @@ button:disabled { cursor: not-allowed; }
 .bitacora__extra { font-size: var(--text-xs); color: var(--color-muted); margin-top: 3px; }
 .bitacora__mas { justify-self: center; }
 @media (max-width: 640px) { .bitacora__buscar { grid-column: auto; } .bitacora__item { grid-template-columns: 1fr; } .bitacora__icono { display: none; } }
+/* ===== v19: contenidos para marcar, editor de retroalimentación, vista del correo ===== */
+.selector-cont { display: grid; gap: 6px; }
+.selector-cont__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.selector-cont__item { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 10px; border-radius: 10px; border: 1.5px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink-2); cursor: pointer; font-size: 13px; line-height: 1.3; min-width: 0; transition: border-color var(--dur-short) var(--ease), background var(--dur-short) var(--ease); }
+.selector-cont__item:hover { border-color: var(--a-300); background: var(--a-50); }
+.selector-cont__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.selector-cont__item[aria-pressed="true"] { border-color: var(--color-accent); background: var(--a-50); color: var(--color-ink); }
+.selector-cont__item[aria-pressed="true"] .selector-oa__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.selector-cont__item .selector-oa__check { flex: none; margin: 0; }
+.selector-cont__texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-cont__otro { display: flex; gap: 8px; }
+.selector-cont__otro input { flex: 1; min-width: 0; border: 1.5px solid var(--n-300); border-radius: 10px; padding: 8px 11px; background: var(--color-sheet); color: var(--color-ink); font: 500 var(--text-sm)/1.4 var(--font-body); }
+.selector-cont__otro input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+@media (prefers-reduced-motion: reduce) { .selector-cont__item { transition: none; } }
+
+.retro-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.retro-cabeza__titulo { font-weight: 800; color: var(--color-ink); }
+.retro-cabeza__pestanas { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--color-paper); border: 1px solid var(--color-rule-2); }
+.retro-cabeza__pestanas button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 6px 12px; border-radius: 8px; font: 700 var(--text-xs)/1.2 var(--font-body); color: var(--color-muted); cursor: pointer; }
+.retro-cabeza__pestanas button[aria-selected="true"] { background: var(--color-sheet); color: var(--color-ink); box-shadow: 0 1px 3px rgba(15,31,75,.12); }
+.editor-retro { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--color-rule-2); background: var(--color-paper); }
+.editor-retro__vacio { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.editor-retro__fila { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: start; background: var(--color-sheet); border: 1px solid var(--color-rule-2); border-radius: 10px; padding: 6px 8px; }
+.editor-retro__fila:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.editor-retro__fila[data-tipo="titulo"] { background: var(--a-50); margin-top: 6px; }
+.editor-retro__marca { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--font-body); background: #e8eefc; color: #1d4ed8; margin-top: 3px; }
+.editor-retro__fila[data-tipo="titulo"] .editor-retro__marca, .editor-retro__fila[data-tipo="parrafo"] .editor-retro__marca { background: transparent; color: var(--color-muted); }
+.editor-retro__texto { width: 100%; border: 0; resize: none; overflow: hidden; background: transparent; padding: 5px 2px; color: var(--color-ink); font: 500 var(--text-sm)/1.45 var(--font-body); }
+.editor-retro__texto:focus { outline: none; }
+.editor-retro__fila[data-tipo="titulo"] .editor-retro__texto { font-weight: 800; color: #0f1f4b; }
+.editor-retro__acciones { display: flex; align-items: center; gap: 2px; padding-top: 2px; }
+.editor-retro__acciones select { border: 1px solid var(--color-rule-2); border-radius: 7px; padding: 3px 4px; font: 600 11px/1.2 var(--font-body); background: var(--color-sheet); color: var(--color-ink-2); margin-right: 2px; }
+.editor-retro__acciones button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--color-muted); cursor: pointer; }
+.editor-retro__acciones button:hover:not(:disabled) { background: var(--a-50); color: var(--color-ink); }
+.editor-retro__acciones button:disabled { opacity: .3; cursor: default; }
+.editor-retro__acciones button:focus-visible { outline: 2px solid var(--color-focus); }
+.editor-retro__acciones .editor-retro__quitar:hover { background: var(--r-50); color: var(--r-700); }
+.editor-retro__agregar { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+@media (max-width: 640px) { .editor-retro__fila { grid-template-columns: 22px 1fr; } .editor-retro__acciones { grid-column: 1 / -1; justify-content: flex-end; } }
+.vista-correo { display: grid; gap: 8px; }
+.vista-correo__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-sm); color: var(--color-ink-2); }
+.vista-correo__marco { width: 100%; height: 560px; border: 1px solid var(--color-rule-2); border-radius: 12px; background: #eef2f8; }
 </style>
 </head>
 <body>
@@ -2047,7 +2089,7 @@ button:disabled { cursor: not-allowed; }
         return React.createElement(tag, { ...mapAttributes(attrs), width: size, height: size, className: className, ...props }, children && children.map(createSvgElement));
     };
 
-    const { useState, useEffect, useRef } = React;
+    const { useState, useEffect, useRef, useLayoutEffect } = React;
 
     // Año calendario (desde el 20 de diciembre ya cuenta el año siguiente)
     const anioCalendario = () => {
@@ -17697,7 +17739,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 18</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 19</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18209,9 +18251,9 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     /** OA a los que está vinculado el material (de las clases marcadas o, si no marcó clases, de la unidad). */
     const oaDeMaterial = (m) => {
         // Se vuelven a unir y separar por «OA n»: arregla los OA que quedaron cortados en materiales antiguos
-        if ((m.oaClases || []).length) return unicosOA([m.oaClases.join(' ')]);
+        if ((m.oaClases || []).length) { const l = unicosOA([m.oaClases.join(' ')]); return l.some(codigoOA) ? l.filter(codigoOA) : l; }
         if ((m.clasesDetalle || []).length || !m.objetivos) return [];
-        return unicosOA([m.objetivos]).filter(codigoOA);
+        return soloOA([m.objetivos]);
     };
     const unidadYClases = (m) => `Unidad ${m.unidad}${textoClases(m) ? ' · ' + textoClases(m) : ''}`;
     const LIMITE_TEXTO_MATERIAL = 25000;
@@ -18768,9 +18810,8 @@ Responde SOLO con este JSON válido:
         const seg = ia && (ia.seguimiento || []).length ? ia.seguimiento : null;
         const resueltas = seg ? seg.filter(s => s.estado === 'resuelta').length : 0;
         const estadoImpresion = !material.requiereCopias ? '' : material.impresion ? 'Ya se envió al centro de copiado. Le avisaremos cuando esté listo para retiro.' : (material.requiereAutorizacion && !material.autorizacion ? 'Por ser un pedido urgente, acérquese a UTP para la autorización de la impresión.' : 'Pronto se enviará al centro de copiado.');
-        const pasos = aprobado
-            ? [estadoImpresion || 'No necesita hacer nada más.']
-            : ['Lea los ajustes de abajo.', 'Corrija el documento.', 'En la plataforma, entre a «Mis materiales» y pulse «Subir versión corregida».'];
+        const pasos = ['Lea los ajustes de abajo.', 'Corrija el documento.', 'En la plataforma, entre a «Mis materiales» y pulse «Subir versión corregida».'];
+        const nombreCompleto = escaparHtml(material.docenteNombre || '');
         const titulo = aprobado ? 'Su material fue aprobado' : 'Su material necesita ajustes';
         const caja = (contenido, fondo, borde) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${fondo};border:1px solid ${borde};border-radius:12px;"><tr><td style="padding:16px 18px;">${contenido}</td></tr></table>`;
         const tituloSeccion = (t, color) => `<div style="font-size:16px;font-weight:800;color:${color || '#0f1f4b'};margin:0 0 10px;">${t}</div>`;
@@ -18799,16 +18840,21 @@ Responde SOLO con este JSON válido:
     </td></tr></table>
   </td></tr>
   <tr><td style="padding:18px 28px 8px;font-size:15px;line-height:24px;color:#1f2a44;">
-    <p style="margin:0 0 10px;">Hola ${nombre}:</p>
-    <p style="margin:0;">${aprobado ? 'Revisamos su material y está <b>aprobado</b>. ¡Gracias por su trabajo!' : seg ? `Revisamos la versión corregida. Resolvió <b>${resueltas} de ${seg.length}</b> observaciones; abajo está lo que aún falta.` : 'Revisamos su material y le pedimos algunos ajustes antes de aprobarlo.'}</p>
+    ${aprobado
+        ? `<p style="margin:0 0 10px;">Estimado(a) ${nombreCompleto}:</p>
+    <p style="margin:0 0 10px;">Le informamos que su material <b>«${escaparHtml(material.titulo)}»</b> fue <b>aprobado</b>.</p>
+    <p style="margin:0 0 10px;">Muchas gracias por su trabajo y dedicación.</p>
+    <p style="margin:0;">Saludos cordiales,<br>${escaparHtml(revisor || 'Unidad Técnico Pedagógica')}</p>`
+        : `<p style="margin:0 0 10px;">Hola ${nombre}:</p>
+    <p style="margin:0;">${seg ? `Revisamos la versión corregida. Resolvió <b>${resueltas} de ${seg.length}</b> observaciones; abajo está lo que aún falta.` : 'Revisamos su material y le pedimos algunos ajustes antes de aprobarlo.'}</p>`}
   </td></tr>
-  <tr><td style="padding:8px 28px 16px;">${caja(`${tituloSeccion(aprobado ? 'Qué sigue' : 'Qué debe hacer', aprobado ? '#14532d' : '#7c4a03')}${pasos.map((x, i) => `<div style="font-size:14px;line-height:22px;color:#1f2a44;margin:0 0 4px;">${pasos.length > 1 ? `<b>${i + 1}.</b> ` : ''}${escaparHtml(x)}</div>`).join('')}`, aprobado ? '#f3fbf6' : '#fffaf2', aprobado ? '#b7ebcd' : '#fbd38d')}</td></tr>
+  ${aprobado ? '' : `<tr><td style="padding:8px 28px 16px;">${caja(`${tituloSeccion('Qué debe hacer', '#7c4a03')}${pasos.map((x, i) => `<div style="font-size:14px;line-height:22px;color:#1f2a44;margin:0 0 4px;"><b>${i + 1}.</b> ${escaparHtml(x)}</div>`).join('')}`, '#fffaf2', '#fbd38d')}</td></tr>
   ${String(comentario || '').trim() ? `<tr><td style="padding:0 28px 16px;">${caja(`${tituloSeccion(`Retroalimentación de ${escaparHtml(revisor || 'UTP')}`)}${retroCorreoHtml(comentario)}`, '#ffffff', '#d7deea')}</td></tr>` : ''}
-  ${bloqueIA}
-  <tr><td style="padding:0 28px 8px;">
+  ${bloqueIA}`}
+  ${aprobado ? '' : `<tr><td style="padding:0 28px 8px;">
     <div style="font-size:13px;font-weight:800;color:#5b6784;margin:0 0 4px;">Datos del material</div>
     <table role="presentation" cellpadding="0" cellspacing="0">${fila('Tipo', material.tipo)}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}</table>
-  </td></tr>  ${enlace ? `<tr><td align="center" style="padding:18px 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:999px;">${aprobado ? 'Ver en la plataforma' : 'Ver los cambios y subir la corrección'}</a></td></tr>` : ''}
+  </td></tr>`}  ${enlace ? `<tr><td align="center" style="padding:18px 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:999px;">${aprobado ? 'Ver en la plataforma' : 'Ver los cambios y subir la corrección'}</a></td></tr>` : ''}
   <tr><td style="background:#f6f8fc;border-top:1px solid #e3e8f2;padding:16px 28px;font-size:12px;line-height:18px;color:#5b6784;">Mensaje enviado desde la Plataforma de Gestión Escolar del Colegio Marina de Chile.</td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -18839,6 +18885,14 @@ Responde SOLO con este JSON válido:
         });
         const num = (t) => { const c = codigoOA(t); return c ? Number(c.slice(3)) : 999; };
         return [...mapa.values()].sort((a, b) => num(a) - num(b));
+    };
+    /** Solo OA con código («OA 3 …»): descarta trozos sueltos y textos como «Evaluación sumativa». */
+    const soloOA = (textos) => unicosOA(textos).filter(codigoOA);
+    /** Qué OA de la lista corresponden a estos textos (por código o porque el texto es parte del OA). */
+    const oaQueCalzan = (opciones, textos) => {
+        const cods = new Set((textos || []).flatMap(separarOA).map(codigoOA).filter(Boolean));
+        const trozos = (textos || []).map(x => String(x || '').replace(/\s+/g, ' ').trim().toLowerCase()).filter(x => x.length > 15);
+        return opciones.filter(o => cods.has(codigoOA(o)) || trozos.some(x => o.toLowerCase().includes(x.slice(0, 60))));
     };
     /** Lista para marcar los OA que aborda el material: código destacado y texto en dos líneas. */
     const SelectorOA = ({ opciones, valor, onChange }) => {
@@ -18876,14 +18930,14 @@ Responde SOLO con este JSON válido:
             return {
                 contenidos: unicos(base(plan && plan.contenidosBase)).map(x => '• ' + x).join('\n'),
                 objetivos: unicos(base(plan && plan.oaGlobal)).map(x => '• ' + x).join('\n'),
-                detalle: [], oa: unicosOA([plan && plan.oaGlobal]), origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
+                detalle: [], oa: soloOA([plan && plan.oaGlobal]), origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
             };
         }
         const detalle = elegidas.map(({ n, s }) => ({ n, objetivo: limpio(s.objetivoClase), contenido: limpio(s.contenido), oa: limpio(s.oa), indicador: limpio(s.indicador), esEvaluacion: !!s.esEvaluacion }));
         return {
             contenidos: unicos(detalle.map(d => d.contenido)).map(x => '• ' + x).join('\n'),
             objetivos: detalle.filter(d => d.objetivo).map(d => `Clase ${d.n}: ${d.objetivo}`).join('\n'),
-            detalle, oa: unicosOA(detalle.map(d => d.oa)), origen: 'clases'
+            detalle, oa: oaQueCalzan(soloOA([plan && plan.oaGlobal]), detalle.map(d => d.oa)).concat(soloOA(detalle.map(d => d.oa))).filter((o, i, a) => a.findIndex(x => codigoOA(x) === codigoOA(o)) === i), origen: 'clases'
         };
     };
 
@@ -18936,7 +18990,47 @@ Responde SOLO con este JSON válido:
     };
 
     /** Contenidos y objetivos que abordará el material: se proponen solos y el docente los puede ajustar. */
-    const ContenidosMaterial = ({ form, setForm, sugerido, opcionesOA = [] }) => {
+    /** Separa una lista de contenidos (líneas, viñetas o «;») en elementos breves. */
+    const partirContenidos = (t) => String(t || '').replace(/\r/g, '').split(/\n|•|;\s/)
+        .map(x => x.replace(/^[\-–*\d.)\s]+/, '').replace(/\s+/g, ' ').replace(/[.;,\s]+$/, '').trim()).filter(x => x.length > 2);
+    const unicosTexto = (arr) => { const m = new Map(); arr.forEach(x => { const k = x.toLowerCase(); if (!m.has(k)) m.set(k, x); }); return [...m.values()]; };
+    /** Contenidos para marcar: breves, en dos columnas, con la opción de agregar uno propio. */
+    const SelectorContenidos = ({ opciones, valor, onChange }) => {
+        const [nuevo, setNuevo] = useState('');
+        const marcados = new Set(valor.map(x => x.toLowerCase()));
+        const todas = unicosTexto([...opciones, ...valor]);
+        const ordenar = (set) => todas.filter(x => set.has(x.toLowerCase()));
+        const alternar = (o) => { const s = new Set(marcados); const k = o.toLowerCase(); if (s.has(k)) s.delete(k); else s.add(k); onChange(ordenar(s)); };
+        const agregar = () => { const x = nuevo.replace(/\s+/g, ' ').trim(); if (x.length < 3) return; onChange(unicosTexto([...valor, x])); setNuevo(''); };
+        const corto = (t) => t.length > 80 ? t.slice(0, 79) + '…' : t;
+        return (
+            <div className="selector-cont">
+                <div className="selector-oa__barra">
+                    <span><b>Contenidos</b> · {valor.length ? `${valor.length} de ${todas.length} marcado${valor.length === 1 ? '' : 's'}` : 'marque uno o más'}</span>
+                    {todas.length > 1 && <button type="button" className="boton-texto" onClick={() => onChange(valor.length === todas.length ? [] : todas)}>{valor.length === todas.length ? 'Quitar todos' : 'Marcar todos'}</button>}
+                </div>
+                {todas.length > 0 && (
+                    <div className="selector-cont__lista" role="group" aria-label="Contenidos">
+                        {todas.map(o => {
+                            const on = marcados.has(o.toLowerCase());
+                            return (
+                                <button key={o} type="button" className="selector-cont__item" aria-pressed={on} onClick={() => alternar(o)} title={o}>
+                                    <span className="selector-oa__check" aria-hidden="true">{on && <LucideIcon iconName="Check" size={13}/>}</span>
+                                    <span className="selector-cont__texto">{corto(o)}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+                <div className="selector-cont__otro">
+                    <input value={nuevo} onChange={e => setNuevo(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } }} placeholder={todas.length ? 'Agregar otro contenido (opcional)' : 'Escriba un contenido y pulse Agregar'} aria-label="Agregar otro contenido"/>
+                    <button type="button" className="boton-suave" onClick={agregar} disabled={nuevo.trim().length < 3}><LucideIcon iconName="Plus" size={15}/> Agregar</button>
+                </div>
+            </div>
+        );
+    };
+
+    const ContenidosMaterial = ({ form, setForm, sugerido, opcionesOA = [], opcionesCont = [] }) => {
         const editado = form.contenidosEditados;
         const restaurar = () => setForm(f => ({ ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos, contenidosEditados: false }));
         // Los objetivos ya no se editan: siempre siguen a las clases elegidas
@@ -18950,10 +19044,9 @@ Responde SOLO con este JSON válido:
                     {editado && (sugerido.contenidos || sugerido.objetivos) && <button type="button" className="boton-texto" onClick={restaurar}>Volver a lo sugerido</button>}
                 </div>
                 <SelectorOA opciones={opcionesOA} valor={(form.oa || []).filter(o => opcionesOA.includes(o))} onChange={v => setForm(f => ({ ...f, oa: v, oaEditado: true }))}/>
-                <label className="campo"><span>Contenidos</span>
-                    <textarea rows={3} value={form.contenidos} onChange={e => setForm(f => ({ ...f, contenidos: e.target.value, contenidosEditados: true }))} placeholder="• Contenido 1&#10;• Contenido 2"/>
-                </label>
-                <small className="contenidos-mat__ayuda">Puede corregirlos antes de enviar. Los objetivos de las clases marcadas se toman solos de su planificación para revisar la coherencia.</small>
+                <SelectorContenidos opciones={opcionesCont} valor={partirContenidos(form.contenidos)}
+                    onChange={v => setForm(f => ({ ...f, contenidos: v.map(x => '• ' + x).join('\n'), contenidosEditados: true }))}/>
+                <small className="contenidos-mat__ayuda">Marque uno, varios o todos. Los objetivos de las clases marcadas se toman solos de su planificación para revisar la coherencia.</small>
             </div>
         );
     };
@@ -19262,12 +19355,15 @@ Responde SOLO con este JSON válido:
         const totalClases = Number((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).sesiones) || 0;
         const sugerido = resumenDeClases(sesiones, form.clases, planUnidad);
         // Todos los OA de la unidad (planificación general + clases), uno por fila y sin repetir
-        const opcionesOA = unicosOA([planUnidad && planUnidad.oaGlobal, ...sesiones.map(s => s && s.oa)]);
+        // Los OA son los de la planificación de la unidad (la matriz); las clases solo indican cuáles se marcan
+        const oaMatriz = soloOA([planUnidad && planUnidad.oaGlobal]);
+        const opcionesOA = oaMatriz.length ? oaMatriz : soloOA(sesiones.map(s => s && s.oa));
+        // Contenidos para marcar: los de la unidad y los de cada clase, breves y sin repetir
+        const opcionesCont = unicosTexto([...partirContenidos(planUnidad && planUnidad.contenidosBase), ...sesiones.flatMap(s => partirContenidos(s && s.contenido))]);
         const claveOA = opcionesOA.join('|') + '#' + sugerido.oa.join('|');
         // Mientras no los toque, quedan marcados los OA de las clases elegidas
         useEffect(() => {
-            const cods = new Set(sugerido.oa.map(codigoOA).filter(Boolean));
-            const marcados = opcionesOA.filter(o => cods.has(codigoOA(o)) || sugerido.oa.includes(o));
+            const marcados = sugerido.origen === 'clases' ? oaQueCalzan(opcionesOA, sugerido.detalle.map(d => d.oa)) : opcionesOA;
             setForm(f => f.oaEditado ? { ...f, oa: (f.oa || []).filter(o => opcionesOA.includes(o)) } : { ...f, oa: marcados });
         }, [claveOA]);
         // Mientras el docente no los edite, los contenidos y objetivos siguen a las clases elegidas
@@ -19519,7 +19615,7 @@ Responde SOLO con este JSON válido:
                                 <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie}/>
                             </div>
                             <div className="campo--ancho">
-                                <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA}/>
+                                <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA} opcionesCont={opcionesCont}/>
                             </div>
                             <div className="campo--ancho">
                                 <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={cursosDocente}/>
@@ -20158,6 +20254,77 @@ Responde SOLO con este JSON válido:
     };
 
     /** Documento y retroalimentación en la misma ventana. */
+    // ---------- Editor de la retroalimentación: un punto por fila, igual que en el correo ----------
+    const MARCA_ITEM = /^(\d+[.)]|[•\-–*])\s+/;
+    const lineasDeRetro = (texto) => {
+        const out = [];
+        String(texto || '').replace(/\r/g, '').split('\n').forEach(l0 => {
+            const l = l0.trim(); if (!l) return;
+            const trozos = l.split(/\s+•\s+/);
+            const partes = trozos.length > 1 ? [trozos[0], ...trozos.slice(1).map(x => '• ' + x)] : [l];
+            partes.forEach(x => {
+                x = x.trim(); if (!x || x === '•') return;
+                if (MARCA_ITEM.test(x)) out.push({ tipo: 'item', texto: x.replace(MARCA_ITEM, '') });
+                else if (/:$/.test(x) && x.length < 90) out.push({ tipo: 'titulo', texto: x.replace(/:$/, '') });
+                else out.push({ tipo: 'parrafo', texto: x });
+            });
+        });
+        return out.map((x, i) => ({ ...x, k: 'l' + i + '_' + Math.random().toString(36).slice(2, 6) }));
+    };
+    const textoDeLineas = (ls) => ls.filter(l => l.texto.trim()).map((l, i) => {
+        const t = l.texto.replace(/\s+/g, ' ').trim();
+        if (l.tipo === 'item') return '• ' + t;
+        return (i ? '\n' : '') + (l.tipo === 'titulo' ? t.replace(/:?$/, ':') : t);
+    }).join('\n');
+    const TextoAuto = ({ value, onChange, className, placeholder, autoFocus, etiqueta }) => {
+        const ref = useRef(null);
+        useLayoutEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }, [value]);
+        return <textarea ref={ref} rows={1} className={className} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} autoFocus={autoFocus} aria-label={etiqueta}/>;
+    };
+    const EditorRetro = ({ valor, onChange }) => {
+        const [lineas, setLineas] = useState(() => lineasDeRetro(valor));
+        const [foco, setFoco] = useState(null);
+        const ultimo = useRef(valor);
+        useEffect(() => { if (valor !== ultimo.current) { ultimo.current = valor; setLineas(lineasDeRetro(valor)); } }, [valor]);
+        const cambiar = (ls) => { setLineas(ls); const t = textoDeLineas(ls); ultimo.current = t; onChange(t); };
+        const poner = (i, patch) => cambiar(lineas.map((l, j) => j === i ? { ...l, ...patch } : l));
+        const quitar = (i) => cambiar(lineas.filter((_, j) => j !== i));
+        const mover = (i, d) => { const j = i + d; if (j < 0 || j >= lineas.length) return; const ls = [...lineas]; [ls[i], ls[j]] = [ls[j], ls[i]]; cambiar(ls); };
+        const insertar = (i, tipo) => { const k = 'n' + Date.now(); const ls = [...lineas]; ls.splice(i + 1, 0, { tipo, texto: '', k }); setLineas(ls); setFoco(k); };
+        let n = 0;
+        const TIPOS = { item: 'Punto', titulo: 'Título', parrafo: 'Texto' };
+        return (
+            <div className="editor-retro">
+                {!lineas.length && <p className="editor-retro__vacio">Aún no hay retroalimentación. Use «Agregar a la retroalimentación» en el análisis de IA o agregue un punto abajo.</p>}
+                {lineas.map((l, i) => {
+                    n = l.tipo === 'item' ? n + 1 : 0;
+                    return (
+                        <div key={l.k} className="editor-retro__fila" data-tipo={l.tipo}>
+                            <span className="editor-retro__marca" aria-hidden="true">{l.tipo === 'item' ? n : l.tipo === 'titulo' ? <LucideIcon iconName="Heading" size={14}/> : <LucideIcon iconName="AlignLeft" size={14}/>}</span>
+                            <TextoAuto className="editor-retro__texto" value={l.texto} onChange={v => poner(i, { texto: v.replace(/\n+/g, ' ') })} autoFocus={foco === l.k}
+                                placeholder={l.tipo === 'titulo' ? 'Título (ej.: Aspectos a mejorar)' : l.tipo === 'item' ? 'Escriba el punto…' : 'Escriba el texto…'} etiqueta={`${TIPOS[l.tipo]} ${i + 1}`}/>
+                            <div className="editor-retro__acciones">
+                                <select value={l.tipo} onChange={e => poner(i, { tipo: e.target.value })} aria-label="Tipo de línea">
+                                    {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                                </select>
+                                <button type="button" onClick={() => mover(i, -1)} disabled={!i} aria-label="Subir" title="Subir"><LucideIcon iconName="ArrowUp" size={14}/></button>
+                                <button type="button" onClick={() => mover(i, 1)} disabled={i === lineas.length - 1} aria-label="Bajar" title="Bajar"><LucideIcon iconName="ArrowDown" size={14}/></button>
+                                <button type="button" onClick={() => insertar(i, 'item')} aria-label="Agregar un punto debajo" title="Agregar un punto debajo"><LucideIcon iconName="Plus" size={14}/></button>
+                                <button type="button" className="editor-retro__quitar" onClick={() => quitar(i)} aria-label="Quitar" title="Quitar"><LucideIcon iconName="X" size={14}/></button>
+                            </div>
+                        </div>
+                    );
+                })}
+                <div className="editor-retro__agregar">
+                    <button type="button" className="boton-suave" onClick={() => insertar(lineas.length - 1, 'item')}><LucideIcon iconName="Plus" size={15}/> Punto</button>
+                    <button type="button" className="boton-suave" onClick={() => insertar(lineas.length - 1, 'titulo')}><LucideIcon iconName="Heading" size={15}/> Título</button>
+                    <button type="button" className="boton-suave" onClick={() => insertar(lineas.length - 1, 'parrafo')}><LucideIcon iconName="AlignLeft" size={15}/> Texto</button>
+                </div>
+            </div>
+        );
+    };
+    const logoParaVista = (dbData) => (dbData && dbData.config && dbData.config.schoolLogo) || 'https://colegiomarinadechile.github.io/FICHASESTUDIANTES/img/logo-colegio.png';
+
     const VentanaRevision = ({ material, user, dbData, setDbData, setNotification, onCerrar }) => {
         const versiones = material.versiones || [];
         const [nVer, setNVer] = useState(versiones.length);
@@ -20169,6 +20336,8 @@ Responde SOLO con este JSON válido:
         const [analizando, setAnalizando] = useState(false);
         const [errorIA, setErrorIA] = useState('');
         const [comentario, setComentario] = useState('');
+        const [pestanaRetro, setPestanaRetro] = useState('editar');
+        const [vistaDecision, setVistaDecision] = useState('cambios');
         const [compartirIA, setCompartirIA] = useState(true);
         const [enviarCorreo, setEnviarCorreo] = useState(true);
         const [guardando, setGuardando] = useState(false);
@@ -20259,7 +20428,7 @@ Responde SOLO con este JSON válido:
                         const enlace = (dbData.config && dbData.config.acceso && dbData.config.acceso.enlacePlataforma) || (window.location.origin + window.location.pathname);
                         const asunto = decision === 'aprobado' ? `Material aprobado: ${material.titulo}` : `Ajustes solicitados: ${material.titulo}`;
                         const iaCorreo = ia && compartirIA ? ia : null;
-                        const r = await consultarServidor({ accion: 'enviarCorreos', mensajes: [{ para, asunto, html: correoMaterialHtml({ material: nuevo, decision, comentario: comentario.trim(), ia: iaCorreo, revisor: user.name, enlace }), texto: `${asunto}\n\n${comentario.trim()}\n\n${enlace}` }] });
+                        const r = await consultarServidor({ accion: 'enviarCorreos', mensajes: [{ para, asunto, html: correoMaterialHtml({ material: nuevo, decision, comentario: comentario.trim(), ia: iaCorreo, revisor: user.name, enlace }), texto: decision === 'aprobado' ? `Estimado(a) ${material.docenteNombre}:\n\nLe informamos que su material «${material.titulo}» fue aprobado.\nMuchas gracias por su trabajo y dedicación.\n\nSaludos cordiales,\n${user.name}\n\n${enlace}` : `${asunto}\n\n${comentario.trim()}\n\n${enlace}` }] });
                         avisoCorreo = (r.enviados || []).length ? ' y se envió el correo' : ` (correo no enviado: ${((r.rechazados || [])[0] || {}).motivo || 'sin respuesta'})`;
                     } catch (e) { avisoCorreo = ` (correo no enviado: ${e.message})`; }
                 }
@@ -20376,11 +20545,35 @@ Responde SOLO con este JSON válido:
                             <p className="falta-pie m-3"><LucideIcon iconName="HeartHandshake" size={16}/> Aún falta la versión adaptada por PIE. El material llegará a «Por revisar» apenas esté; puede mirarlo, pero todavía no se aprueba ni se piden cambios.</p>
                         ) : esUltima ? (
                             <div className="revision__respuesta">
-                                <label className="campo campo--ancho">
-                                    <span>Retroalimentación para {String(material.docenteNombre || '').split(' ')[0]}</span>
-                                    <textarea value={comentario} onChange={e => setComentario(e.target.value)} rows={9} placeholder="Escriba qué está bien y qué hay que ajustar. Puede usar los puntos de la IA con «Agregar a la retroalimentación»."/>
-                                </label>
-                                {ia && <button type="button" className="boton-texto" onClick={() => setComentario(borradorDesdeIA(ia))}>Reemplazar por la sugerencia completa de la IA</button>}
+                                <div className="retro-cabeza">
+                                    <span className="retro-cabeza__titulo">Retroalimentación para {String(material.docenteNombre || '').split(' ')[0]}</span>
+                                    <div className="retro-cabeza__pestanas" role="tablist">
+                                        <button type="button" role="tab" aria-selected={pestanaRetro === 'editar'} onClick={() => setPestanaRetro('editar')}><LucideIcon iconName="Pencil" size={14}/> Editar</button>
+                                        <button type="button" role="tab" aria-selected={pestanaRetro === 'correo'} onClick={() => setPestanaRetro('correo')}><LucideIcon iconName="Mail" size={14}/> Ver el correo</button>
+                                    </div>
+                                </div>
+                                {pestanaRetro === 'editar' ? (
+                                    <>
+                                        <EditorRetro valor={comentario} onChange={setComentario}/>
+                                        <div className="flex flex-wrap gap-3">
+                                            {ia && <button type="button" className="boton-texto" onClick={() => setComentario(borradorDesdeIA(ia))}>Reemplazar por la sugerencia completa de la IA</button>}
+                                            {comentario.trim() && <button type="button" className="boton-texto" onClick={() => setComentario('')}>Borrar todo</button>}
+                                        </div>
+                                        <p className="declarado__nota">Esta retroalimentación va en el correo cuando <b>solicita cambios</b>. Si <b>aprueba</b>, el correo solo informa la aprobación y agradece su trabajo.</p>
+                                    </>
+                                ) : (
+                                    <div className="vista-correo">
+                                        <div className="vista-correo__barra">
+                                            <span>Así lo recibirá {String(material.docenteNombre || '').split(' ')[0]}:</span>
+                                            <div className="bandeja__filtros">
+                                                <button type="button" className="bandeja__filtro" aria-pressed={vistaDecision === 'cambios'} onClick={() => setVistaDecision('cambios')}>Si solicita cambios</button>
+                                                <button type="button" className="bandeja__filtro" aria-pressed={vistaDecision === 'aprobado'} onClick={() => setVistaDecision('aprobado')}>Si aprueba</button>
+                                            </div>
+                                        </div>
+                                        <iframe className="vista-correo__marco" title="Vista previa del correo" sandbox=""
+                                            srcDoc={correoMaterialHtml({ material: { ...material, estado: vistaDecision }, decision: vistaDecision, comentario: comentario.trim(), ia: ia && compartirIA ? ia : null, revisor: user.name, enlace: (dbData.config && dbData.config.acceso && dbData.config.acceso.enlacePlataforma) || (window.location.origin + window.location.pathname) }).replace(/\{\{LOGO\}\}/g, logoParaVista(dbData))}/>
+                                    </div>
+                                )}
                                 <div className="revision__opciones">
                                     {ia && <label><input type="checkbox" checked={compartirIA} onChange={e => setCompartirIA(e.target.checked)}/> Compartir el análisis de IA con el docente</label>}
                                     <label><input type="checkbox" checked={enviarCorreo} onChange={e => setEnviarCorreo(e.target.checked)}/> Enviar también por correo</label>
