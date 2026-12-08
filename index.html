@@ -1761,6 +1761,61 @@ button:disabled { cursor: not-allowed; }
 .obs-previas { border-radius: 12px; border: 1px solid var(--w-200); background: var(--w-50); padding: 10px 12px; margin: 10px 0; font-size: var(--text-sm); }
 .obs-previas summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 800; color: var(--w-900); }
 .obs-previas .texto-retro { margin-top: 8px; }
+/* ===== v18: OA para marcar, retiro con motivo, bitácora ===== */
+.selector-oa { display: grid; gap: 6px; }
+.selector-oa__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: var(--text-sm); color: var(--color-ink-2); }
+.selector-oa__lista { display: grid; gap: 6px; }
+.selector-oa__item { display: grid; grid-template-columns: 20px auto 1fr; align-items: start; gap: 4px 10px; text-align: left; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink); cursor: pointer; transition: border-color var(--dur-short) var(--ease), background var(--dur-short) var(--ease); }
+.selector-oa__item:hover { border-color: var(--a-300); background: var(--a-50); }
+.selector-oa__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.selector-oa__item[aria-pressed="true"] { border-color: var(--color-accent); background: var(--a-50); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.selector-oa__check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--n-300); display: grid; place-items: center; background: var(--color-sheet); margin-top: 1px; }
+.selector-oa__item[aria-pressed="true"] .selector-oa__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.selector-oa__cod { font: 800 var(--text-xs)/1 var(--font-body); padding: 5px 8px; border-radius: 999px; background: var(--g-100, var(--a-50)); color: var(--g-800, var(--color-ink)); white-space: nowrap; margin-top: 1px; }
+.selector-oa__texto { font-size: 13px; line-height: 1.4; color: var(--color-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.selector-oa__item[aria-pressed="true"] .selector-oa__texto { color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) { .selector-oa__item { transition: none; } }
+
+.boton-texto--peligro { color: var(--r-700, #b71c1c); display: inline-flex; align-items: center; gap: 4px; }
+.boton-peligro { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--r-600, #c62828); color: #fff; font: 700 var(--text-sm)/1.2 var(--font-body); cursor: pointer; }
+.boton-peligro:hover:not(:disabled) { background: var(--r-700, #b71c1c); }
+.boton-peligro:disabled { opacity: .45; cursor: not-allowed; }
+.boton-peligro:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.retiro-form { margin-top: 10px; display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--r-200, #f5c2c2); background: color-mix(in oklch, var(--r-50, #fdecec) 70%, var(--color-sheet)); }
+.retiro-form__aviso { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-sm); color: var(--r-800, #8e1b1b); font-weight: 600; }
+.retirados { margin-top: 14px; border-top: 1px solid var(--color-rule-2); padding-top: 10px; }
+.retirados > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; color: var(--color-muted); }
+.retirados__lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.retirados__lista li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--color-paper); border: 1px dashed var(--color-rule-2); }
+.retirados__motivo { font-size: var(--text-xs); color: var(--color-ink-2); margin-top: 2px; }
+.estado-material[data-estado="retirado"] { background: var(--n-100); color: var(--n-700); }
+
+.bitacora { display: grid; gap: 14px; }
+.bitacora__cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.bitacora__titulo { display: flex; align-items: center; gap: 8px; font: 800 1.6rem/1.2 var(--font-display); color: var(--color-ink); margin: 0; }
+.bitacora__sub { margin: 4px 0 0; color: var(--color-muted); font-size: var(--text-sm); max-width: 60ch; }
+.bitacora__cifras { display: flex; flex-wrap: wrap; gap: 10px; }
+.bitacora__cifras span { background: var(--color-sheet); border: 1px solid var(--color-rule-2); border-radius: 12px; padding: 8px 14px; font-size: var(--text-xs); color: var(--color-muted); }
+.bitacora__cifras b { display: block; font-size: 1.4rem; color: var(--color-ink); }
+.bitacora__filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; align-items: end; }
+.bitacora__buscar { grid-column: span 2; }
+.bitacora__botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.bitacora__conteo { margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
+.bitacora__dia { display: grid; gap: 6px; }
+.bitacora__fecha { margin: 6px 0 0; font: 800 var(--text-sm)/1.2 var(--font-body); color: var(--color-ink-2); position: sticky; top: 0; background: var(--color-paper); padding: 6px 0; z-index: 1; }
+.bitacora__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bitacora__item { display: grid; grid-template-columns: 4.6rem 28px 1fr; gap: 10px; align-items: start; background: var(--color-sheet); border: 1px solid var(--color-rule-2); border-radius: 12px; padding: 10px 12px; }
+.bitacora__hora { font-size: var(--text-xs); color: var(--color-muted); padding-top: 5px; white-space: nowrap; }
+.bitacora__icono { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--a-50); color: var(--color-accent-2); }
+.bitacora__item[data-accion="retirar"] .bitacora__icono, .bitacora__item[data-accion="eliminar"] .bitacora__icono { background: var(--r-50, #fdecec); color: var(--r-700, #b71c1c); }
+.bitacora__item[data-accion="revisar"] .bitacora__icono { background: var(--g-50); color: var(--g-800); }
+.bitacora__item[data-accion="imprimir"] .bitacora__icono { background: var(--w-100); color: var(--w-900); }
+.bitacora__linea { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--text-sm); }
+.bitacora__rol, .bitacora__area { font: 700 10.5px/1 var(--font-body); padding: 4px 7px; border-radius: 999px; background: var(--color-paper); border: 1px solid var(--color-rule-2); color: var(--color-muted); }
+.bitacora__desc { font-size: var(--text-sm); color: var(--color-ink); line-height: 1.45; margin-top: 2px; overflow-wrap: anywhere; }
+.bitacora__extra { font-size: var(--text-xs); color: var(--color-muted); margin-top: 3px; }
+.bitacora__mas { justify-self: center; }
+@media (max-width: 640px) { .bitacora__buscar { grid-column: auto; } .bitacora__item { grid-template-columns: 1fr; } .bitacora__icono { display: none; } }
 </style>
 </head>
 <body>
@@ -17642,7 +17697,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 17</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 7 de diciembre de 2026 · 18</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18134,8 +18189,10 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         esperaPie: { texto: 'Falta adaptación PIE', icono: 'HeartHandshake' },
         pendiente: { texto: 'En revisión', icono: 'Clock' },
         cambios: { texto: 'Requiere cambios', icono: 'AlertTriangle' },
-        aprobado: { texto: 'Aprobado', icono: 'CheckCircle' }
+        aprobado: { texto: 'Aprobado', icono: 'CheckCircle' },
+        retirado: { texto: 'Retirado', icono: 'Archive' }
     };
+    const vigente = (m) => m && m.estado !== 'retirado';
     const TIPOS_MATERIAL = ['Instrumento de evaluación', 'Guía de trabajo', 'Material de clase', 'Presentación', 'Otro'];
     /** Instrumentos y guías necesitan su versión adaptada por PIE antes de ir a revisión. */
     const TIPOS_CON_PIE = ['Instrumento de evaluación', 'Guía de trabajo'];
@@ -18151,9 +18208,10 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     };
     /** OA a los que está vinculado el material (de las clases marcadas o, si no marcó clases, de la unidad). */
     const oaDeMaterial = (m) => {
-        if ((m.oaClases || []).length) return m.oaClases;
+        // Se vuelven a unir y separar por «OA n»: arregla los OA que quedaron cortados en materiales antiguos
+        if ((m.oaClases || []).length) return unicosOA([m.oaClases.join(' ')]);
         if ((m.clasesDetalle || []).length || !m.objetivos) return [];
-        return String(m.objetivos).split('\n').map(l => l.replace(/^[•\-–*]\s*/, '').trim()).filter(Boolean);
+        return unicosOA([m.objetivos]).filter(codigoOA);
     };
     const unidadYClases = (m) => `Unidad ${m.unidad}${textoClases(m) ? ' · ' + textoClases(m) : ''}`;
     const LIMITE_TEXTO_MATERIAL = 25000;
@@ -18522,7 +18580,7 @@ Responde SOLO con este JSON válido:
     const declaracionMaterial = (m) => [
         textoClases(m) ? `Clases que aborda: ${textoClases(m)}` : 'Clases que aborda: toda la unidad',
         (m.clasesDetalle || []).length ? 'Detalle de las clases planificadas:\n' + m.clasesDetalle.map(c => `- Clase ${c.n}: ${[c.objetivo && 'Objetivo: ' + c.objetivo, c.contenido && 'Contenido: ' + c.contenido, c.oa && 'OA: ' + c.oa].filter(Boolean).join(' | ')}`).join('\n') : '',
-        (m.oaClases || []).length ? `OA vinculados: ${m.oaClases.join(' | ')}` : '',
+        (m.oaClases || []).length ? `OA vinculados: ${oaDeMaterial(m).join(' | ')}` : '',
         m.contenidos ? `Contenidos declarados por el docente:\n${m.contenidos}` : '',
         // Si marcó clases, los objetivos ya van en el detalle de cada clase; si no, los de la unidad
         m.objetivos && !(m.clasesDetalle || []).length ? `Objetivos de la unidad:\n${m.objetivos}` : ''
@@ -18768,6 +18826,46 @@ Responde SOLO con este JSON válido:
         return [...s].sort((a, b) => a - b);
     };
 
+    /** Separa un texto con varios OA («OA 3 Analizar… OA 4 Comprender…») en un OA por elemento, aunque vengan cortados en varias líneas. */
+    const separarOA = (texto) => String(texto || '').replace(/\s+/g, ' ').replace(/\s*:?\s*•\s*/g, '; ').replace(/;\s*;/g, ';').trim()
+        .split(/(?=\bOA\s?\d+)/i).map(x => x.replace(/^[•\-–*;,.\s]+|[;,\s]+$/g, '').trim()).filter(x => x.length > 3);
+    const codigoOA = (t) => { const m = String(t).match(/^OA\s?(\d+)/i); return m ? `OA ${m[1]}` : ''; };
+    /** OA sin repetir (si el mismo OA aparece con textos distintos, queda el más completo), ordenados por número. */
+    const unicosOA = (textos) => {
+        const mapa = new Map();
+        (textos || []).flatMap(separarOA).forEach(t => {
+            const k = codigoOA(t) || t.toLowerCase();
+            if (!mapa.has(k) || mapa.get(k).length < t.length) mapa.set(k, t);
+        });
+        const num = (t) => { const c = codigoOA(t); return c ? Number(c.slice(3)) : 999; };
+        return [...mapa.values()].sort((a, b) => num(a) - num(b));
+    };
+    /** Lista para marcar los OA que aborda el material: código destacado y texto en dos líneas. */
+    const SelectorOA = ({ opciones, valor, onChange }) => {
+        if (!opciones.length) return <p className="contenidos-mat__ayuda">Esta unidad no tiene OA registrados en la planificación.</p>;
+        const alternar = (o) => onChange(valor.includes(o) ? valor.filter(x => x !== o) : opciones.filter(x => x === o || valor.includes(x)));
+        return (
+            <div className="selector-oa">
+                <div className="selector-oa__barra">
+                    <span><b>OA que aborda</b> · {valor.length ? `${valor.length} de ${opciones.length} marcado${valor.length === 1 ? '' : 's'}` : 'marque uno o más'}</span>
+                    {opciones.length > 1 && <button type="button" className="boton-texto" onClick={() => onChange(valor.length === opciones.length ? [] : opciones)}>{valor.length === opciones.length ? 'Quitar todos' : 'Marcar todos'}</button>}
+                </div>
+                <div className="selector-oa__lista" role="group" aria-label="Objetivos de aprendizaje">
+                    {opciones.map(o => {
+                        const on = valor.includes(o), cod = codigoOA(o);
+                        return (
+                            <button key={o} type="button" className="selector-oa__item" aria-pressed={on} onClick={() => alternar(o)} title={o}>
+                                <span className="selector-oa__check" aria-hidden="true">{on && <LucideIcon iconName="Check" size={13}/>}</span>
+                                {cod && <span className="selector-oa__cod">{cod}</span>}
+                                <span className="selector-oa__texto">{cod ? o.replace(/^OA\s?\d+[.:\-–\s]*/i, '') : o}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    };
+
     /** Contenidos y objetivos de las clases elegidas, sacados de la planificación (o de la unidad completa). */
     const resumenDeClases = (sesiones, clases, plan) => {
         const limpio = (t) => String(t || '').replace(/\s+/g, ' ').trim();
@@ -18778,14 +18876,14 @@ Responde SOLO con este JSON válido:
             return {
                 contenidos: unicos(base(plan && plan.contenidosBase)).map(x => '• ' + x).join('\n'),
                 objetivos: unicos(base(plan && plan.oaGlobal)).map(x => '• ' + x).join('\n'),
-                detalle: [], oa: unicos(base(plan && plan.oaGlobal)), origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
+                detalle: [], oa: unicosOA([plan && plan.oaGlobal]), origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
             };
         }
         const detalle = elegidas.map(({ n, s }) => ({ n, objetivo: limpio(s.objetivoClase), contenido: limpio(s.contenido), oa: limpio(s.oa), indicador: limpio(s.indicador), esEvaluacion: !!s.esEvaluacion }));
         return {
             contenidos: unicos(detalle.map(d => d.contenido)).map(x => '• ' + x).join('\n'),
             objetivos: detalle.filter(d => d.objetivo).map(d => `Clase ${d.n}: ${d.objetivo}`).join('\n'),
-            detalle, oa: unicos(detalle.map(d => d.oa)), origen: 'clases'
+            detalle, oa: unicosOA(detalle.map(d => d.oa)), origen: 'clases'
         };
     };
 
@@ -18838,7 +18936,7 @@ Responde SOLO con este JSON válido:
     };
 
     /** Contenidos y objetivos que abordará el material: se proponen solos y el docente los puede ajustar. */
-    const ContenidosMaterial = ({ form, setForm, sugerido }) => {
+    const ContenidosMaterial = ({ form, setForm, sugerido, opcionesOA = [] }) => {
         const editado = form.contenidosEditados;
         const restaurar = () => setForm(f => ({ ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos, contenidosEditados: false }));
         // Los objetivos ya no se editan: siempre siguen a las clases elegidas
@@ -18851,9 +18949,7 @@ Responde SOLO con este JSON válido:
                     <span className="contenidos-mat__origen" data-editado={editado ? 'si' : undefined}>{editado ? 'Editado por usted' : origen}</span>
                     {editado && (sugerido.contenidos || sugerido.objetivos) && <button type="button" className="boton-texto" onClick={restaurar}>Volver a lo sugerido</button>}
                 </div>
-                {sugerido.oa.length > 0 && (
-                    <div className="contenidos-mat__oa">{sugerido.oa.map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 70 ? o.slice(0, 69) + '…' : o}</span>)}</div>
-                )}
+                <SelectorOA opciones={opcionesOA} valor={(form.oa || []).filter(o => opcionesOA.includes(o))} onChange={v => setForm(f => ({ ...f, oa: v, oaEditado: true }))}/>
                 <label className="campo"><span>Contenidos</span>
                     <textarea rows={3} value={form.contenidos} onChange={e => setForm(f => ({ ...f, contenidos: e.target.value, contenidosEditados: true }))} placeholder="• Contenido 1&#10;• Contenido 2"/>
                 </label>
@@ -19047,7 +19143,7 @@ Responde SOLO con este JSON válido:
     const ColaImpresionMateriales = ({ user, dbData, setDbData, setNotification }) => {
         const [filtro, setFiltro] = useState('enviado');
         const [ocupado, setOcupado] = useState(null);
-        const conImpresion = (dbData.materiales || []).filter(m => m.impresion && ESTADOS_IMPRESION[m.impresion.estado]);
+        const conImpresion = (dbData.materiales || []).filter(m => vigente(m) && m.impresion && ESTADOS_IMPRESION[m.impresion.estado]);
         const grupos = {
             enviado: conImpresion.filter(m => m.impresion.estado === 'enviado').sort(ordenUrgencia),
             listo: conImpresion.filter(m => m.impresion.estado === 'listo').sort(ordenUrgencia),
@@ -19132,10 +19228,12 @@ Responde SOLO con este JSON válido:
         const cursosActuales = cursosDelContexto(context);
         const cursosDocente = cursosDelDocente(dbData, user.uid, context.year, cursosActuales);
         const usoVacio = { fechaUso: '', cursosUso: cursosActuales, requiereCopias: null, copias: '', opcionesCopia: [], indicacionesCopia: '' };
-        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], nota: '', pieModo: 'adjunto', contenidos: '', objetivos: '', contenidosEditados: false, ...usoVacio };
+        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], nota: '', pieModo: 'adjunto', contenidos: '', objetivos: '', contenidosEditados: false, oa: [], oaEditado: false, ...usoVacio };
         const [editandoUso, setEditandoUso] = useState(null); // { id, valor }
         // Carpetas por unidad: la unidad más reciente arriba, las más antiguas al final
-        const grupos = mios.reduce((acc, m) => { (acc[m.unidad] = acc[m.unidad] || []).push(m); return acc; }, {});
+        const retirados = mios.filter(m => !vigente(m)).sort((a, b) => String((b.retiro || {}).fecha || '').localeCompare(String((a.retiro || {}).fecha || '')));
+        const [retirando, setRetirando] = useState(null); // { id, motivo }
+        const grupos = mios.filter(vigente).reduce((acc, m) => { (acc[m.unidad] = acc[m.unidad] || []).push(m); return acc; }, {});
         const numsUnidades = Object.keys(grupos).map(Number).sort((a, b) => b - a);
         const [form, setForm] = useState(vacio);
         const [archivo, setArchivo] = useState(null);
@@ -19163,6 +19261,15 @@ Responde SOLO con este JSON válido:
         const sesiones = (planUnidad && planUnidad.sesiones) || [];
         const totalClases = Number((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).sesiones) || 0;
         const sugerido = resumenDeClases(sesiones, form.clases, planUnidad);
+        // Todos los OA de la unidad (planificación general + clases), uno por fila y sin repetir
+        const opcionesOA = unicosOA([planUnidad && planUnidad.oaGlobal, ...sesiones.map(s => s && s.oa)]);
+        const claveOA = opcionesOA.join('|') + '#' + sugerido.oa.join('|');
+        // Mientras no los toque, quedan marcados los OA de las clases elegidas
+        useEffect(() => {
+            const cods = new Set(sugerido.oa.map(codigoOA).filter(Boolean));
+            const marcados = opcionesOA.filter(o => cods.has(codigoOA(o)) || sugerido.oa.includes(o));
+            setForm(f => f.oaEditado ? { ...f, oa: (f.oa || []).filter(o => opcionesOA.includes(o)) } : { ...f, oa: marcados });
+        }, [claveOA]);
         // Mientras el docente no los edite, los contenidos y objetivos siguen a las clases elegidas
         useEffect(() => {
             setForm(f => f.contenidosEditados || (f.contenidos === sugerido.contenidos && f.objetivos === sugerido.objetivos) ? f : { ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos });
@@ -19190,7 +19297,7 @@ Responde SOLO con este JSON válido:
                 unidad: Number(form.unidad) || 1, unidadNombre: nombreUnidad(form.unidad),
                 clases: form.clases, clase: form.clases[0] || null, titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
                 contenidos: form.contenidos.trim(), objetivos: form.objetivos.trim(), contenidosEditados: !!form.contenidosEditados,
-                contenidosSugeridos: form.contenidosEditados ? sugerido.contenidos : '', clasesDetalle: sugerido.detalle, oaClases: sugerido.oa,
+                contenidosSugeridos: form.contenidosEditados ? sugerido.contenidos : '', clasesDetalle: sugerido.detalle, oaClases: (form.oa || []).length ? form.oa : sugerido.oa,
                 ...datosDeUso(form), impresion: null, autorizacion: null,
                 requierePie: conPie, pie: null, pieHistorial: [],
                 estado: conPie && !pieAhora ? 'esperaPie' : 'pendiente', avisoVisto: true, revisiones: [], versiones: [], creado: new Date().toISOString()
@@ -19257,9 +19364,25 @@ Responde SOLO con este JSON válido:
             if (setNotification) setNotification({ message: !mismaFecha && d.requiereAutorizacion ? 'Datos guardados. Lo necesita en menos de 24 horas: acérquese a UTP para conversar el caso.' : 'Fecha y copias actualizadas.', type: !mismaFecha && d.requiereAutorizacion ? 'error' : 'success' });
         };
 
+        /** Retiro con motivo: el material no se borra (queda en «Retirados» y en la bitácora), pero sale de revisión e impresión. */
         const retirar = (m) => {
-            if (!window.confirm(`¿Retirar «${m.titulo}»? El archivo sigue en Drive, pero deja de estar en revisión.`)) return;
-            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).filter(x => x.id !== m.id) }));
+            const motivo = String((retirando && retirando.motivo) || '').trim();
+            if (motivo.length < 5) return;
+            const ahora = new Date().toISOString();
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(x => x.id !== m.id ? x : {
+                ...x, estado: 'retirado', estadoAnterior: x.estado, actualizado: ahora,
+                retiro: { motivo, fecha: ahora, porNombre: user.name, porUid: user.uid, impresionEstado: x.impresion ? x.impresion.estado : null }
+            }) }));
+            setRetirando(null);
+            if (setNotification) setNotification({ message: `«${m.titulo}» fue retirado. Ya no aparece para revisión ni para impresión.`, type: 'success' });
+        };
+        const restaurar = (m) => {
+            const ahora = new Date().toISOString();
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(x => x.id !== m.id ? x : {
+                ...x, estado: x.estadoAnterior && x.estadoAnterior !== 'retirado' ? x.estadoAnterior : 'pendiente', estadoAnterior: null, actualizado: ahora,
+                retiroAnterior: x.retiro, retiro: null, restaurado: { fecha: ahora, porNombre: user.name }
+            }) }));
+            if (setNotification) setNotification({ message: `«${m.titulo}» volvió a quedar activo.`, type: 'success' });
         };
 
         const solicitudes = (dbData.config && dbData.config.materialesUso || []).filter(x => x.docente === user.name).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
@@ -19328,8 +19451,21 @@ Responde SOLO con este JSON válido:
                         {!readOnly && m.pie && m.estado === 'cambios' && botonArchivo('Reemplazar adaptación PIE', 'RefreshCw', avPie, 'boton-suave', f => subirPie(m, f))}
                         {!readOnly && !m.pie && m.estado !== 'esperaPie' && m.estado !== 'aprobado' && botonArchivo('Agregar adaptación PIE (opcional)', 'HeartHandshake', avPie, 'boton-suave', f => subirPie(m, f))}
                         {!readOnly && !m.impresion && !(editandoUso && editandoUso.id === m.id) && <button type="button" className="boton-suave" onClick={() => setEditandoUso({ id: m.id, valor: usoDe(m) })}><LucideIcon iconName="CalendarClock" size={15}/> {m.fechaUso ? 'Cambiar fecha o copias' : 'Indicar fecha y copias'}</button>}
-                        {!readOnly && (m.estado === 'pendiente' || m.estado === 'esperaPie') && (m.versiones || []).length === 1 && !(m.revisiones || []).length && <button type="button" className="boton-texto" onClick={() => retirar(m)}>Retirar</button>}
+                        {!readOnly && !(retirando && retirando.id === m.id) && <button type="button" className="boton-texto boton-texto--peligro" onClick={() => setRetirando({ id: m.id, motivo: '' })}><LucideIcon iconName="Trash2" size={14}/> Retirar</button>}
                     </div>
+                    {retirando && retirando.id === m.id && (
+                        <div className="retiro-form">
+                            <label className="campo"><span>¿Por qué retira este material? <b>(obligatorio)</b></span>
+                                <textarea rows={2} autoFocus value={retirando.motivo} onChange={e => setRetirando({ id: m.id, motivo: e.target.value })} placeholder="Ej.: lo reemplazo por otra versión, se suspendió la evaluación, lo subí por error…"/>
+                            </label>
+                            {m.impresion && m.impresion.estado !== 'retirado' && <p className="retiro-form__aviso"><LucideIcon iconName="AlertTriangle" size={15}/> Ya estaba en el centro de copiado: saldrá de su lista de impresión.</p>}
+                            <div className="flex flex-wrap gap-2">
+                                <button type="button" className="boton-peligro" disabled={String(retirando.motivo).trim().length < 5} onClick={() => retirar(m)}><LucideIcon iconName="Trash2" size={15}/> Retirar material</button>
+                                <button type="button" className="boton-texto" onClick={() => setRetirando(null)}>Cancelar</button>
+                            </div>
+                            <small className="contenidos-mat__ayuda">El archivo sigue en Drive. El retiro y su motivo quedan registrados en la bitácora.</small>
+                        </div>
+                    )}
                     {expandido && (
                         <div className="tarjeta-material__detalle">
                             {m.contenidos && (
@@ -19375,7 +19511,7 @@ Responde SOLO con este JSON válido:
                             <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
                             <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
                             <label className="campo"><span>Unidad</span>
-                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clases: [], contenidosEditados: false })}>
+                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clases: [], contenidosEditados: false, oaEditado: false })}>
                                     {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 50)}` : ''}</option>)}
                                 </select>
                             </label>
@@ -19383,7 +19519,7 @@ Responde SOLO con este JSON válido:
                                 <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie}/>
                             </div>
                             <div className="campo--ancho">
-                                <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido}/>
+                                <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA}/>
                             </div>
                             <div className="campo--ancho">
                                 <DatosUsoMaterial valor={form} onChange={patch => setForm(f => ({ ...f, ...patch }))} cursos={cursosDocente}/>
@@ -19424,7 +19560,7 @@ Responde SOLO con este JSON válido:
 
                 <section className="panel">
                     <h3 className="materiales__titulo"><LucideIcon iconName="Library" size={22}/> Mis materiales de este curso</h3>
-                    {!mios.length && <p className="text-sm text-slate-600">Aún no ha subido materiales para este curso.</p>}
+                    {!mios.filter(vigente).length && <p className="text-sm text-slate-600">{mios.length ? 'No tiene materiales activos en este curso.' : 'Aún no ha subido materiales para este curso.'}</p>}
                     <div className="carpetas">
                         {numsUnidades.map((n, idx) => {
                             const lista = grupos[n].slice().sort((a, b) => String(b.actualizado || b.creado || '').localeCompare(String(a.actualizado || a.creado || '')));
@@ -19453,6 +19589,22 @@ Responde SOLO con este JSON válido:
                             );
                         })}
                     </div>
+                    {retirados.length > 0 && (
+                        <details className="retirados">
+                            <summary><LucideIcon iconName="Archive" size={17}/> Retirados ({retirados.length})</summary>
+                            <ul className="retirados__lista">
+                                {retirados.map(m => (
+                                    <li key={m.id}>
+                                        <div className="min-w-0">
+                                            <b>{m.titulo}</b> <span className="tarjeta-material__meta">· Unidad {m.unidad} · {m.tipo}</span>
+                                            <div className="retirados__motivo">Retirado el {fechaHora((m.retiro || {}).fecha)}{(m.retiro || {}).porNombre && (m.retiro || {}).porUid !== user.uid ? ` por ${m.retiro.porNombre}` : ''}: «{(m.retiro || {}).motivo}»</div>
+                                        </div>
+                                        {!readOnly && <button type="button" className="boton-texto" onClick={() => restaurar(m)}>Volver a activar</button>}
+                                    </li>
+                                ))}
+                            </ul>
+                        </details>
+                    )}
                 </section>
 
                 <section className="panel">
@@ -19517,7 +19669,7 @@ Responde SOLO con este JSON válido:
         const [inicioSesion] = useState(() => new Date().toISOString());
         const lista = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'cambios' && !m.avisoVisto);
         const faltaPie = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'esperaPie' && String(m.creado || '') < inicioSesion);
-        const listos = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.impresion && m.impresion.estado === 'listo' && m.impresion.avisoVisto === false);
+        const listos = (dbData.materiales || []).filter(m => vigente(m) && m.docenteId === user.uid && m.impresion && m.impresion.estado === 'listo' && m.impresion.avisoVisto === false);
         // Si ya está listo para retiro, basta con ese aviso (no se repite como «aprobado»)
         const aprobados = (dbData.materiales || []).filter(m => m.docenteId === user.uid && m.estado === 'aprobado' && m.avisoVisto === false && !listos.some(x => x.id === m.id));
         if (cerrado || (!lista.length && !faltaPie.length && !aprobados.length && !listos.length)) return null;
@@ -19617,7 +19769,7 @@ Responde SOLO con este JSON válido:
     /** Materiales que le tocan a una persona del Equipo PIE (si tiene niveles asignados, solo esos). */
     const materialesParaPIE = (dbData, u) => {
         const niveles = Array.isArray(u && u.niveles) ? u.niveles.filter(Boolean) : [];
-        return (dbData.materiales || []).filter(m => (m.requierePie || m.pie || m.estado === 'esperaPie')
+        return (dbData.materiales || []).filter(m => vigente(m) && (m.requierePie || m.pie || m.estado === 'esperaPie')
             && (!niveles.length || m.esElectivo || niveles.includes(m.nivel)));
     };
     const MaterialesPIE = ({ user, dbData, setDbData, setNotification }) => {
@@ -19700,8 +19852,241 @@ Responde SOLO con este JSON válido:
     // ---------- Coordinación y UTP: bandeja de revisión ----------
     const puedeRevisarMateriales = (u) => !!u && [ROLES.UTP, ROLES.DIRECTOR, ROLES.COORDINADOR].includes(u.role);
     /** UTP y Dirección ven todo; cada coordinación ve los materiales de los docentes de su departamento. */
+    // ==========================================
+    // BITÁCORA: registro de lo que cada persona hace en la plataforma
+    // ==========================================
+    const COLECCIONES_BITACORA = {
+        materiales: 'Materiales', planificaciones: 'Planificaciones', evaluaciones: 'Evaluaciones', resultados: 'Resultados',
+        cronogramas: 'Cronogramas', fichasDocentes: 'Fichas docentes', config: 'Configuración'
+    };
+    const ACCIONES_BITACORA = {
+        crear: { texto: 'Creó o subió', icono: 'PlusCircle' },
+        version: { texto: 'Nueva versión', icono: 'Upload' },
+        modificar: { texto: 'Modificó', icono: 'Pencil' },
+        revisar: { texto: 'Revisión', icono: 'ClipboardCheck' },
+        imprimir: { texto: 'Impresión', icono: 'Printer' },
+        retirar: { texto: 'Retiro', icono: 'Archive' },
+        eliminar: { texto: 'Eliminó', icono: 'Trash2' },
+        config: { texto: 'Configuración', icono: 'Settings' }
+    };
+    const CAMPOS_LEGIBLES = {
+        sesiones: 'clases', oaGlobal: 'OA', contenidosBase: 'contenidos', estado: 'estado', nombre: 'nombre', titulo: 'nombre', fecha: 'fecha',
+        unidades: 'unidades', notas: 'notas', alumnos: 'estudiantes', resultados: 'resultados', monitoreado: 'monitoreo', observaciones: 'observaciones',
+        users: 'usuarios', asignaciones: 'asignaciones de cursos', asignaturas: 'asignaturas', cursos: 'cursos', gruposElectivos: 'electivos',
+        config: 'ajustes generales', materialesUso: 'solicitudes de copias', calendario: 'calendario'
+    };
+    const IGNORAR_CAMPOS = /^(actualizado|ultimaModificacion|modificado|avisoVisto|_.*)$/i;
+    const _bitacoraVistas = new Map(); // firma -> hora (evita repetir lo mismo por un doble render)
+    const _bitacoraGrupos = new Map(); // «modificó» seguidos sobre lo mismo se juntan en una sola línea
+    const recortar = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+    const etiquetaClave = (dbData, clave) => {
+        const m = String(clave || '').match(/^(.+)-([^-]+)-(\d{4})(?:-U(\d+))?$/);
+        if (!m) return String(clave || '');
+        let asig = m[1];
+        try { asig = nombreAsignatura(dbData, m[1]) || m[1]; } catch (e) {}
+        return `${asig} · ${m[2]}${m[4] ? ' · Unidad ' + m[4] : ''} (${m[3]})`;
+    };
+    const camposCambiados = (a, b) => Object.keys({ ...(a || {}), ...(b || {}) })
+        .filter(c => !IGNORAR_CAMPOS.test(c) && JSON.stringify((a || {})[c]) !== JSON.stringify((b || {})[c]))
+        .map(c => CAMPOS_LEGIBLES[c] || c);
+    /** Qué pasó con un material, en palabras (vacío si solo cambió algo interno, como «aviso visto»). */
+    const eventosMaterial = (antes, m) => {
+        const t = `«${m.titulo}»`;
+        if (!antes) return [{ accion: 'crear', descripcion: `Subió el material ${t} (${m.tipo}, Unidad ${m.unidad}${textoClases(m) ? ', ' + textoClases(m) : ''})` }];
+        const ev = [];
+        if (m.estado === 'retirado' && antes.estado !== 'retirado') ev.push({ accion: 'retirar', descripcion: `Retiró ${t}. Motivo: ${(m.retiro || {}).motivo || 'sin motivo'}` });
+        else if (antes.estado === 'retirado' && m.estado !== 'retirado') ev.push({ accion: 'retirar', descripcion: `Volvió a activar ${t}` });
+        const rv = (m.revisiones || []).length, ra = (antes.revisiones || []).length;
+        if (rv > ra) {
+            const r = m.revisiones[rv - 1] || {};
+            const verbo = r.decision === 'aprobado' ? 'Aprobó' : r.decision === 'cambios' ? 'Pidió cambios en' : 'Revisó';
+            ev.push({ accion: 'revisar', descripcion: `${verbo} ${t} (versión ${r.version || rv})${r.comentario ? ': ' + recortar(r.comentario, 180) : ''}` });
+        }
+        const vv = (m.versiones || []).length, va = (antes.versiones || []).length;
+        if (vv > va) ev.push({ accion: 'version', descripcion: `Subió la versión ${vv} de ${t}` });
+        if (m.pie && (!antes.pie || antes.pie.fecha !== m.pie.fecha)) ev.push({ accion: 'version', descripcion: `Subió la adaptación PIE de ${t}` });
+        if (m.autorizacion && !antes.autorizacion) ev.push({ accion: 'revisar', descripcion: `Autorizó el pedido urgente de ${t}` });
+        const ei = (m.impresion || {}).estado, eia = (antes.impresion || {}).estado;
+        if (ei && ei !== eia) ev.push({ accion: 'imprimir', descripcion: ei === 'enviado' ? `Envió ${t} al centro de copiado (${m.copias || '?'} copias)` : ei === 'listo' ? `Marcó ${t} como disponible para retiro` : ei === 'retirado' ? `Registró que se retiraron las copias de ${t}` : `Cambió la impresión de ${t}` });
+        if (m.fechaUso !== antes.fechaUso || String(m.copias || '') !== String(antes.copias || '') || JSON.stringify(m.cursosUso || []) !== JSON.stringify(antes.cursosUso || []))
+            ev.push({ accion: 'modificar', descripcion: `Cambió la fecha de uso, los cursos o las copias de ${t}${m.fechaUso ? ' (uso: ' + fechaCorta(m.fechaUso) + ')' : ''}` });
+        if (!ev.length && vv === va && (m.versiones || []).some((v, i) => v.ia && JSON.stringify(v.ia) !== JSON.stringify(((antes.versiones || [])[i] || {}).ia)))
+            ev.push({ accion: 'revisar', descripcion: `Analizó ${t} con apoyo de IA` });
+        if (!ev.length && m.titulo !== antes.titulo) ev.push({ accion: 'modificar', descripcion: `Cambió el nombre de «${antes.titulo}» a ${t}` });
+        return ev;
+    };
+    const eventosGenericos = (col, antes, item, dbData) => {
+        const sing = { planificaciones: 'la planificación', evaluaciones: 'la evaluación', resultados: 'los resultados', cronogramas: 'el cronograma', fichasDocentes: 'la ficha docente' }[col] || 'el registro';
+        const k = item.key || item.id;
+        const etiqueta = item.titulo || item.nombre || item.name || etiquetaClave(dbData, k);
+        if (!antes) return [{ accion: 'crear', descripcion: `Creó ${sing}: ${recortar(etiqueta, 120)}` }];
+        const campos = camposCambiados(antes, item);
+        if (!campos.length) return [];
+        return [{ accion: 'modificar', descripcion: `Modificó ${sing}: ${recortar(etiqueta, 120)}`, campos: campos.slice(0, 8) }];
+    };
+    /** Compara el estado antes y después de guardar y devuelve las líneas de bitácora. */
+    const entradasBitacora = (prev, next) => {
+        const out = [];
+        const llaves = { materiales: 'id', planificaciones: 'key', evaluaciones: 'id', resultados: 'key', cronogramas: 'key', fichasDocentes: 'id' };
+        Object.entries(llaves).forEach(([col, kf]) => {
+            const a = prev[col] || [], b = next[col] || [];
+            if (a === b || JSON.stringify(a) === JSON.stringify(b)) return;
+            const mapaA = new Map(a.map(x => [String(x[kf]), x]));
+            const idsB = new Set(b.map(x => String(x[kf])));
+            b.forEach(item => {
+                const k = String(item[kf]); if (!item[kf]) return;
+                const antes = mapaA.get(k);
+                if (antes && JSON.stringify(antes) === JSON.stringify(item)) return;
+                const ev = col === 'materiales' ? eventosMaterial(antes, item) : eventosGenericos(col, antes, item, next);
+                ev.forEach(e => out.push({ ...e, coleccion: col, clave: k, docenteId: item.docenteId || item.uid || item.docenteUid || '' }));
+            });
+            const borrados = a.filter(x => x[kf] && !idsB.has(String(x[kf])));
+            if (borrados.length <= 3) borrados.forEach(x => out.push({
+                accion: 'eliminar', coleccion: col, clave: String(x[kf]), docenteId: x.docenteId || x.uid || '',
+                descripcion: `Eliminó ${col === 'materiales' ? 'el material «' + x.titulo + '»' : (COLECCIONES_BITACORA[col] || col).toLowerCase().replace(/s$/, '') + ': ' + recortar(x.titulo || x.nombre || etiquetaClave(next, x[kf]), 120)}`
+            }));
+        });
+        return out;
+    };
+    /** Guarda las líneas en la colección data_bitacora (los «modificó» seguidos sobre lo mismo se agrupan 15 min). */
+    const guardarBitacora = (baseRef, usuario, entradas) => {
+        if (!usuario || !entradas.length || !db) return;
+        const ahora = Date.now();
+        const batch = db.batch(); let n = 0;
+        entradas.forEach(e => {
+            const firma = huellaTexto(JSON.stringify([e.coleccion, e.clave, e.accion, e.descripcion, usuario.uid]));
+            if (ahora - (_bitacoraVistas.get(firma) || 0) < 5000) return;
+            _bitacoraVistas.set(firma, ahora);
+            let id = 'bit_' + ahora + '_' + Math.random().toString(36).slice(2, 7), veces = 1, campos = e.campos || [];
+            if (e.accion === 'modificar') {
+                const g = _bitacoraGrupos.get(`${e.coleccion}|${e.clave}|${usuario.uid}|${e.descripcion}`);
+                if (g && ahora - g.t < 15 * 60e3) { id = g.id; veces = g.veces + 1; campos = [...new Set([...g.campos, ...campos])].slice(0, 10); }
+                _bitacoraGrupos.set(`${e.coleccion}|${e.clave}|${usuario.uid}|${e.descripcion}`, { id, t: ahora, veces, campos });
+            }
+            const entrada = { id, fecha: new Date(ahora).toISOString(), uid: usuario.uid, nombre: usuario.name || '', rol: usuario.role || '', ...e, campos, veces };
+            batch.set(baseRef.collection('data_bitacora').doc(id), entrada, { merge: true });
+            n++;
+        });
+        // Fuera del ciclo de guardado de React, para que la vista de bitácora se actualice al tiro
+        if (n) setTimeout(() => batch.commit().catch(err => console.error('Error guardando la bitácora', err)), 0);
+    };
+    /** Día local (Chile) de una fecha ISO; la hora guardada está en UTC. */
+    const diaLocal = (iso) => { const d = new Date(iso); return isNaN(d.getTime()) ? String(iso || '').slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const puedeVerBitacoraCompleta = (u) => !!u && [ROLES.ADMIN, ROLES.UTP, ROLES.DIRECTOR].includes(u.role);
+
+    const Bitacora = ({ user, dbData }) => {
+        const completa = puedeVerBitacoraCompleta(user);
+        const todas = (dbData.bitacora || []).filter(e => completa || e.uid === user.uid || e.docenteId === user.uid)
+            .slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+        const [persona, setPersona] = useState('');
+        const [accion, setAccion] = useState('');
+        const [coleccion, setColeccion] = useState('');
+        const [desde, setDesde] = useState('');
+        const [hasta, setHasta] = useState('');
+        const [texto, setTexto] = useState('');
+        const [limite, setLimite] = useState(150);
+        const personas = [...new Map(todas.map(e => [e.uid, { uid: e.uid, nombre: e.nombre, rol: e.rol }])).values()].sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+        const q = texto.trim().toLowerCase();
+        const lista = todas.filter(e => (!persona || e.uid === persona || (!completa && e.docenteId === persona))
+            && (!accion || e.accion === accion) && (!coleccion || e.coleccion === coleccion)
+            && (!desde || diaLocal(e.fecha) >= desde) && (!hasta || diaLocal(e.fecha) <= hasta)
+            && (!q || `${e.nombre} ${e.descripcion} ${(e.campos || []).join(' ')}`.toLowerCase().includes(q)));
+        const hoy = hoyISO();
+        const haceSiete = diaLocal(new Date(Date.now() - 6 * 864e5).toISOString());
+        const deHoy = todas.filter(e => diaLocal(e.fecha) === hoy).length;
+        const activos = new Set(todas.filter(e => diaLocal(e.fecha) >= haceSiete).map(e => e.uid)).size;
+        const hayFiltro = persona || accion || coleccion || desde || hasta || q;
+        const limpiar = () => { setPersona(''); setAccion(''); setColeccion(''); setDesde(''); setHasta(''); setTexto(''); };
+        const diaLargo = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return String(iso).slice(0, 10); } };
+        const hora = (iso) => { try { return new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+        const descargar = () => {
+            const filas = [['Fecha', 'Hora', 'Persona', 'Rol', 'Acción', 'Área', 'Detalle', 'Campos', 'Veces']]
+                .concat(lista.map(e => [diaLocal(e.fecha), hora(e.fecha), e.nombre, e.rol, (ACCIONES_BITACORA[e.accion] || {}).texto || e.accion, COLECCIONES_BITACORA[e.coleccion] || e.coleccion, e.descripcion, (e.campos || []).join(', '), e.veces || 1]));
+            const csv = '﻿' + filas.map(f => f.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            const a = document.createElement('a'); a.href = url; a.download = `bitacora-${hoy}.csv`; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        };
+        const visibles = lista.slice(0, limite);
+        const dias = visibles.reduce((acc, e) => { const d = diaLocal(e.fecha); (acc[d] = acc[d] || []).push(e); return acc; }, {});
+        return (
+            <section className="bitacora animate-fade-in">
+                <div className="bitacora__cabeza">
+                    <div>
+                        <h2 className="bitacora__titulo"><LucideIcon iconName="ScrollText" size={24}/> Bitácora</h2>
+                        <p className="bitacora__sub">{completa ? 'Todo lo que se hace en la plataforma: quién, qué y cuándo. Use los filtros para ver a una persona o un tipo de cambio.' : 'Lo que usted ha hecho en la plataforma y lo que otros hicieron con sus materiales.'}</p>
+                    </div>
+                    <div className="bitacora__cifras">
+                        <span><b className="cifra">{deHoy}</b> hoy</span>
+                        {completa && <span><b className="cifra">{activos}</b> persona{activos === 1 ? '' : 's'} activa{activos === 1 ? '' : 's'} (7 días)</span>}
+                        <span><b className="cifra">{todas.length.toLocaleString('es-CL')}</b> registros</span>
+                    </div>
+                </div>
+                <div className="bitacora__filtros panel">
+                    {completa && (
+                        <label className="campo"><span>Persona</span>
+                            <select value={persona} onChange={e => setPersona(e.target.value)}>
+                                <option value="">Todas</option>
+                                {personas.map(p => <option key={p.uid} value={p.uid}>{p.nombre}{p.rol ? ` · ${p.rol}` : ''}</option>)}
+                            </select>
+                        </label>
+                    )}
+                    <label className="campo"><span>Acción</span>
+                        <select value={accion} onChange={e => setAccion(e.target.value)}>
+                            <option value="">Todas</option>
+                            {Object.entries(ACCIONES_BITACORA).map(([k, v]) => <option key={k} value={k}>{v.texto}</option>)}
+                        </select>
+                    </label>
+                    <label className="campo"><span>Área</span>
+                        <select value={coleccion} onChange={e => setColeccion(e.target.value)}>
+                            <option value="">Todas</option>
+                            {Object.entries(COLECCIONES_BITACORA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                        </select>
+                    </label>
+                    <label className="campo"><span>Desde</span><input type="date" value={desde} max={hasta || undefined} onChange={e => setDesde(e.target.value)}/></label>
+                    <label className="campo"><span>Hasta</span><input type="date" value={hasta} min={desde || undefined} onChange={e => setHasta(e.target.value)}/></label>
+                    <label className="campo bitacora__buscar"><span>Buscar</span><input type="search" value={texto} onChange={e => setTexto(e.target.value)} placeholder="Nombre de material, curso, persona…"/></label>
+                    <div className="bitacora__botones">
+                        {hayFiltro && <button type="button" className="boton-texto" onClick={limpiar}>Quitar filtros</button>}
+                        <button type="button" className="boton-suave" disabled={!lista.length} onClick={descargar}><LucideIcon iconName="Download" size={15}/> Descargar (Excel)</button>
+                    </div>
+                </div>
+                <p className="bitacora__conteo">{lista.length === todas.length ? `${lista.length.toLocaleString('es-CL')} registros` : `${lista.length.toLocaleString('es-CL')} de ${todas.length.toLocaleString('es-CL')} registros`}</p>
+                {!lista.length && <p className="panel text-sm text-slate-600">{todas.length ? 'No hay registros con estos filtros.' : 'Aún no hay registros. Desde ahora queda anotado cada cambio que se guarda.'}</p>}
+                {Object.entries(dias).map(([d, items]) => (
+                    <div key={d} className="bitacora__dia">
+                        <h3 className="bitacora__fecha">{d === hoy ? 'Hoy · ' + diaLargo(d) : diaLargo(d).replace(/^./, c => c.toUpperCase())}</h3>
+                        <ol className="bitacora__lista">
+                            {items.map(e => {
+                                const a = ACCIONES_BITACORA[e.accion] || ACCIONES_BITACORA.modificar;
+                                return (
+                                    <li key={e.id} className="bitacora__item" data-accion={e.accion}>
+                                        <span className="bitacora__hora cifra">{hora(e.fecha)}</span>
+                                        <span className="bitacora__icono" aria-hidden="true"><LucideIcon iconName={a.icono} size={16}/></span>
+                                        <div className="min-w-0">
+                                            <div className="bitacora__linea">
+                                                <b>{e.uid === user.uid ? 'Usted' : e.nombre}</b>
+                                                {e.rol && e.uid !== user.uid && <span className="bitacora__rol">{e.rol}</span>}
+                                                <span className="bitacora__area">{COLECCIONES_BITACORA[e.coleccion] || e.coleccion}</span>
+                                            </div>
+                                            <div className="bitacora__desc">{e.descripcion}</div>
+                                            {((e.campos || []).length > 0 || (e.veces || 1) > 1) && (
+                                                <div className="bitacora__extra">{(e.campos || []).length > 0 && <>Cambió: {e.campos.join(', ')}</>}{(e.veces || 1) > 1 && <> · {e.veces} guardados seguidos</>}</div>
+                                            )}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
+                ))}
+                {lista.length > limite && <button type="button" className="boton-suave bitacora__mas" onClick={() => setLimite(l => l + 300)}>Ver más ({lista.length - limite} restantes)</button>}
+            </section>
+        );
+    };
+
     const materialesParaRevisor = (dbData, u) => {
-        const todos = dbData.materiales || [];
+        const todos = (dbData.materiales || []).filter(vigente);
         if (!u) return [];
         if (u.role !== ROLES.COORDINADOR) return todos;
         const deptoDe = (uid) => ((dbData.users || []).find(x => x.uid === uid) || {}).depto;
@@ -20190,6 +20575,7 @@ Responde SOLO con este JSON válido:
                         setupListener('data_ingresos', 'ingresos'); // quién usa la plataforma
                         setupListener('data_dia', 'dia'); // informes DIA por curso
                         setupListener('data_materiales', 'materiales'); // materiales de los docentes y su revisión
+                        setupListener('data_bitacora', 'bitacora'); // quién hizo qué y cuándo
 
                         // Ya no necesitamos esperar a que cargue todo de golpe
                         // La pantalla principal ya tiene los datos base
@@ -20222,7 +20608,7 @@ Responde SOLO con este JSON válido:
                     delete coreData.cronogramas;
                     delete coreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
                     delete coreData.portada; // las fotos viven en su propia colección
-                    delete coreData.ingresos; delete coreData.dia; delete coreData.materiales;
+                    delete coreData.ingresos; delete coreData.dia; delete coreData.materiales; delete coreData.bitacora;
 
                     const oldCoreData = { ...prevState };
                     delete oldCoreData.planificaciones;
@@ -20230,7 +20616,7 @@ Responde SOLO con este JSON válido:
                     delete oldCoreData.resultados;
                     delete oldCoreData.cronogramas;
                     delete oldCoreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
-                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia; delete oldCoreData.materiales;
+                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia; delete oldCoreData.materiales; delete oldCoreData.bitacora;
 
                     // SOLUCIÓN CONCURRENCIA: SOLO GUARDAMOS MAIN SI HUBO CAMBIOS REALES
                     // Evita que 40 docentes sobreescriban la configuración del colegio al mismo tiempo
@@ -20297,6 +20683,16 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     saveItemsIfChanged(newState.cronogramas, prevState.cronogramas, 'data_cronogramas', 'key');
                     saveItemsIfChanged(newState.fichasDocentes, prevState.fichasDocentes, 'data_fichas', 'id'); // <-- NUEVA LÍNEA AÑADIDA
                     saveItemsIfChanged(newState.materiales, prevState.materiales, 'data_materiales', 'id');
+
+                    // Bitácora: se anota lo que cambió y quién lo hizo
+                    try {
+                        const entradas = entradasBitacora(prevState, newState);
+                        if (esCuentaAdmin && JSON.stringify(coreData) !== JSON.stringify(oldCoreData)) {
+                            const campos = camposCambiados(oldCoreData, coreData);
+                            if (campos.length) entradas.push({ accion: 'config', coleccion: 'config', clave: 'config_general', docenteId: '', descripcion: 'Cambió la configuración general del colegio', campos: campos.slice(0, 8) });
+                        }
+                        guardarBitacora(baseRef, user, entradas);
+                    } catch (e) { console.error('Bitácora', e); }
                 }
                 
                 return newState;
@@ -20324,7 +20720,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         const tieneCursos = !!user && [ROLES.DOCENTE, ROLES.COORDINADOR].includes(user.role);
         const materialesConCambios = tieneCursos ? (dbDataState.materiales || []).filter(m => m.docenteId === user.uid && (m.estado === 'cambios' || m.estado === 'esperaPie')).length : 0;
         const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbDataState, user).filter(m => m.estado === 'pendiente' || porEnviarAImprimir(m)).length : 0;
-        const materialesPorImprimir = user && user.role === ROLES.MULTICOPIADO ? (dbDataState.materiales || []).filter(m => m.impresion && m.impresion.estado === 'enviado').length : 0;
+        const materialesPorImprimir = user && user.role === ROLES.MULTICOPIADO ? (dbDataState.materiales || []).filter(m => vigente(m) && m.impresion && m.impresion.estado === 'enviado').length : 0;
         const esEquipoPIE = !!user && (user.role === ROLES.PIE || (user.role === ROLES.COORDINADOR && user.depto === 'PIE'));
         const materialesPorAdaptar = esEquipoPIE ? materialesParaPIE(dbDataState, user).filter(m => m.estado === 'esperaPie').length : 0;
 
@@ -20346,7 +20742,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 { id: 'public', texto: tieneCursos ? 'Agendar y ver evaluaciones' : 'Calendarios de evaluación', icono: 'CalendarDays', ir: () => setView('public'), activo: view === 'public' },
                 puedeRespaldar && { id: 'portada', texto: 'Fotos de la portada', icono: 'Images', ir: () => setView('portada'), activo: view === 'portada' },
                 puedeRespaldar && { id: 'acceso', texto: 'Acceso y correos', icono: 'MailCheck', ir: () => setView('acceso'), activo: view === 'acceso' },
-                puedeRespaldar && { id: 'respaldo', texto: 'Respaldo de datos', icono: 'DatabaseBackup', ir: () => setView('respaldo'), activo: view === 'respaldo' }
+                puedeRespaldar && { id: 'respaldo', texto: 'Respaldo de datos', icono: 'DatabaseBackup', ir: () => setView('respaldo'), activo: view === 'respaldo' },
+                { id: 'bitacora', texto: puedeVerBitacoraCompleta(user) ? 'Bitácora de la plataforma' : 'Mi bitácora', icono: 'ScrollText', ir: () => setView('bitacora'), activo: view === 'bitacora' }
             ].filter(Boolean) }
         ];
 
@@ -20489,6 +20886,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                            </header>
                            <main className="shell__contenido" key={anioTrabajo}>
                                {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} user={tieneCursos ? user : null} />
+                                : view === 'bitacora' ? <Bitacora user={user} dbData={dbDataState} />
                                 : view === 'mismateriales' && tieneCursos ? <MisMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'revision' && puedeRevisarMateriales(user) ? <RevisionMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'adaptaciones' && esEquipoPIE ? <MaterialesPIE user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
@@ -20639,7 +21037,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     data_cronogramas: porClave(dbData.cronogramas, 'key'),
                     data_fichas: porClave(dbData.fichasDocentes, 'id'),
                     data_portada: porClave(dbData.portada, 'id'),
-                    data_materiales: porClave(dbData.materiales, 'id')
+                    data_materiales: porClave(dbData.materiales, 'id'),
+                    data_bitacora: porClave(dbData.bitacora, 'id')
                 }
             };
         };
