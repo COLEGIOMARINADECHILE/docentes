@@ -14,8 +14,8 @@
          ========================================================== -->
     <script>
         window.CONFIG_SERVIDOR = {
-            url: 'https://script.google.com/macros/s/AKfycbwawGgnpRMmM2gh5j2-BYvxKxZ7vGHofC9QJw268XhIYU3ihJGaA7xuvqL8vkJM5Coa/exec',
-            clave: 'a0461a82bd644ae687216a24'
+            url: 'https://script.google.com/macros/s/AKfycbwgODPkKIE8GS4ifVnk7EvsohX6WEfXWfY-108PuCpCoWGyZ0I40q4GOmE-ptySNakCQw/exec',
+            clave: 'd7c1b10757d64dfb9f63238c'
         };
     </script>
 
@@ -1980,6 +1980,47 @@ button:disabled { cursor: not-allowed; }
 .paso-subir .uso-mat__titulo, .paso-subir .contenidos-mat__titulo { display: none; }
 .paso-subir .contenidos-mat { margin: 0; }
 @media (max-width: 640px) { .paso-subir__cuerpo { padding-left: 0; } }
+/* ===== v22: editor de carga académica ===== */
+.carga-ed{display:flex;flex-direction:column;gap:1rem}
+.carga-ed__titulo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.15rem;color:#0f2a4a}
+.carga-ed__ayuda{color:#475569;font-size:.9rem;margin-top:.25rem;max-width:62ch}
+.carga-ed__paso{background:#fff;border:1px solid #e2e8f0;border-radius:.9rem;padding:1rem 1.1rem}
+.carga-ed__paso h5{display:flex;align-items:center;gap:.55rem;font-weight:700;color:#1e293b;margin-bottom:.75rem;flex-wrap:wrap}
+.carga-ed__num{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#0f4c81;color:#fff;font-size:.85rem}
+.carga-ed__total{margin-left:auto;font-size:.8rem;font-weight:600;background:#e0f2fe;color:#075985;padding:.15rem .6rem;border-radius:999px}
+.carga-ed__docente{display:flex;gap:.6rem;flex-wrap:wrap}
+.carga-ed__docente input,.carga-ed__docente select{border:1px solid #cbd5e1;border-radius:.55rem;padding:.55rem .7rem;font-size:.95rem;background:#fff}
+.carga-ed__buscar{flex:1 1 12rem}
+.carga-ed__docente select{flex:2 1 18rem}
+.carga-ed__vacio{color:#64748b;font-style:italic;font-size:.9rem}
+.carga-ed__resumen{display:flex;flex-direction:column;gap:.5rem}
+.carga-ed__fila{display:flex;gap:.75rem;align-items:flex-start;padding:.5rem;border-radius:.6rem;flex-wrap:wrap}
+.carga-ed__fila[data-activa="si"]{background:#f0f9ff;outline:1px solid #bae6fd}
+.carga-ed__asig{display:flex;align-items:center;gap:.4rem;font-weight:700;color:#0f4c81;min-width:11rem;text-align:left}
+.carga-ed__asig span{font-size:.75rem;background:#0f4c81;color:#fff;border-radius:999px;padding:0 .45rem}
+.carga-ed__chips{display:flex;flex-wrap:wrap;gap:.35rem;flex:1}
+.carga-ed__chip{display:inline-flex;align-items:center;gap:.3rem;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:999px;padding:.2rem .3rem .2rem .65rem;font-size:.82rem;font-weight:600}
+.carga-ed__chip button{display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;color:#065f46}
+.carga-ed__chip button:hover{background:#dc2626;color:#fff}
+.carga-ed__asignaturas{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.carga-ed__opcion{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:.4rem .85rem;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem}
+.carga-ed__opcion[data-tiene="si"]{border-color:#34d399;color:#065f46}
+.carga-ed__opcion[data-elegida="si"]{background:#0f4c81;border-color:#0f4c81;color:#fff}
+.carga-ed__cuenta{font-size:.72rem;background:#10b981;color:#fff;border-radius:999px;padding:0 .4rem}
+.carga-ed__ciclos{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem}
+.carga-ed__ciclo{border:1px solid #e2e8f0;border-radius:.75rem;overflow:hidden}
+.carga-ed__ciclo-titulo{background:#f1f5f9;font-weight:700;font-size:.85rem;color:#334155;padding:.45rem .8rem}
+.carga-ed__nivel{display:flex;align-items:center;gap:.6rem;padding:.4rem .8rem;border-top:1px solid #f1f5f9}
+.carga-ed__nivel-nombre{width:5.5rem;font-size:.88rem;font-weight:600;color:#1e293b}
+.carga-ed__letras{display:flex;gap:.35rem;flex:1}
+.carga-ed__letra{position:relative;min-width:2.6rem;height:2.2rem;border-radius:.5rem;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.15rem}
+.carga-ed__letra:hover{border-color:#0f4c81}
+.carga-ed__letra[aria-pressed="true"]{background:#16a34a;border-color:#15803d;color:#fff}
+.carga-ed__otro{color:#f59e0b;font-size:1.2rem;line-height:0}
+.carga-ed__letra .carga-ed__otro{position:absolute;top:.3rem;right:.2rem}
+.carga-ed__todo{font-size:.75rem;color:#0f4c81;font-weight:600;padding:.25rem .5rem;border-radius:.4rem;white-space:nowrap}
+.carga-ed__todo:hover{background:#e0f2fe}
+.carga-ed__leyenda{grid-column:1/-1;font-size:.8rem;color:#64748b}
 </style>
 </head>
 <body>
@@ -2221,6 +2262,39 @@ button:disabled { cursor: not-allowed; }
     };
     // Año de trabajo: el que se eligió en el menú (cronogramas, carga, planificaciones y evaluaciones usan este)
     const getAcademicYear = () => window.ANIO_TRABAJO || anioCalendario();
+
+    // ==========================================
+    // DATOS DEL AÑO DE TRABAJO
+    // Al cambiar el año en la barra superior, las pantallas solo reciben lo de ese año:
+    // carga académica, cronogramas, planificaciones, evaluaciones, materiales y fechas del calendario.
+    // Lo que no indica año (configuración, usuarios, asignaturas…) se mantiene.
+    // Los paneles que trabajan con varios años (traspaso, base curricular, respaldo) usan todoDe(dbData).
+    // ==========================================
+    const anioDeClave = (k) => { const m = /-(\d{4})(?:-|$)/.exec(String(k || '')); return m ? Number(m[1]) : null; };
+    const anioDeFecha = (f) => { const m = /^(\d{4})-/.exec(String(f || '')); return m ? Number(m[1]) : null; };
+    const anioDeRegistro = {
+        asignaciones: (x) => Number(x.year || 2025),
+        cronogramas: (x) => Number(x.year) || anioDeClave(x.key),
+        planificaciones: (x) => anioDeClave(x.cronogramaKey) || anioDeClave(x.key),
+        evaluaciones: (x) => Number(x.anio || x.year) || anioDeFecha(x.fecha),
+        materiales: (x) => Number(x.anio) || null,
+        calendarioEscolar: (x) => anioDeFecha(x.fecha)
+    };
+    let cacheAnio = { estado: null, anio: null, vista: null };
+    const datosDelAnio = (estado, anio) => {
+        if (!estado || !anio) return estado;
+        if (cacheAnio.estado === estado && cacheAnio.anio === anio) return cacheAnio.vista;
+        const vista = { ...estado };
+        Object.keys(anioDeRegistro).forEach(col => {
+            if (!Array.isArray(estado[col])) return;
+            // Un registro sin año reconocible se sigue mostrando, para no esconder nada por error
+            vista[col] = estado[col].filter(x => { if (!x || typeof x !== 'object') return true; const a = anioDeRegistro[col](x); return !a || a === Number(anio); });
+        });
+        Object.defineProperty(vista, '__completo', { value: estado, enumerable: false });
+        cacheAnio = { estado, anio, vista };
+        return vista;
+    };
+    const todoDe = (dbData) => (dbData && dbData.__completo) || dbData;
 
     // Una unidad base (de la base curricular o creada por UTP) no es una planificación del docente
     const esUnidadBase = (p) => !!p && (!!p.baseCurricular || (!!p.cronogramaKey && p.key === `${p.cronogramaKey}-U${p.unidadNumero}`));
@@ -5808,7 +5882,7 @@ const [showDeleteModal, setShowDeleteModal] = useState(false);
         // Si este año aún no tiene unidad base, se usa la de la base curricular de otro año (por ejemplo, la cargada para el año siguiente)
         if (!basePlan) {
             const re = new RegExp('^' + String(context.asignaturaId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-' + String(context.nivel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-\\d{4}-U' + unidadSel + '$');
-            basePlan = (dbData.planificaciones || []).filter(x => esUnidadBase(x) && re.test(x.key)).sort((a, b) => String(b.key).localeCompare(String(a.key)))[0];
+            basePlan = (todoDe(dbData).planificaciones || []).filter(x => esUnidadBase(x) && re.test(x.key)).sort((a, b) => String(b.key).localeCompare(String(a.key)))[0];
         }
         
         if (!basePlan && context.esMixto) {
@@ -13236,6 +13310,178 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
             </div>
         );
     };
+    // ==========================================
+    // CARGA ACADÉMICA: editor por docente, asignatura y cursos (solo el año de trabajo)
+    // ==========================================
+    const letrasDelNivel = (dbData, nivel) => {
+        const reales = [...new Set((dbData.cursos || []).filter(c => c && c.nivel === nivel && c.activo !== false && c.letra).map(c => String(c.letra)))].sort();
+        return reales.length ? reales : getLetrasPermitidas(nivel);
+    };
+    const EditorCargaAcademica = ({ dbData, setDbData, setNotification }) => {
+        const anio = getAcademicYear();
+        const esDelAnio = (a) => Number(a.year || 2025) === Number(anio);
+        const docentes = (dbData.users || []).filter(u => u.role === ROLES.DOCENTE || u.role === ROLES.COORDINADOR)
+            .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+        const [docId, setDocId] = useState('');
+        const [buscar, setBuscar] = useState('');
+        const [asigId, setAsigId] = useState('');
+        const cargaAnio = (dbData.asignaciones || []).filter(esDelAnio);
+        const delDocente = cargaAnio.filter(a => a.docenteId === docId);
+        const cuantos = (uid) => cargaAnio.filter(a => a.docenteId === uid).length;
+        const nombreAsig = (id) => ((dbData.asignaturas || []).find(x => x.id === id) || {}).nombre || 'Asignatura eliminada';
+        const nombreDoc = (uid) => ((dbData.users || []).find(u => u.uid === uid) || {}).name || '';
+        const docente = docentes.find(d => d.uid === docId);
+        const ordenNivel = (n) => { const i = NIVELES_DEFAULT.indexOf(n); return i === -1 ? 99 : i; };
+
+        // Al cambiar de docente se abre su primera asignatura
+        useEffect(() => {
+            const primera = delDocente.slice().sort((a, b) => nombreAsig(a.asignaturaId).localeCompare(nombreAsig(b.asignaturaId)))[0];
+            setAsigId(primera ? primera.asignaturaId : '');
+        }, [docId]);
+
+        const tiene = (nivel, letra) => delDocente.some(a => a.asignaturaId === asigId && a.nivel === nivel && a.letra === letra);
+        const otrosDocentes = (nivel, letra) => cargaAnio.filter(a => a.docenteId !== docId && a.asignaturaId === asigId && a.nivel === nivel && a.letra === letra).map(a => nombreDoc(a.docenteId)).filter(Boolean);
+
+        // Marca o desmarca cursos; cambia solo la carga de este año (nunca la de otros años)
+        const cambiar = (cursos, poner) => {
+            if (!docId || !asigId) return;
+            setDbData(prev => {
+                const base = (prev.asignaturas || []).find(x => x.id === asigId);
+                if (!base) return prev;
+                let lista = [...(prev.asignaciones || [])];
+                let cambio = false;
+                cursos.forEach(({ nivel, letra }, i) => {
+                    const idx = lista.findIndex(a => a.docenteId === docId && a.asignaturaId === asigId && a.nivel === nivel && a.letra === letra && Number(a.year || 2025) === Number(anio));
+                    if (idx >= 0 && !poner) { lista.splice(idx, 1); cambio = true; }
+                    else if (idx < 0 && poner) {
+                        lista.push({ id: `as_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`, docenteId: docId, asignaturaId: asigId, nivel, letra,
+                            esElectivo: !!base.esElectivo, nombreGrupo: base.nombreGrupo || '', year: Number(anio) });
+                        cambio = true;
+                    }
+                });
+                return cambio ? { ...prev, asignaciones: lista } : prev;
+            });
+        };
+        const quitarUno = (a) => {
+            setDbData(prev => ({ ...prev, asignaciones: (prev.asignaciones || []).filter(x => x.id !== a.id) }));
+            if (setNotification) setNotification({ message: `Se quitó ${nombreAsig(a.asignaturaId)} · ${a.nivel} ${a.letra}`, type: 'success' });
+        };
+
+        // Resumen de la carga del docente, agrupada por asignatura
+        const porAsignatura = Object.entries(delDocente.reduce((acc, a) => { (acc[a.asignaturaId] = acc[a.asignaturaId] || []).push(a); return acc; }, {}))
+            .map(([id, lista]) => ({ id, nombre: nombreAsig(id), lista: lista.sort((x, y) => ordenNivel(x.nivel) - ordenNivel(y.nivel) || String(x.letra).localeCompare(String(y.letra))) }))
+            .sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+        const ciclos = [
+            { titulo: 'Educación Básica', niveles: NIVELES_DEFAULT.filter(n => n.includes('Básico')) },
+            { titulo: 'Educación Media', niveles: NIVELES_DEFAULT.filter(n => n.includes('Medio')) }
+        ];
+        const docentesVisibles = docentes.filter(d => !buscar.trim() || String(d.name || '').toLowerCase().includes(buscar.trim().toLowerCase()));
+
+        return (
+            <div className="carga-ed">
+                <div className="carga-ed__cabecera">
+                    <div>
+                        <h4 className="carga-ed__titulo"><LucideIcon iconName="ListChecks" size={22}/> Carga académica {anio}</h4>
+                        <p className="carga-ed__ayuda">Elija un docente, luego la asignatura, y toque los cursos. Cada cambio se guarda al instante y solo afecta al año {anio} (cámbielo arriba, en «Año»).</p>
+                    </div>
+                </div>
+
+                <section className="carga-ed__paso">
+                    <h5><span className="carga-ed__num">1</span> Docente</h5>
+                    <div className="carga-ed__docente">
+                        <input type="search" className="carga-ed__buscar" placeholder="Buscar por nombre…" value={buscar} onChange={e => setBuscar(e.target.value)} aria-label="Buscar docente"/>
+                        <select value={docId} onChange={e => setDocId(e.target.value)} aria-label="Docente">
+                            <option value="">Elegir docente…</option>
+                            {docentesVisibles.map(u => <option key={u.uid} value={u.uid}>{u.name}{u.role === ROLES.COORDINADOR ? ' (coordinación)' : ''} · {cuantos(u.uid)} curso(s)</option>)}
+                        </select>
+                    </div>
+                </section>
+
+                {docente && (
+                    <>
+                        <section className="carga-ed__paso">
+                            <h5><span className="carga-ed__num">2</span> Carga de {docente.name} en {anio} <span className="carga-ed__total">{delDocente.length} curso(s)</span></h5>
+                            {porAsignatura.length === 0 ? (
+                                <p className="carga-ed__vacio">Aún no tiene cursos este año. Elija una asignatura abajo y marque sus cursos.</p>
+                            ) : (
+                                <div className="carga-ed__resumen">
+                                    {porAsignatura.map(g => (
+                                        <div key={g.id} className="carga-ed__fila" data-activa={g.id === asigId ? 'si' : undefined}>
+                                            <button type="button" className="carga-ed__asig" onClick={() => setAsigId(g.id)} title="Editar los cursos de esta asignatura">
+                                                <LucideIcon iconName="BookOpen" size={16}/> {g.nombre} <span>{g.lista.length}</span>
+                                            </button>
+                                            <div className="carga-ed__chips">
+                                                {g.lista.map(a => (
+                                                    <span key={a.id} className="carga-ed__chip">
+                                                        {a.esElectivo && a.nombreGrupo ? `${a.nivel} ${a.letra} · ${a.nombreGrupo}` : `${a.nivel} ${a.letra}`}
+                                                        <button type="button" onClick={() => quitarUno(a)} aria-label={`Quitar ${g.nombre} ${a.nivel} ${a.letra}`} title="Quitar este curso"><LucideIcon iconName="X" size={14}/></button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        <section className="carga-ed__paso">
+                            <h5><span className="carga-ed__num">3</span> Asignatura y cursos</h5>
+                            <div className="carga-ed__asignaturas" role="radiogroup" aria-label="Asignatura">
+                                {(dbData.asignaturas || []).slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre))).map(a => {
+                                    const n = delDocente.filter(x => x.asignaturaId === a.id).length;
+                                    return (
+                                        <button key={a.id} type="button" role="radio" aria-checked={asigId === a.id} className="carga-ed__opcion" data-elegida={asigId === a.id ? 'si' : undefined} data-tiene={n ? 'si' : undefined} onClick={() => setAsigId(a.id)}>
+                                            {a.nombre}{a.esElectivo ? ' (electivo)' : ''}{n > 0 && <span className="carga-ed__cuenta">{n}</span>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {!asigId ? (
+                                <p className="carga-ed__vacio">Elija una asignatura para ver los cursos.</p>
+                            ) : (
+                                <div className="carga-ed__ciclos">
+                                    {ciclos.map(c => (
+                                        <div key={c.titulo} className="carga-ed__ciclo">
+                                            <div className="carga-ed__ciclo-titulo">{c.titulo}</div>
+                                            {c.niveles.map(nivel => {
+                                                const letras = letrasDelNivel(dbData, nivel);
+                                                const todas = letras.every(l => tiene(nivel, l));
+                                                return (
+                                                    <div key={nivel} className="carga-ed__nivel">
+                                                        <span className="carga-ed__nivel-nombre">{nivel}</span>
+                                                        <div className="carga-ed__letras">
+                                                            {letras.map(l => {
+                                                                const si = tiene(nivel, l);
+                                                                const otros = otrosDocentes(nivel, l);
+                                                                return (
+                                                                    <button key={l} type="button" className="carga-ed__letra" aria-pressed={si} onClick={() => cambiar([{ nivel, letra: l }], !si)}
+                                                                        title={`${nivel} ${l}${si ? ' · asignado (tocar para quitar)' : ' · tocar para asignar'}${otros.length ? ' · también lo tiene: ' + otros.join(', ') : ''}`}>
+                                                                        {si && <LucideIcon iconName="Check" size={14}/>} {l}
+                                                                        {otros.length > 0 && <span className="carga-ed__otro" aria-label={`También: ${otros.join(', ')}`}>•</span>}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                        <button type="button" className="carga-ed__todo" onClick={() => cambiar(letras.map(l => ({ nivel, letra: l })), !todas)}>
+                                                            {todas ? 'Quitar nivel' : 'Todo el nivel'}
+                                                        </button>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
+                                    <p className="carga-ed__leyenda"><span className="carga-ed__otro">•</span> El curso ya lo tiene otro docente en esta asignatura (pase el cursor para ver quién). Se puede asignar igual, por ejemplo en codocencia.</p>
+                                </div>
+                            )}
+                        </section>
+                    </>
+                )}
+            </div>
+        );
+    };
+
 
     const UTPDirectorDashboard = ({ user, dbData, setDbData, isCoordinator = false }) => {
         const [tab, setTab] = useState('monitoreo');
@@ -13502,7 +13748,8 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
                         a.docenteId === cargaSelDocente && 
                         a.asignaturaId === asigId && 
                         a.nivel === nivel && 
-                        a.letra === letra
+                        a.letra === letra &&
+                        Number(a.year || 2025) === Number(getAcademicYear())
                      );
                      
                      if (existingIndex >= 0) { 
@@ -14356,136 +14603,7 @@ const PortafolioIndividual = ({ targetUserId, dbData, setDbData, readOnly, curre
     );
 })()}
 
-                       {gestionTab === 'carga' && (
-                           <div className="space-y-6">
-                                <div className="flex gap-4 mb-4 items-center bg-orange-50 p-4 rounded-xl border border-orange-100 flex-wrap">
-                                    <select className="border p-2 rounded w-full md:w-auto" onChange={e=>setCargaSelDocente(e.target.value)}><option value="">1. Docente/Coord...</option>{dbData.users.filter(u=>u.role===ROLES.DOCENTE || u.role===ROLES.COORDINADOR).map(u=><option key={u.uid} value={u.uid}>{u.name} ({u.role})</option>)}</select>
-                                    <label className="flex items-center gap-1 text-sm font-bold"><input type="checkbox" checked={isElectivo} onChange={e=>setIsElectivo(e.target.checked)}/> Es Electivo?</label>{isElectivo && <input className="border p-2 rounded" placeholder="Nombre Grupo" value={nombreGrupo} onChange={e=>setNombreGrupo(e.target.value)} />}
-                                </div>
-                                <div className="bg-slate-50 p-4 rounded-xl border mb-4">
-                                    <h5 className="font-bold text-slate-600 mb-2">2. Seleccionar Asignatura</h5>
-                                    <div className="flex flex-wrap gap-2">
-                                        {dbData.asignaturas.map(a => (
-                                            <button 
-                                                key={a.id} 
-                                                onClick={() => toggleAsignaturaSelection(a.id)}
-                                                className={`px-4 py-2 rounded-full border text-xs font-bold transition-all ${selectedAsignaturas.includes(a.id) ? 'bg-teal-600 text-white border-teal-700 shadow-md transform scale-105' : 'bg-white text-gray-500 border-gray-200 hover:border-teal-300'}`}
-                                            >
-                                                {a.nombre}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                               {cargaSelDocente && selectedAsignaturas.length > 0 && (
-                                    <div className="bg-white border rounded-xl overflow-hidden shadow-sm">
-                                        <div className="p-3 bg-slate-100 font-bold text-slate-600 text-sm grid grid-cols-4 gap-4"><div>Nivel</div>{['A','B','C'].map(l=><div key={l} className="text-center">{l}</div>)}</div>
-                                        <div className="divide-y">
-    {NIVELES_DEFAULT.map(nivel => { 
-        const letrasNivel = getLetrasPermitidas(nivel); 
-        return (
-            <div key={nivel} className="grid grid-cols-4 gap-4 p-3 items-center hover:bg-slate-50">
-                <div className="font-medium text-sm">{nivel}</div>
-                {['A','B','C'].map(letra => { 
-                    if (!letrasNivel.includes(letra)) return <div key={letra} className="text-center text-gray-300">-</div>; 
-                    
-                    const isAssigned = selectedAsignaturas.length > 0 && selectedAsignaturas.every(asigId => 
-                        dbData.asignaciones.some(a => 
-                            a.docenteId === cargaSelDocente && 
-                            a.asignaturaId === asigId && 
-                            a.nivel === nivel && 
-                            a.letra === letra && 
-                            (!isElectivo || a.nombreGrupo === nombreGrupo)
-                        )
-                    );
-                    
-                    return (
-                        <div key={letra} className="flex justify-center">
-                            <button 
-                                onClick={() => toggleAsignacion(nivel, letra)} 
-                                className={`w-8 h-8 rounded flex items-center justify-center transition-all ${isAssigned ? 'bg-green-500 text-white shadow-md scale-110' : 'bg-slate-200 text-slate-400 hover:bg-slate-300'}`}
-                            >
-                                {isAssigned ? (isElectivo ? <LucideIcon iconName="Tag" size={14}/> : <LucideIcon iconName="CheckCircle" size={18}/>) : <LucideIcon iconName="Plus" size={18}/>}
-                            </button>
-                        </div>
-                    ) 
-                })}
-            </div>
-        ) 
-    })}
-</div>
-                                        <div className="p-3 bg-gray-50 flex justify-end"><button onClick={handleSaveAsignaciones} className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold shadow hover:bg-blue-700">Guardar Asignaciones</button></div>
-                                    </div>
-                                )}
-{/* --- NUEVO VISOR DE CARGA ACADÉMICA --- */}
-                                {cargaSelDocente && (
-                                    <div className="mt-8 bg-white p-6 rounded-xl border border-slate-200 shadow-sm animate-fade-in">
-                                        <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2 text-lg">
-                                            <LucideIcon iconName="ListChecks" size={24} className="text-teal-600"/> 
-                                            Carga Académica Actual Asignada
-                                        </h4>
-                                        <div className="overflow-x-auto border rounded-lg">
-                                            <table className="w-full text-sm text-left border-collapse">
-                                                <thead className="bg-slate-50 text-slate-500 border-b">
-                                                    <tr>
-                                                        <th className="p-3 font-bold">Asignatura</th>
-                                                        <th className="p-3 font-bold text-center">Nivel</th>
-                                                        <th className="p-3 font-bold text-center">Curso/Grupo</th>
-                                                        <th className="p-3 font-bold text-center">Acción</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-100">
-                                                    {dbData.asignaciones.filter(a => a.docenteId === cargaSelDocente).length === 0 ? (
-                                                        <tr>
-                                                            <td colSpan="4" className="p-8 text-center italic text-slate-400 bg-slate-50/50">
-                                                                El docente seleccionado no tiene carga asignada en el sistema.
-                                                            </td>
-                                                        </tr>
-                                                    ) : (
-                                                        dbData.asignaciones
-                                                            .filter(a => a.docenteId === cargaSelDocente)
-                                                            .sort((a,b) => a.nivel.localeCompare(b.nivel) || a.letra.localeCompare(b.letra))
-                                                            .map(asig => {
-                                                                const nombreAsig = dbData.asignaturas.find(x => x.id === asig.asignaturaId)?.nombre || 'Asignatura Eliminada';
-                                                                return (
-                                                                    <tr key={asig.id} className="hover:bg-slate-50 transition-colors">
-                                                                        <td className="p-3 font-bold text-slate-700">{nombreAsig}</td>
-                                                                        <td className="p-3 text-center text-slate-600">{asig.nivel}</td>
-                                                                        <td className="p-3 text-center">
-                                                                            {asig.esElectivo ? (
-                                                                                <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold border border-indigo-100">
-                                                                                    {asig.nombreGrupo || 'Electivo'}
-                                                                                </span>
-                                                                            ) : (
-                                                                                <span className="font-black text-slate-800 text-lg">{asig.letra}</span>
-                                                                            )}
-                                                                        </td>
-                                                                        <td className="p-3 text-center">
-                                                                            <button 
-                                                                                onClick={() => {
-                                                                                    setDbData(prev => ({
-                                                                                        ...prev,
-                                                                                        asignaciones: prev.asignaciones.filter(x => x.id !== asig.id)
-                                                                                    }));
-                                                                                    if(setNotification) setNotification({message: 'Curso retirado de la carga', type: 'error'});
-                                                                                }}
-                                                                                className="text-red-500 hover:text-white p-2 bg-red-50 rounded-lg hover:bg-red-500 transition-colors"
-                                                                                title="Quitar curso"
-                                                                            >
-                                                                                <LucideIcon iconName="Trash2" size={18}/>
-                                                                            </button>
-                                                                        </td>
-                                                                    </tr>
-                                                                );
-                                                            })
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                )}
-                           </div>
-                       )}
+                       {gestionTab === 'carga' && <EditorCargaAcademica dbData={dbData} setDbData={setDbData} setNotification={setNotification} />}
                                        {gestionTab === 'crear' && (
                             <div className="animate-fade-in space-y-6">
                                 
@@ -15369,14 +15487,14 @@ Por favor, genera la planificación repitiendo esta estructura exacta por cada U
 {/* NUEVA PESTAÑA: GESTIÓN DE FOLIOS OFICIALES */}
 {gestionTab === 'folios' && (
     <div className="animate-fade-in">
-        <GestionFoliosModule user={user} dbData={dbData} setDbData={setDbData} />
+        <GestionFoliosModule user={user} dbData={todoDe(dbData)} setDbData={setDbData} />
     </div>
 )}
 
                     {gestionTab === 'gestion_pie' && <ReporteGestionPIE user={user} dbData={dbData} />}
-                    {gestionTab === 'anios' && <AniosTrabajoPanel dbData={dbData} setDbData={setDbData} setNotification={setNotification} />}
-                    {gestionTab === 'informes_dia' && <InformesDIAPanel user={user} dbData={dbData} setNotification={setNotification} />}
-                    {gestionTab === 'base_curricular' && <BaseCurricularPanel user={user} dbData={dbData} setDbData={setDbData} setNotification={setNotification} onEditorTexto={() => setGestionTab('unidades')} />}
+                    {gestionTab === 'anios' && <AniosTrabajoPanel dbData={todoDe(dbData)} setDbData={setDbData} setNotification={setNotification} />}
+                    {gestionTab === 'informes_dia' && <InformesDIAPanel user={user} dbData={todoDe(dbData)} setNotification={setNotification} />}
+                    {gestionTab === 'base_curricular' && <BaseCurricularPanel user={user} dbData={todoDe(dbData)} setDbData={setDbData} setNotification={setNotification} onEditorTexto={() => setGestionTab('unidades')} />}
 
 
                        {gestionTab === 'sellos' && (
@@ -15633,13 +15751,13 @@ Por favor, genera la planificación repitiendo esta estructura exacta por cada U
             accion: '' 
         };
         
-        setDbData({
-            ...dbData,
+        setDbData(prev => ({
+            ...prev,
             config: {
-                ...dbData.config,
-                glosario: [...listaActual, nuevoConcepto]
+                ...prev.config,
+                glosario: [...((prev.config && prev.config.glosario) || listaActual), nuevoConcepto]
             }
-        });
+        }));
     }} 
     className="w-full py-4 border-2 border-dashed border-purple-300 text-purple-600 bg-purple-50 rounded-xl hover:bg-purple-100 font-bold transition-all flex items-center justify-center gap-2 mt-4"
 >
@@ -17861,7 +17979,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 8 de diciembre de 2026 · 21</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 19 de diciembre de 2026 · 22</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18085,7 +18203,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     };
     /** Unidad de la base curricular (la misma que completa la planificación cuando sus campos están vacíos). */
     const unidadBaseDe = (dbData, ctx, n) => {
-        const planes = dbData.planificaciones || [];
+        const planes = todoDe(dbData).planificaciones || [];
         if (ctx.esMixto) { const g = planes.find(x => x.key === `${ctx.asignaturaId}-GLOBAL-${ctx.year}-U${n}`); if (g) return g; }
         let b = planes.find(x => x.key === `${ctx.asignaturaId}-${ctx.nivel}-${ctx.year}-U${n}`);
         if (!b) {
@@ -18421,8 +18539,8 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
     };
     const vigente = (m) => m && m.estado !== 'retirado';
     const TIPOS_MATERIAL = ['Instrumento de evaluación', 'Guía de trabajo', 'Material de clase', 'Presentación', 'Otro'];
-    /** Instrumentos y guías necesitan su versión adaptada por PIE antes de ir a revisión. */
-    const TIPOS_CON_PIE = ['Instrumento de evaluación', 'Guía de trabajo'];
+    /** Solo los instrumentos de evaluación necesitan su versión adaptada por PIE antes de ir a revisión (en los demás es opcional). */
+    const TIPOS_CON_PIE = ['Instrumento de evaluación'];
     const requierePIE = (tipo) => TIPOS_CON_PIE.includes(tipo);
     /** Clases del material (antes era un solo número en «clase»). */
     const clasesDeMaterial = (m) => (Array.isArray(m.clases) && m.clases.length ? m.clases : (m.clase ? [m.clase] : [])).map(Number).filter(Boolean).sort((a, b) => a - b);
@@ -19952,7 +20070,7 @@ Responde SOLO con este JSON válido:
                 const v = await subirVersionMaterial(file, m, (m.versiones || []).length + 1, p => setReemplazando({ id: m.id, avance: p }));
                 // Las versiones anteriores se conservan (sin su texto, para no recargar la base)
                 const anteriores = (m.versiones || []).map(x => ({ ...x, texto: '' }));
-                const estado = m.requierePie && !m.pie ? 'esperaPie' : 'pendiente';
+                const estado = requierePIE(m.tipo) && !m.pie ? 'esperaPie' : 'pendiente';
                 guardarMaterial({ ...m, versiones: [...anteriores, v], estado, avisoVisto: true, actualizado: v.fecha });
                 if (setNotification) setNotification({ message: estado === 'esperaPie' ? `Versión ${v.n} subida. Falta la adaptación PIE para enviarla a revisión.` : `Versión ${v.n} subida. Quedó de nuevo en revisión.`, type: 'success' });
             } catch (err) { if (setNotification) setNotification({ message: 'No se pudo subir: ' + (err.message || err), type: 'error' }); }
@@ -20186,7 +20304,7 @@ Responde SOLO con este JSON válido:
                         <PasoSubir n={3} titulo={conPie ? 'Clases, objetivos y contenidos que evalúa' : 'Clases, objetivos y contenidos que trabaja'}
                             ayuda="Elija las clases (opcional). Los OA y contenidos se marcan solos desde su planificación; puede quitar o agregar."
                             listo={partirContenidos(form.contenidos).length > 0}>
-                            <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie}/>
+                            <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie || form.tipo === 'Guía de trabajo'}/>
                             <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA} opcionesCont={opcionesCont}/>
                         </PasoSubir>
                         <PasoSubir n={4} titulo={ES_EVALUACION(form.tipo) ? '¿Para cuál evaluación es y en qué cursos?' : '¿Cuándo y en qué cursos lo usará?'}
@@ -21486,6 +21604,16 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
             });
         };
 
+        // La adaptación PIE ya no es obligatoria para guías y otros materiales: los que quedaron
+        // esperando PIE sin serlo pasan a revisión (lo hace su docente o quien revisa al entrar)
+        useEffect(() => {
+            if (!user || !dbDataState) return;
+            const atascado = (m) => m && m.estado === 'esperaPie' && !m.pie && !requierePIE(m.tipo);
+            const ids = new Set((dbDataState.materiales || []).filter(m => atascado(m) && (m.docenteId === user.uid || puedeRevisarMateriales(user))).map(m => m.id));
+            if (!ids.size) return;
+            setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(m => ids.has(m.id) && atascado(m) ? { ...m, estado: 'pendiente', requierePie: false } : m) }));
+        }, [user && user.uid, ((dbDataState && dbDataState.materiales) || []).length]);
+
         const handleChangePassword = (newPass) => {
            setDbData(prev => ({ ...prev, users: prev.users.map(u => u.uid === user.uid ? { ...u, password: newPass } : u) }));
            setNotification({ message: 'Contraseña actualizada', type: 'success' });
@@ -21500,16 +21628,17 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         // Año de trabajo: el elegido en el menú, o el año activo que definió UTP, o el año en curso
         const anioTrabajo = anioElegido || dbDataState.config?.anioActivo || anioCalendario();
         window.ANIO_TRABAJO = anioTrabajo;
+        const dbVista = datosDelAnio(dbDataState, anioTrabajo); // solo lo del año elegido
         const aniosDisponibles = [...new Set([...(dbDataState.config?.añosLectivos || []), anioCalendario(), anioTrabajo].map(Number))].sort((a, b) => a - b);
         const esGestionInstitucional = user && [ROLES.UTP, ROLES.DIRECTOR].includes(user.role);
         const puedeRespaldar = user && [ROLES.ADMIN, ROLES.UTP, ROLES.DIRECTOR].includes(user.role);
         // Materiales: el docente ve cuántos requieren cambios; coordinación y UTP, cuántos esperan revisión
         const tieneCursos = !!user && [ROLES.DOCENTE, ROLES.COORDINADOR].includes(user.role);
-        const materialesConCambios = tieneCursos ? (dbDataState.materiales || []).filter(m => m.docenteId === user.uid && (m.estado === 'cambios' || m.estado === 'esperaPie')).length : 0;
-        const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbDataState, user).filter(m => m.estado === 'pendiente' || porEnviarAImprimir(m)).length : 0;
-        const materialesPorImprimir = user && user.role === ROLES.MULTICOPIADO ? (dbDataState.materiales || []).filter(m => vigente(m) && m.impresion && m.impresion.estado === 'enviado').length : 0;
+        const materialesConCambios = tieneCursos ? (dbVista.materiales || []).filter(m => m.docenteId === user.uid && (m.estado === 'cambios' || m.estado === 'esperaPie')).length : 0;
+        const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbVista, user).filter(m => m.estado === 'pendiente' || porEnviarAImprimir(m)).length : 0;
+        const materialesPorImprimir = user && user.role === ROLES.MULTICOPIADO ? (dbVista.materiales || []).filter(m => vigente(m) && m.impresion && m.impresion.estado === 'enviado').length : 0;
         const esEquipoPIE = !!user && (user.role === ROLES.PIE || (user.role === ROLES.COORDINADOR && user.depto === 'PIE'));
-        const materialesPorAdaptar = esEquipoPIE ? materialesParaPIE(dbDataState, user).filter(m => m.estado === 'esperaPie').length : 0;
+        const materialesPorAdaptar = esEquipoPIE ? materialesParaPIE(dbVista, user).filter(m => m.estado === 'esperaPie').length : 0;
 
         // Menú: un destino por función, sin entradas repetidas
         const destinos = !user ? [] : [
@@ -21594,7 +21723,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                setGuiaAbierta(false); setUser(null); setView('home'); setEligiendo({ opciones });
                            } else cerrarSesion();
                        }} />}
-                       {tieneCursos && <AvisoCambiosMaterial user={user} dbData={dbDataState} setDbData={setDbData} />}
+                       {tieneCursos && <AvisoCambiosMaterial user={user} dbData={dbVista} setDbData={setDbData} />}
                        <div className="shell__fondo" onClick={() => setMenuAbierto(false)}></div>
                        <aside className="shell__nav no-print-pdf" aria-label="Menú principal">
                            <div className="franja-pais" aria-hidden="true"></div>
@@ -21672,39 +21801,39 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                </button>
                            </header>
                            <main className="shell__contenido" key={anioTrabajo}>
-                               {view === 'public' ? <PublicEvaluaciones dbData={dbDataState} user={tieneCursos ? user : null} />
+                               {view === 'public' ? <PublicEvaluaciones dbData={dbVista} user={tieneCursos ? user : null} />
                                 : view === 'bitacora' ? <Bitacora user={user} dbData={dbDataState} />
-                                : view === 'mismateriales' && tieneCursos ? <MisMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
-                                : view === 'revision' && puedeRevisarMateriales(user) ? <RevisionMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
-                                : view === 'adaptaciones' && esEquipoPIE ? <MaterialesPIE user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'mismateriales' && tieneCursos ? <MisMateriales user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'revision' && puedeRevisarMateriales(user) ? <RevisionMateriales user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'adaptaciones' && esEquipoPIE ? <MaterialesPIE user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'acceso' && puedeRespaldar ? <AccesoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
                                    <RespaldoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                ) : (
                                    <>
-                                       {user.role === ROLES.DOCENTE && <DocenteDashboard user={user} dbData={dbDataState} setDbData={setDbData} />}
+                                       {user.role === ROLES.DOCENTE && <DocenteDashboard user={user} dbData={dbVista} setDbData={setDbData} />}
 
                                        {/* UTP y Dirección: un solo panel de gestión */}
-                                       {esGestionInstitucional && <UTPDirectorDashboard user={user} dbData={dbDataState} setDbData={setDbData} />}
+                                       {esGestionInstitucional && <UTPDirectorDashboard user={user} dbData={dbVista} setDbData={setDbData} />}
 
-                                       {user.role === ROLES.PIE && <PIEDashboard user={user} dbData={dbDataState} setDbData={setDbData} />}
+                                       {user.role === ROLES.PIE && <PIEDashboard user={user} dbData={dbVista} setDbData={setDbData} />}
 
-                                       {user.role === ROLES.ADMIN && <AdminPanel dbData={dbDataState} setDbData={setDbData} />}
+                                       {user.role === ROLES.ADMIN && <AdminPanel dbData={dbVista} setDbData={setDbData} />}
 
                                        {user.role === ROLES.MULTICOPIADO && (
                                            <>
-                                               <ColaImpresionMateriales user={user} dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
-                                               <MulticopiadoDashboard user={user} dbData={dbDataState} setDbData={setDbData} />
+                                               <ColaImpresionMateriales user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
+                                               <MulticopiadoDashboard user={user} dbData={dbVista} setDbData={setDbData} />
                                            </>
                                        )}
 
                                        {/* Coordinadores: sus cursos o la gestión de su departamento (PIE tiene su propio panel) */}
                                        {user.role === ROLES.COORDINADOR && (
                                           <>
-                                              {coordMode === 'personal' && <DocenteDashboard user={user} dbData={dbDataState} setDbData={setDbData} />}
+                                              {coordMode === 'personal' && <DocenteDashboard user={user} dbData={dbVista} setDbData={setDbData} />}
                                               {coordMode === 'gestion' && (
                                                   user.depto === 'PIE'
-                                                  ? <PIEDashboard user={user} dbData={dbDataState} setDbData={setDbData} />
-                                                  : <UTPDirectorDashboard user={user} dbData={dbDataState} setDbData={setDbData} isCoordinator={true} />
+                                                  ? <PIEDashboard user={user} dbData={dbVista} setDbData={setDbData} />
+                                                  : <UTPDirectorDashboard user={user} dbData={dbVista} setDbData={setDbData} isCoordinator={true} />
                                               )}
                                           </>
                                        )}
