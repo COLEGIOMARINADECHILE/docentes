@@ -2021,6 +2021,14 @@ button:disabled { cursor: not-allowed; }
 .carga-ed__todo{font-size:.75rem;color:#0f4c81;font-weight:600;padding:.25rem .5rem;border-radius:.4rem;white-space:nowrap}
 .carga-ed__todo:hover{background:#e0f2fe}
 .carga-ed__leyenda{grid-column:1/-1;font-size:.8rem;color:#64748b}
+/* ===== v23: retroalimentación escrita directo ===== */
+.editor-retro__modo{display:inline-flex;gap:.25rem;padding:.2rem;border:1px solid #cbd5e1;border-radius:999px;background:#fff;margin-bottom:.6rem}
+.editor-retro__modo button{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;font-size:.85rem;font-weight:600;color:#475569}
+.editor-retro__modo button[aria-checked="true"]{background:#0f4c81;color:#fff}
+.editor-retro__libre{display:block;width:100%;min-height:10rem;resize:vertical;border:1px solid #cbd5e1;border-radius:.6rem;background:#fff;padding:.75rem .85rem;font:inherit;font-size:.95rem;line-height:1.55;color:#1e293b;overflow:hidden}
+.editor-retro__libre:focus{outline:2px solid #0f4c81;outline-offset:1px;border-color:#0f4c81}
+.editor-retro__libre::placeholder{color:#94a3b8}
+.editor-retro__ayuda{font-size:.8rem;color:#64748b;align-self:center}
 </style>
 </head>
 <body>
@@ -17979,7 +17987,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 19 de diciembre de 2026 · 22</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 19 de diciembre de 2026 · 23</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -20988,10 +20996,72 @@ Responde SOLO con este JSON válido:
         const quitar = (i) => cambiar(lineas.filter((_, j) => j !== i));
         const mover = (i, d) => { const j = i + d; if (j < 0 || j >= lineas.length) return; const ls = [...lineas]; [ls[i], ls[j]] = [ls[j], ls[i]]; cambiar(ls); };
         const insertar = (i, tipo) => { const k = 'n' + Date.now(); const ls = [...lineas]; ls.splice(i + 1, 0, { tipo, texto: '', k }); setLineas(ls); setFoco(k); };
+        // Escribir directo (texto libre) o fila por fila; se recuerda la elección en este equipo
+        const [modo, setModoEstado] = useState(() => { try { return localStorage.getItem('marina_retro_modo') || 'libre'; } catch (e) { return 'libre'; } });
+        const setModo = (m) => { setModoEstado(m); try { localStorage.setItem('marina_retro_modo', m); } catch (e) {} };
+        const [libre, setLibre] = useState(valor || '');
+        const ultimoLibre = useRef(valor || '');
+        useEffect(() => { if ((valor || '') !== ultimoLibre.current) { ultimoLibre.current = valor || ''; setLibre(valor || ''); } }, [valor]);
+        const areaRef = useRef(null);
+        useLayoutEffect(() => { const el = areaRef.current; if (el) { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 160) + 'px'; } }, [libre, modo]);
+        const cambiarLibre = (t) => { setLibre(t); ultimoLibre.current = t; ultimo.current = t; onChange(t); };
+        // Enter en una línea con viñeta o número continúa la lista; Enter en una viñeta vacía la termina
+        const teclaLibre = (e) => {
+            if (e.key !== 'Enter' || e.shiftKey) return;
+            const el = e.target, pos = el.selectionStart, t = el.value;
+            const ini = t.lastIndexOf('\n', pos - 1) + 1;
+            const linea = t.slice(ini, pos);
+            const m = /^(\s*)(•|-|\*|(\d+)[.)])\s+/.exec(linea);
+            if (!m) return;
+            e.preventDefault();
+            if (!linea.slice(m[0].length).trim()) { const nt = t.slice(0, ini) + t.slice(pos); cambiarLibre(nt); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = ini; }); return; }
+            const marca = m[3] ? `${Number(m[3]) + 1}${m[2].slice(-1)} ` : `${m[2]} `;
+            const ins = '\n' + m[1] + marca;
+            cambiarLibre(t.slice(0, pos) + ins + t.slice(el.selectionEnd));
+            requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = pos + ins.length; });
+        };
+        const ponerVineta = () => {
+            const el = areaRef.current; if (!el) return;
+            const pos = el.selectionStart, t = el.value;
+            const ini = t.lastIndexOf('\n', pos - 1) + 1;
+            const linea = t.slice(ini).split('\n')[0];
+            let nt, cursor;
+            if (/^•\s/.test(linea)) { nt = t.slice(0, ini) + linea.replace(/^•\s+/, '') + t.slice(ini + linea.length); cursor = Math.max(ini, pos - 2); }
+            else if (!linea.trim()) { nt = t.slice(0, ini) + '• ' + t.slice(ini); cursor = ini + 2; }
+            else if (pos >= ini + linea.length) { nt = t.slice(0, ini + linea.length) + '\n• ' + t.slice(ini + linea.length); cursor = ini + linea.length + 3; }
+            else { nt = t.slice(0, ini) + '• ' + t.slice(ini); cursor = pos + 2; }
+            cambiarLibre(nt);
+            requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = cursor; });
+        };
+        const cambiarModo = (m) => {
+            if (m === modo) return;
+            if (m === 'filas') setLineas(lineasDeRetro(libre));
+            else { const t = textoDeLineas(lineas); setLibre(t); ultimoLibre.current = t; }
+            setModo(m);
+        };
         let n = 0;
         const TIPOS = { item: 'Punto', titulo: 'Título', parrafo: 'Texto' };
+        const selectorModo = (
+            <div className="editor-retro__modo" role="radiogroup" aria-label="Forma de escribir">
+                <button type="button" role="radio" aria-checked={modo === 'libre'} onClick={() => cambiarModo('libre')}><LucideIcon iconName="Type" size={14}/> Escribir directo</button>
+                <button type="button" role="radio" aria-checked={modo === 'filas'} onClick={() => cambiarModo('filas')}><LucideIcon iconName="ListOrdered" size={14}/> Ordenar por puntos</button>
+            </div>
+        );
+        if (modo === 'libre') return (
+            <div className="editor-retro">
+                {selectorModo}
+                <textarea ref={areaRef} className="editor-retro__libre" value={libre} onChange={e => cambiarLibre(e.target.value)} onKeyDown={teclaLibre}
+                    aria-label="Retroalimentación" spellCheck="true"
+                    placeholder={'Escriba aquí la retroalimentación.\n\nPuede escribir con puntos:\n• Primer aspecto a mejorar\n• Segundo aspecto\n\nUna línea que termina en «:» se muestra como título.'}/>
+                <div className="editor-retro__agregar">
+                    <button type="button" className="boton-suave" onClick={ponerVineta}><LucideIcon iconName="List" size={15}/> Poner viñeta (•)</button>
+                    <span className="editor-retro__ayuda">Con «•», «-» o «1.» al inicio, cada línea es un punto. Al pulsar Enter se agrega el siguiente.</span>
+                </div>
+            </div>
+        );
         return (
             <div className="editor-retro">
+                {selectorModo}
                 {!lineas.length && <p className="editor-retro__vacio">Aún no hay retroalimentación. Use «Agregar a la retroalimentación» en el análisis de IA o agregue un punto abajo.</p>}
                 {lineas.map((l, i) => {
                     n = l.tipo === 'item' ? n + 1 : 0;
