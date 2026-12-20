@@ -2133,6 +2133,21 @@ button:disabled { cursor: not-allowed; }
 .editor-doc__ayuda summary{cursor:pointer;font-weight:600;color:#16255A}
 .editor-doc__ayuda ul{margin:.3rem 0 0 1.1rem;list-style:disc}
 .editor-doc__ayuda code{background:#f1f5f9;border-radius:4px;padding:0 .25rem}
+/* ===== v26: fundamento pedagógico del material creado ===== */
+.fundamento-doc{background:#f5f3ff;border-color:#ddd6fe}
+.fundamento-doc h3{color:#5b21b6}
+.fundamento-doc h3 small{font-weight:500;color:#7c3aed;font-size:.8rem}/* ===== v26: aprendizaje profundo en el informe de la IA ===== */
+.profundo-ia{border-radius:12px;padding:12px 14px;background:#f5f3ff;border:1px solid #ddd6fe;display:grid;gap:8px}
+.profundo-ia h5{display:flex;align-items:center;gap:6px;margin:0;font-weight:800;color:#1e293b}
+.profundo-ia h5 b{text-transform:uppercase;letter-spacing:.04em;color:#6d28d9}
+.profundo-ia[data-nivel="alto"] h5 b{color:#15803d}
+.profundo-ia[data-nivel="bajo"] h5 b{color:#b91c1c}
+.profundo-ia > p{margin:0;font-size:.875rem;color:#475569;line-height:1.5}
+.profundo-ia__6c{display:flex;flex-wrap:wrap;gap:.3rem}
+.profundo-ia__6c span{font-size:.75rem;font-weight:700;border-radius:999px;padding:.15rem .55rem;background:#fff;color:#94a3b8;border:1px dashed #cbd5e1}
+.profundo-ia__6c span[data-on]{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+.profundo-ia__sug{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:.5rem .7rem;font-size:.85rem;color:#334155}
+.profundo-ia__sug[data-agregado]{outline:2px solid #22c55e}
 </style>
 </head>
 <body>
@@ -18091,7 +18106,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 25</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 26</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18914,6 +18929,10 @@ D. Ajusta tus expectativas a la edad y al nivel del curso.
 Si un criterio no se puede observar en el documento (por ejemplo, el uso formativo posterior), marca "aplicabilidad": "no_evidenciable" en vez de castigarlo.
 Si el material no es un instrumento de evaluación (guía, presentación), evalúalo como material de aprendizaje con los mismos criterios en lo que corresponda.
 
+APRENDIZAJE PROFUNDO (Nuevas Pedagogías para el Aprendizaje Profundo, NPP): además de los 8 criterios, revisa si el material promueve aprendizaje profundo: tareas con propósito y desafío real, transferencia a situaciones nuevas, voz y autonomía del estudiante, metacognición (reflexionar sobre cómo aprende) y las competencias 6C (Carácter, Ciudadanía, Colaboración, Comunicación, Creatividad, Pensamiento Crítico). En "aprendizajeProfundo" indica el "nivel" (alto|medio|bajo), las 6C que el material SÍ trabaja con evidencia ("c6Presentes", solo nombres de la lista), un "comentario" breve y 1 a 3 "sugerencias" concretas para profundizar (cada una empieza con un verbo y trae un ejemplo). Si el docente declara 6C, compáralas con las que de verdad aparecen.
+
+RETROALIMENTACIÓN CON AMBOS ENFOQUES: las fortalezas, las debilidades (con su "comoMejorar" y su "ejemplo") y los próximos pasos deben apoyarse explícitamente en la evaluación auténtica y en el aprendizaje profundo: nombra el criterio o la competencia 6C a la que se refiere cada punto (por ejemplo: 'Realismo: …', 'Pensamiento crítico: …') y propone mejoras que hagan la tarea más real, desafiante y reflexiva, no solo correcciones de forma.
+
 PRIMERO, ASIGNATURA: antes de todo, mira de qué trata realmente el documento (no lo que dice el formulario). En "asignaturaDetectada" escribe la asignatura a la que corresponde el contenido del documento, y en "correspondeAsignatura" pon "si" si coincide con la asignatura declarada o "no" si es de otra asignatura (por ejemplo, una guía de fracciones subida como Historia). Si es "no": la coherencia es "baja", "abordados" va vacío, el "comentario" de la coherencia debe decir claramente que el documento parece ser de otra asignatura y cuál, el criterio "alineacion" no puede superar 20 y la primera debilidad debe ser esa. Nunca digas que un material está alineado con los OA si sus contenidos no tratan de lo que piden esos OA.
 
 COHERENCIA CON LO PLANIFICADO: el docente declara las clases, contenidos y objetivos que aborda el material. Compara el documento con esa declaración (triangulación): ¿lo que pide o evalúa el material corresponde a esos contenidos y objetivos? Sé estricto: un OA solo está «abordado» si el documento trabaja ese mismo contenido o habilidad, con evidencia concreta; parecidos generales (ambos usan textos, ambos tienen preguntas) no cuentan. Indica qué contenidos declarados sí aparecen, cuáles no aparecen y qué pide el material que no está en lo declarado.
@@ -18946,6 +18965,7 @@ Responde SOLO con este JSON válido:
 "reescrituras":[{"id":"","antes":"cita textual","despues":""}],
 "coherencia":{"nivel":"alta|media|baja|sin_datos","comentario":"","abordados":["contenido declarado que sí aparece"],"noAbordados":["contenido declarado que no aparece"],"fueraDePlan":["lo que pide el material y no está declarado"],"oas":[{"oa":"OA 3: frase corta","estado":"completo|parcial|ausente","actividades":"Preguntas 1 a 4","comentario":""}]},
 "seguimiento":[{"observacion":"","estado":"resuelta|parcial|pendiente","comentario":"","evidencia":""}],
+"aprendizajeProfundo":{"nivel":"alto|medio|bajo","c6Presentes":["Pensamiento Crítico"],"comentario":"","sugerencias":[""]},
 "adaptacion":{"nivel":"adecuada|mejorable|insuficiente|sin_adaptacion","mantieneObjetivos":"si|parcial|no","comentario":"","fortalezas":[""],"ajustes":[""]},
 "reglasOro":["5 reglas breves"],"instrumentoSugerido":"","proximosPasos":["pasos concretos"]}`;
 
@@ -18963,8 +18983,9 @@ Responde SOLO con este JSON válido:
                 oas: { type: 'ARRAY', items: obj({ oa: S, estado: S, actividades: S, comentario: S }, ['oa', 'estado', 'actividades']) } }, ['nivel', 'comentario', 'abordados', 'noAbordados', 'fueraDePlan', 'oas']),
             seguimiento: { type: 'ARRAY', items: obj({ observacion: S, estado: S, comentario: S, evidencia: S }, ['observacion', 'estado', 'comentario']) },
             adaptacion: obj({ nivel: S, mantieneObjetivos: S, comentario: S, fortalezas: L, ajustes: L }, ['nivel']),
+            aprendizajeProfundo: obj({ nivel: S, c6Presentes: L, comentario: S, sugerencias: L }),
             reglasOro: L, instrumentoSugerido: S, proximosPasos: L
-        }, ['asignaturaDetectada', 'correspondeAsignatura', 'puntajeGlobal', 'resumen', 'criterios', 'fortalezas', 'debilidades', 'reescrituras', 'coherencia', 'proximosPasos']);
+        }, ['asignaturaDetectada', 'correspondeAsignatura', 'puntajeGlobal', 'resumen', 'criterios', 'fortalezas', 'debilidades', 'reescrituras', 'coherencia', 'aprendizajeProfundo', 'proximosPasos']);
     })();
     /** Familia de una asignatura (para comparar nombres distintos de la misma área). */
     const familiaAsignatura = (n) => {
@@ -19083,7 +19104,11 @@ Responde SOLO con este JSON válido:
         const adaptacion = ad && ['adecuada', 'mejorable', 'insuficiente'].includes(ad.nivel)
             ? { nivel: ad.nivel, mantieneObjetivos: ['si', 'parcial', 'no'].includes(ad.mantieneObjetivos) ? ad.mantieneObjetivos : '', comentario: ad.comentario || '', fortalezas: lista(ad.fortalezas).filter(Boolean), ajustes: lista(ad.ajustes).filter(Boolean) }
             : null;
-        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia, seguimiento, adaptacion };
+        const ap = ia.aprendizajeProfundo && typeof ia.aprendizajeProfundo === 'object' ? ia.aprendizajeProfundo : null;
+        const aprendizajeProfundo = ap && ['alto', 'medio', 'bajo'].includes(ap.nivel)
+            ? { nivel: ap.nivel, c6Presentes: lista(ap.c6Presentes).map(c => COMPETENCIAS_6C.find(x => x.toLowerCase() === String(c).toLowerCase().trim())).filter(Boolean), comentario: ap.comentario || '', sugerencias: lista(ap.sugerencias).filter(Boolean) }
+            : null;
+        return { ...ia, criterios: crit, puntajeGlobal: global, reglasOro: lista(ia.reglasOro), proximosPasos: lista(ia.proximosPasos), fortalezas: lista(ia.fortalezas), debilidades: lista(ia.debilidades), reescrituras: lista(ia.reescrituras), coherencia, seguimiento, adaptacion, aprendizajeProfundo };
     };
     /** Huella del par original + adaptada (si cambia cualquiera de las dos, el análisis se rehace). */
     const huellaConPie = (texto, textoPie) => textoPie ? huellaTexto(String(texto || '') + '\n##PIE##\n' + textoPie) : huellaTexto(texto);
@@ -19148,6 +19173,7 @@ Responde SOLO con este JSON válido:
         ia.coherencia && ia.coherencia.nivel !== 'sin_datos' ? textoCoherenciaIA(ia.coherencia) : '',
         ia.fortalezas.length ? 'Lo que está bien logrado:\n' + ia.fortalezas.map((f, i) => `${i + 1}. ${textoFortalezaIA(f)}`).join('\n') : '',
         ia.debilidades.length ? 'Ajustes que le pedimos:\n' + ia.debilidades.map((d, i) => `${i + 1}. ${textoDebilidadIA(d)}`).join('\n') : '',
+        ia.aprendizajeProfundo && ia.aprendizajeProfundo.sugerencias.length ? 'Para profundizar el aprendizaje:\n' + ia.aprendizajeProfundo.sugerencias.map((s, i) => `${i + 1}. ${s}`).join('\n') : '',
         ia.adaptacion ? 'Versión adaptada (PIE):\n' + [`${NIVELES_ADAPTACION[ia.adaptacion.nivel].texto}${ia.adaptacion.mantieneObjetivos ? ' · ' + MANTIENE_OA[ia.adaptacion.mantieneObjetivos] : ''}${ia.adaptacion.comentario ? '. ' + ia.adaptacion.comentario : ''}`, ...ia.adaptacion.ajustes].map((x, i) => `${i + 1}. ${x}`).join('\n') : '',
         ia.proximosPasos.length ? 'Próximos pasos:\n' + ia.proximosPasos.map((p, i) => `${i + 1}. ${p}`).join('\n') : ''
     ].filter(Boolean).join('\n\n');
@@ -19292,6 +19318,21 @@ Responde SOLO con este JSON válido:
                                     <div><small>Después</small><p>{r.despues}</p></div>
                                 </div>
                                 <BotonesItem id={`r${i}`} texto={`Reescriba «${r.antes}» así: «${r.despues}»`}/>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {ia.aprendizajeProfundo && (
+                    <div className="profundo-ia" data-nivel={ia.aprendizajeProfundo.nivel}>
+                        <h5><LucideIcon iconName="Brain" size={16}/> Aprendizaje profundo (6C): <b>{ia.aprendizajeProfundo.nivel}</b></h5>
+                        <div className="profundo-ia__6c">
+                            {COMPETENCIAS_6C.map(c => <span key={c} data-on={ia.aprendizajeProfundo.c6Presentes.includes(c) ? 'si' : undefined} title={ia.aprendizajeProfundo.c6Presentes.includes(c) ? 'La trabaja' : 'No se observa'}>{ia.aprendizajeProfundo.c6Presentes.includes(c) ? '✓ ' : ''}{c}</span>)}
+                        </div>
+                        {ia.aprendizajeProfundo.comentario && <p>{ia.aprendizajeProfundo.comentario}</p>}
+                        {ia.aprendizajeProfundo.sugerencias.map((s, i) => (
+                            <div key={i} className="profundo-ia__sug" data-agregado={agregado(s) ? 'si' : undefined}>
+                                <span>{s}</span>
+                                {onAgregar && <span className="informe-ia__acciones"><BotonAgregar texto={s}/></span>}
                             </div>
                         ))}
                     </div>
@@ -20854,7 +20895,29 @@ Responde SOLO con este JSON válido:
     };
     const nuevoIdBanco = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const ordenNivel = (n) => { const i = NIVELES_DEFAULT.indexOf(n); return i === -1 ? 99 : i; };
-    const tipoDe = (it) => it.tipoPregunta || it.tipo || '';
+    /** Varios niveles en un texto («3° Medio y 4° Medio») ↔ lista. */
+    const unirNiveles = (l) => { const s = [...new Set(l)].sort((a, b) => ordenNivel(a) - ordenNivel(b)); return s.length > 1 ? s.slice(0, -1).join(', ') + ' y ' + s[s.length - 1] : (s[0] || ''); };
+    const partirNiveles = (t) => String(t || '').split(/\s*(?:,| y )\s*/).map(x => x.trim()).filter(Boolean);
+    const nivelesSeCruzan = (a, b) => { const x = partirNiveles(a); return partirNiveles(b).some(n => x.includes(n)); };
+    /** Electivo de la asignatura (grupo con sus niveles), si lo es. */
+    const grupoElectivoDe = (dbData, asignaturaId, user) => {
+        const asig = (dbData.asignaturas || []).find(a => a.id === asignaturaId) || {};
+        const asign = (dbData.asignaciones || []).find(a => a.asignaturaId === asignaturaId && a.esElectivo && a.nombreGrupo && (!user || a.docenteId === user.uid))
+            || (dbData.asignaciones || []).find(a => a.asignaturaId === asignaturaId && a.esElectivo && a.nombreGrupo);
+        const g = (dbData.gruposElectivos || []).find(x => (asig.grupoId && x.id === asig.grupoId) || (asig.nombreGrupo && x.nombre === asig.nombreGrupo) || (asign && x.nombre === asign.nombreGrupo));
+        if (g && (g.niveles || []).length) return { nombre: g.nombre, niveles: g.niveles.slice().sort((a, b) => ordenNivel(a) - ordenNivel(b)) };
+        if (asig.esElectivo || asign) {
+            const nivs = [...new Set((dbData.asignaciones || []).filter(a => a.asignaturaId === asignaturaId).map(a => a.nivel))];
+            if (nivs.length > 1) return { nombre: asig.nombreGrupo || (asign && asign.nombreGrupo) || '', niveles: nivs.sort((a, b) => ordenNivel(a) - ordenNivel(b)) };
+        }
+        return null;
+    };
+    const nivelDeMaterialBanco = (dbData, m) => {
+        if (!m.esElectivo) return m.nivel;
+        const g = (dbData.gruposElectivos || []).find(x => x.nombre === m.nombreGrupo);
+        return g && (g.niveles || []).length > 1 ? unirNiveles(g.niveles) : m.nivel;
+    };
+    const tipoDe =(it) => it.tipoPregunta || it.tipo || '';
     const normalizarPregunta = (x, extra) => {
         const alternativas = (Array.isArray(x.alternativas) ? x.alternativas : []).map(a => String(a || '').replace(/^\s*[a-fA-F][).]\s*/, '').trim()).filter(Boolean).slice(0, 6);
         return {
@@ -20902,27 +20965,47 @@ Responde SOLO con JSON válido: {"preguntas":[{"enunciado":"","tipo":"","alterna
 
     // ----- IA: crear una guía o instrumento -----
     const SISTEMA_CREAR = `Eres un docente experto y asesor de la Unidad Técnico Pedagógica de un colegio chileno. Creas materiales para el aula alineados al currículum nacional (Mineduc), en español de Chile y adecuados a la edad del curso.
-Según el tipo pedido:
-- Guía de aprendizaje: primero explica el contenido paso a paso en lenguaje simple (en "explicacion" de cada sección, con al menos un ejemplo resuelto), luego propone actividades graduadas de menor a mayor complejidad y termina con una breve autoevaluación.
-- Guía de trabajo: actividades y ejercicios para practicar, graduados de menor a mayor complejidad, con instrucciones claras.
-- Prueba o instrumento: ítems variados (selección múltiple, desarrollo, aplicación), puntaje por ítem en "puntaje" y la respuesta correcta o el criterio de corrección en "respuesta".
-- Ticket de salida: 3 a 5 preguntas breves sobre lo esencial de la clase.
-Reglas:
-- Cada ítem trabaja uno de los OA entregados: indica su código en "oa".
-- Usa situaciones reales y cercanas a estudiantes chilenos (evaluación auténtica) y diversifica (DUA): apoyos, ejemplos y distintos niveles de dificultad.
+
+MARCO DEL COLEGIO (obligatorio). Todo material se diseña desde dos enfoques, que son los mismos con que la UTP analiza después los materiales:
+
+1) APRENDIZAJE PROFUNDO (Nuevas Pedagogías para el Aprendizaje Profundo, NPP):
+- Tareas con propósito y significado: el estudiante resuelve un problema o desafío real, no solo repite.
+- Desarrolla de forma explícita las competencias 6C indicadas (Carácter, Ciudadanía, Colaboración, Comunicación, Creatividad, Pensamiento Crítico): cada actividad clave dice qué C trabaja y cómo.
+- Progresión: activar conocimientos previos → comprender (explicación y modelado) → aplicar → transferir a una situación nueva → crear o proponer.
+- Voz y autonomía del estudiante (elecciones, preguntas propias) y momentos de metacognición (¿qué aprendí?, ¿cómo lo aprendí?, ¿qué me costó?).
+- Colaboración con roles cuando corresponda y uso de evidencia para argumentar.
+
+2) EVALUACIÓN AUTÉNTICA, con los 8 criterios del Evaluador de Autenticidad del colegio:
+- Realismo y contextualización: situaciones reales y cercanas a estudiantes chilenos (su comuna, su región, su vida diaria).
+- Desafío cognitivo: más allá de recordar; pide analizar, evaluar o crear (taxonomía de Bloom), con ítems de distinta complejidad.
+- Identidad, rol y contexto social: el estudiante asume un rol (investigador, periodista, asesor, ciudadano…) frente a una audiencia o propósito.
+- Alineación e instrucciones: cada ítem trabaja un OA entregado e indica su código; instrucciones claras y precisas.
+- Transparencia de los criterios: el estudiante sabe cómo será evaluado (puntaje por ítem, criterios o una rúbrica breve).
+- Uso formativo y juicio evaluativo: incluye autoevaluación o coevaluación y espacio para que el estudiante juzgue la calidad de su propio trabajo.
+- Integración saber, saber hacer y ser: conocimientos, habilidades y actitudes en la misma tarea.
+- Diversificación, DUA y equidad: distintas formas de representar y de responder, apoyos (ejemplos, glosario, pasos) y niveles de dificultad.
+
+SEGÚN EL TIPO PEDIDO:
+- Guía de aprendizaje: secciones «Activo lo que sé», «Aprendo» (explicación paso a paso en lenguaje simple, con al menos un ejemplo resuelto, en "explicacion"), «Practico» (actividades graduadas), «Aplico en una situación real» (desafío auténtico con rol) y «Reflexiono» (metacognición y autoevaluación).
+- Guía de trabajo: una situación o desafío que da sentido al trabajo, actividades graduadas de menor a mayor complejidad, una tarea de transferencia y una breve autoevaluación.
+- Prueba o instrumento: ítems variados (selección múltiple con contexto, desarrollo, aplicación) organizados en torno a una situación auténtica, con puntaje por ítem en "puntaje", la respuesta o el criterio de corrección en "respuesta" y, si hay ítems de desarrollo o un producto, una rúbrica breve en la última sección (en "explicacion").
+- Ticket de salida: 3 a 5 preguntas breves sobre lo esencial, al menos una de aplicación y una de metacognición.
+
+REGLAS:
 - Escribe tus propios textos; no copies textos extensos con derechos de autor. Si un ítem necesita un texto, tabla o caso, ponlo en "contexto".
-- Si se entregan PREGUNTAS DE REFERENCIA del banco del colegio, úsalas como modelo: puedes reutilizar las buenas tal cual o adaptarlas.
+- Si se entregan PREGUNTAS DE REFERENCIA del banco del colegio, úsalas como modelo: puedes reutilizar las buenas tal cual o adaptarlas para hacerlas más auténticas.
 - "alternativas" solo con el texto (sin letras); en selección múltiple, 4 alternativas con una sola correcta y distractores plausibles.
 - "respuesta" siempre completa (la pauta es para el docente).
+- En "fundamento" explica al docente, en 3 a 6 puntos breves (uno por línea, empezando con '- '), cómo el material aplica el aprendizaje profundo (qué 6C y dónde) y cada criterio de evaluación auténtica relevante (en qué sección o ítem).
 - Dentro de los textos usa comillas simples, nunca dobles.
-Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","secciones":[{"titulo":"","explicacion":"","items":[{"enunciado":"","tipo":"seleccion|vf|desarrollo|completar|terminos|actividad","alternativas":[],"respuesta":"","puntaje":0,"oa":"","contexto":""}]}],"cierre":""}`;
+Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","secciones":[{"titulo":"","explicacion":"","items":[{"enunciado":"","tipo":"seleccion|vf|desarrollo|completar|terminos|actividad","alternativas":[],"respuesta":"","puntaje":0,"oa":"","contexto":""}]}],"cierre":"","fundamento":""}`;
     const ESQUEMA_CREAR = (() => {
         const S = { type: 'STRING' };
         return {
             type: 'OBJECT', properties: {
-                titulo: S, objetivo: S, instrucciones: S, cierre: S,
+                titulo: S, objetivo: S, instrucciones: S, cierre: S, fundamento: S,
                 secciones: { type: 'ARRAY', items: { type: 'OBJECT', properties: { titulo: S, explicacion: S, items: { type: 'ARRAY', items: ESQUEMA_ITEM } }, required: ['titulo', 'items'] } }
-            }, required: ['titulo', 'objetivo', 'instrucciones', 'secciones']
+            }, required: ['titulo', 'objetivo', 'instrucciones', 'secciones', 'fundamento']
         };
     })();
 
@@ -21040,8 +21123,11 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
             : [...new Map(mias.map(a => [a.asignaturaId, { id: a.asignaturaId, nombre: nombreAsignatura(dbData, a.asignaturaId) }])).values()];
         const niveles = (asigId) => {
             const propios = mias.filter(a => a.asignaturaId === asigId).map(a => a.nivel);
-            const lista = todas ? [...new Set([...propios, ...NIVELES_DEFAULT])] : [...new Set(propios)];
-            return lista.sort((a, b) => ordenNivel(a) - ordenNivel(b));
+            const grupo = grupoElectivoDe(dbData, asigId, user);
+            // Electivo con varios niveles: primero la opción con todos sus niveles juntos
+            const lista = grupo ? [...new Set([...grupo.niveles, ...propios])] : todas ? [...new Set([...propios, ...NIVELES_DEFAULT])] : [...new Set(propios)];
+            const orden = lista.sort((a, b) => ordenNivel(a) - ordenNivel(b));
+            return grupo && grupo.niveles.length > 1 ? [unirNiveles(grupo.niveles), ...orden] : orden;
         };
         return { asignaturas: asignaturas.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre))), niveles };
     };
@@ -21050,9 +21136,12 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
         if (!asignaturaId || !nivel) return vacio;
         try {
             const anio = getAcademicYear();
-            const delAnio = (dbData.asignaciones || []).filter(x => x.asignaturaId === asignaturaId && x.nivel === nivel && Number(x.year || 2025) === Number(anio));
+            const nivs = partirNiveles(nivel), multinivel = nivs.length > 1;
+            const delAnio = (dbData.asignaciones || []).filter(x => x.asignaturaId === asignaturaId && nivs.includes(x.nivel) && Number(x.year || 2025) === Number(anio));
             const a = delAnio.find(x => x.docenteId === user.uid) || delAnio[0];
-            const ctx = { asignaturaId, nivel, letra: (a && a.letra) || 'A', letrasReales: a ? (a.letrasAgrupadas || [a.letra]) : ['A'], year: anio, esMixto: !!(a && a.isMixto), esElectivo: !!(a && a.esElectivo), nombreGrupo: (a && a.nombreGrupo) || '' };
+            const grupo = grupoElectivoDe(dbData, asignaturaId, user);
+            const ctx = { asignaturaId, nivel: nivs[0], letra: (a && a.letra) || 'A', letrasReales: a ? (a.letrasAgrupadas || [a.letra]) : ['A'], year: anio,
+                esMixto: multinivel || !!(a && a.isMixto), esElectivo: multinivel || !!(a && a.esElectivo), nombreGrupo: (a && a.nombreGrupo) || (grupo && grupo.nombre) || '' };
             const { cronoKey, unidades } = unidadesDelCurso(dbData, ctx);
             if (!unidad) return { ...vacio, unidades };
             const uc = unidades.find(u => String(u.numero) === String(unidad));
@@ -21061,7 +21150,7 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
             const oasM = soloOA([plan && plan.oaGlobal]);
             const oas = oasM.length ? oasM : soloOA(ses.map(s => s && s.oa));
             const contenidos = unicosTexto([...partirContenidos(plan && plan.contenidosBase), ...ses.flatMap(s => partirContenidos(s && s.contenido))]).slice(0, 40);
-            return { unidades, oas, contenidos, nombreUnidad: uc && uc.nombre && uc.nombre !== `Unidad ${unidad}` ? uc.nombre : '' };
+            return { unidades, oas, contenidos, nombreUnidad: uc && uc.nombre && uc.nombre !== `Unidad ${unidad}` ? uc.nombre : '', competencias6C: ((plan && plan.competencias6C) || []).filter(c => COMPETENCIAS_6C.includes(c)) };
         } catch (e) { console.warn('planParaCrear', e); return vacio; }
     };
     const SelectorCursoCrear = ({ dbData, user, valor, onChange, conUnidad = true }) => {
@@ -21079,7 +21168,7 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                 <label><span>Curso</span>
                     <select value={valor.nivel || ''} onChange={e => onChange({ ...valor, nivel: e.target.value, unidad: '' })} disabled={!valor.asignaturaId}>
                         <option value="">Elija…</option>
-                        {nivs.map(n => <option key={n} value={n}>{n}</option>)}
+                        {nivs.map(n => <option key={n} value={n}>{partirNiveles(n).length > 1 ? `${n} (electivo, ambos niveles)` : n}</option>)}
                     </select>
                 </label>
                 {conUnidad && (
@@ -21129,10 +21218,10 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
         const [f, setF] = useState({ asig: '', nivel: '', tipo: '', dif: '', q: '' });
         const [cuantas, setCuantas] = useState(40);
         const asigs = [...new Map(preguntas.map(p => [p.asignaturaId, p.asignaturaNombre])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
-        const nivs = [...new Set(preguntas.filter(p => !f.asig || p.asignaturaId === f.asig).map(p => p.nivel))].sort((a, b) => ordenNivel(a) - ordenNivel(b));
+        const nivs = [...new Set(preguntas.filter(p => !f.asig || p.asignaturaId === f.asig).flatMap(p => partirNiveles(p.nivel)))].sort((a, b) => ordenNivel(a) - ordenNivel(b));
         const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const q = norm(f.q);
-        const lista = preguntas.filter(p => (!f.asig || p.asignaturaId === f.asig) && (!f.nivel || p.nivel === f.nivel) && (!f.tipo || p.tipoPregunta === f.tipo) && (!f.dif || p.dificultad === f.dif)
+        const lista = preguntas.filter(p => (!f.asig || p.asignaturaId === f.asig) && (!f.nivel || nivelesSeCruzan(p.nivel, f.nivel)) && (!f.tipo || p.tipoPregunta === f.tipo) && (!f.dif || p.dificultad === f.dif)
             && (!q || norm([p.enunciado, p.contexto, p.oa, p.habilidad, (p.alternativas || []).join(' '), p.origen && p.origen.titulo].join(' ')).includes(q)))
             .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
         const marcar = (id) => setSel(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
@@ -21191,10 +21280,10 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
         const avisar = (r, de) => setNotification({ message: r.agregadas ? `Se agregaron ${r.agregadas} pregunta(s) al banco${de ? ' desde «' + de + '»' : ''}.${r.repetidas ? ` ${r.repetidas} ya estaban.` : ''}` : (r.repetidas ? 'Esas preguntas ya estaban en el banco.' : 'No se encontraron preguntas en ese documento.'), type: r.agregadas ? 'success' : 'info' });
 
         const deMaterial = async ({ m, v }) => {
-            const lista = await extraerPreguntasIA({ texto: v.texto, asignaturaNombre: m.asignaturaNombre, nivel: m.nivel, oas: oaDeMaterial(m), titulo: m.titulo, tipo: m.tipo });
+            const lista = await extraerPreguntasIA({ texto: v.texto, asignaturaNombre: m.asignaturaNombre, nivel: nivelDeMaterialBanco(dbData, m), oas: oaDeMaterial(m), titulo: m.titulo, tipo: m.tipo });
             const f = ahora();
             return lista.map(x => normalizarPregunta(x, {
-                id: nuevoIdBanco('p'), clase: 'pregunta', asignaturaId: m.asignaturaId, asignaturaNombre: m.asignaturaNombre, nivel: m.nivel, unidad: m.unidad || '',
+                id: nuevoIdBanco('p'), clase: 'pregunta', asignaturaId: m.asignaturaId, asignaturaNombre: m.asignaturaNombre, nivel: nivelDeMaterialBanco(dbData, m), unidad: m.unidad || '',
                 origen: { tipo: 'material', materialId: m.id, version: v.n, titulo: m.titulo, docenteNombre: m.docenteNombre, aprobado: m.estado === 'aprobado' },
                 autorUid: user.uid, autorNombre: user.name, fecha: f, anio: Number(m.anio) || getAcademicYear()
             }));
@@ -21336,8 +21425,9 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
             const items = elegidas.map(p => ({ ...p, puntaje: esPrueba ? Number(pts(p)) || 0 : 0 }));
             const t = titulo.trim() || (esPrueba ? 'Evaluación' : 'Guía de trabajo') + (asigs.length === 1 ? ' de ' + asigs[0] : '');
             onListo({
-                titulo: t, tipoDoc: tipo === 'prueba' ? 'prueba' : 'guia_trabajo', asignaturaId: elegidas[0].asignaturaId, asignaturaNombre: asigs.join(', '), nivel: nivs.join(', '), unidad: '',
-                texto: textoDocumento({ titulo: t, asignaturaNombre: asigs.join(', '), nivel: nivs.join(', '), instrucciones, secciones: [{ titulo: '', items }], conPuntaje: esPrueba })
+                titulo: t, tipoDoc: tipo === 'prueba' ? 'prueba' : 'guia_trabajo', asignaturaId: elegidas[0].asignaturaId, asignaturaNombre: asigs.join(', '), nivel: unirNiveles(nivs.flatMap(partirNiveles)), unidad: '',
+                oas: [...new Set(elegidas.map(p => p.oa).filter(Boolean))],
+                texto: textoDocumento({ titulo: t, asignaturaNombre: asigs.join(', '), nivel: unirNiveles(nivs.flatMap(partirNiveles)), instrucciones, secciones: [{ titulo: '', items }], conPuntaje: esPrueba })
             });
         };
         return (
@@ -21378,15 +21468,15 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
 
     // ----- Pestaña: crear con IA -----
     const CrearConIA = ({ user, dbData, preguntas, sel, onListo }) => {
-        const [f, setF] = useState({ tipo: 'guia_aprendizaje', asignaturaId: '', nivel: '', unidad: '', oas: [], contenidos: [], cantidad: 10, dificultad: 'media', duracion: 45, extra: '', referencia: 'banco' });
+        const [f, setF] = useState({ tipo: 'guia_aprendizaje', asignaturaId: '', nivel: '', unidad: '', oas: [], contenidos: [], c6: ['Pensamiento Crítico', 'Colaboración'], cantidad: 10, dificultad: 'media', duracion: 45, extra: '', referencia: 'banco' });
         const [ocupado, setOcupado] = useState(false);
         const [error, setError] = useState('');
         const plan = planParaCrear(dbData, user, f.asignaturaId, f.nivel, f.unidad);
         const claveOA = plan.oas.join('|');
-        useEffect(() => { setF(x => ({ ...x, oas: plan.oas.slice(), contenidos: [] })); }, [claveOA]);
+        useEffect(() => { setF(x => ({ ...x, oas: plan.oas.slice(), contenidos: [], c6: (plan.competencias6C || []).length ? plan.competencias6C.slice() : x.c6 })); }, [claveOA + '#' + (plan.competencias6C || []).join('|')]);
         const asigNombre = nombreAsignatura(dbData, f.asignaturaId);
         const codigos = new Set(f.oas.map(o => codigoOA(o)).filter(Boolean));
-        const delCurso = preguntas.filter(p => p.asignaturaId === f.asignaturaId && p.nivel === f.nivel);
+        const delCurso = preguntas.filter(p => p.asignaturaId === f.asignaturaId && nivelesSeCruzan(p.nivel, f.nivel));
         const referencias = f.referencia === 'seleccion' ? sel.map(id => preguntas.find(p => p.id === id)).filter(Boolean).slice(0, 25)
             : f.referencia === 'banco' ? delCurso.slice().sort((a, b) => ((codigos.has(b.oa) ? 2 : 0) + (String(b.unidad) === String(f.unidad) ? 1 : 0) + (b.origen && b.origen.aprobado ? 1 : 0))
                 - ((codigos.has(a.oa) ? 2 : 0) + (String(a.unidad) === String(f.unidad) ? 1 : 0) + (a.origen && a.origen.aprobado ? 1 : 0))).slice(0, 12) : [];
@@ -21403,6 +21493,8 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                     (f.contenidos.length ? f.contenidos : plan.contenidos).length ? 'Contenidos:\n' + (f.contenidos.length ? f.contenidos : plan.contenidos).map(c => '- ' + c).join('\n') : '',
                     `Cantidad aproximada de preguntas o actividades: ${f.tipo === 'ticket' ? Math.min(5, f.cantidad) : f.cantidad}`,
                     `Dificultad: ${DIFICULTADES[f.dificultad]}`, `Tiempo disponible: ${f.duracion} minutos`,
+                    partirNiveles(f.nivel).length > 1 ? `Es un electivo multinivel (${f.nivel}): el material debe servir a estudiantes de todos esos niveles, con desafíos ajustables.` : '',
+                    'Competencias 6C (aprendizaje profundo) a desarrollar:\n' + (f.c6.length ? f.c6 : COMPETENCIAS_6C).map(c => { const g = ((dbData.config && dbData.config.glosario) || []).find(x => x.concepto === c); return '- ' + c + (g && g.definicion ? ': ' + g.definicion : '') + (g && g.acciones ? ' Acciones esperadas: ' + g.acciones : ''); }).join('\n'),
                     f.extra.trim() ? `Indicaciones del docente: ${f.extra.trim()}` : '',
                     referencias.length ? 'PREGUNTAS DE REFERENCIA DEL BANCO DEL COLEGIO:\n' + referencias.map((p, i) => `${i + 1}. ${p.contexto ? '[Contexto: ' + p.contexto.slice(0, 300) + '] ' : ''}${p.enunciado}${(p.alternativas || []).length ? ' | Alternativas: ' + p.alternativas.join(' / ') : ''}${p.respuesta ? ' | Respuesta: ' + p.respuesta : ''}${p.oa ? ' | ' + p.oa : ''}`).join('\n') : ''
                 ].filter(Boolean).join('\n\n');
@@ -21419,7 +21511,8 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                 if (!secciones.length) throw new Error('La IA no devolvió actividades. Intente de nuevo o agregue indicaciones.');
                 const titulo = String(j.titulo || `${tipo.nombre} · ${asigNombre}`).trim();
                 onListo({
-                    titulo, tipoDoc: f.tipo, asignaturaId: f.asignaturaId, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad,
+                    titulo, tipoDoc: f.tipo, asignaturaId: f.asignaturaId, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '',
+                    oas: f.oas.length ? f.oas : plan.oas, contenidos: f.contenidos.length ? f.contenidos : plan.contenidos, competencias6C: f.c6, fundamento: String(j.fundamento || '').trim(),
                     texto: textoDocumento({ titulo, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, objetivo: j.objetivo, instrucciones: j.instrucciones, secciones, cierre: j.cierre, conPuntaje: f.tipo === 'prueba' }),
                     creadoConIA: true
                 });
@@ -21447,6 +21540,8 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                         <p className="crear-etiqueta">Contenidos <small>(si no marca ninguno, se usan todos los de la unidad)</small></p>
                         <ChipsMarcar opciones={plan.contenidos} valor={f.contenidos} onChange={contenidos => setF({ ...f, contenidos })} vacio="Esta unidad no tiene contenidos registrados."/>
                     </>}
+                    <p className="crear-etiqueta">Competencias 6C que desarrollará <small>(aprendizaje profundo{(plan.competencias6C || []).length ? '; vienen marcadas las de la planificación' : ''})</small></p>
+                    <ChipsMarcar opciones={COMPETENCIAS_6C} valor={f.c6} onChange={c6 => setF({ ...f, c6 })} vacio=""/>
                 </section>
                 <section className="crear-bloque">
                     <h3><LucideIcon iconName="SlidersHorizontal" size={18}/> 3. Detalles</h3>
@@ -21487,6 +21582,26 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
             w.document.open(); w.document.write(paginaDocumento(doc.titulo, cuerpo(conPauta), true)); w.document.close();
         };
         const nPreg = preguntasDeTexto(doc.texto).length;
+        // Evaluación con los mismos criterios con que UTP analiza los materiales (8 criterios + coherencia con los OA)
+        const [evaluando, setEvaluando] = useState(false);
+        const [errorEval, setErrorEval] = useState('');
+        const huellaActual = huellaTexto(doc.texto);
+        const iaVigente = doc.ia && doc.ia.huella === huellaActual ? doc.ia : null;
+        const evaluar = async () => {
+            setEvaluando(true); setErrorEval('');
+            try {
+                const esInstrumento = doc.tipoDoc === 'prueba' || doc.tipoDoc === 'ticket';
+                const m = {
+                    asignaturaNombre: doc.asignaturaNombre || 'Sin indicar', nivel: doc.nivel || '', letra: '', tipo: esInstrumento ? 'Instrumento de evaluación' : 'Guía de trabajo',
+                    unidad: doc.unidad || 'sin indicar', unidadNombre: doc.unidadNombre || '', titulo: doc.titulo,
+                    nota: (doc.competencias6C || []).length ? 'Competencias 6C que busca desarrollar: ' + doc.competencias6C.join(', ') : '',
+                    oaClases: doc.oas || [], contenidos: (doc.contenidos || []).join('\n')
+                };
+                const r = await analizarMaterialIA(m, doc.texto, null, '');
+                setDoc({ ...doc, ia: { ...r, huella: huellaActual } });
+            } catch (e) { setErrorEval(e.message || String(e)); }
+            finally { setEvaluando(false); }
+        };
         return (
             <div className="crear-secciones">
                 <div className="editor-doc__cabeza">
@@ -21523,6 +21638,23 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                     <button type="button" className="boton-primario" onClick={() => onGuardar(doc)}><LucideIcon iconName="Save" size={16}/> {doc.id ? 'Guardar cambios' : 'Guardar en mis creaciones'}</button>
                 </div>
                 <p className="crear-ayuda"><LucideIcon iconName="Info" size={14}/> Para que UTP lo revise y se imprima, descárguelo en Word, revíselo y súbalo en «Mis materiales».</p>
+                {doc.fundamento && (
+                    <section className="crear-bloque fundamento-doc">
+                        <h3><LucideIcon iconName="Brain" size={18}/> Fundamento pedagógico <small>(solo para el docente, no se imprime)</small></h3>
+                        {(doc.competencias6C || []).length > 0 && <div className="crear-chips">{doc.competencias6C.map(c => <span key={c} className="crear-chip" aria-pressed="true">{c}</span>)}</div>}
+                        <TextoRetro texto={doc.fundamento}/>
+                    </section>
+                )}
+                <section className="crear-bloque">
+                    <h3><LucideIcon iconName="ShieldCheck" size={18}/> Revisión con los criterios del colegio</h3>
+                    <p className="crear-ayuda">La misma IA y los mismos 8 criterios de evaluación auténtica con que UTP analiza los materiales, más la coherencia con los OA. Así sabe cómo saldría en la revisión antes de subirlo.</p>
+                    {errorEval && <p className="crear-error" role="alert"><LucideIcon iconName="AlertCircle" size={16}/> {errorEval}</p>}
+                    {doc.ia && !iaVigente && <p className="crear-aviso"><LucideIcon iconName="RefreshCw" size={15}/> El texto cambió desde la última revisión. Vuelva a revisarlo para ver el puntaje actualizado.</p>}
+                    <div className="crear-acciones" style={{ justifyContent: 'flex-start' }}>
+                        <button type="button" className="boton-primario" disabled={evaluando} onClick={evaluar}><LucideIcon iconName="ShieldCheck" size={16}/> {evaluando ? 'Revisando…' : iaVigente ? 'Revisar otra vez' : 'Revisar con los criterios del colegio'}</button>
+                    </div>
+                    {doc.ia && <InformeIA ia={{ ...doc.ia, __ubicadas: [] }} compacto/>}
+                </section>
             </div>
         );
     };
@@ -21552,7 +21684,8 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
         const guardarDoc = (d) => {
             const ahora = new Date().toISOString();
             const id = d.id || nuevoIdBanco('d');
-            const item = { id, clase: 'documento', titulo: String(d.titulo || 'Sin título').trim(), texto: d.texto, tipoDoc: d.tipoDoc || '', asignaturaId: d.asignaturaId || '', asignaturaNombre: d.asignaturaNombre || '', nivel: d.nivel || '', unidad: d.unidad || '', creadoConIA: !!d.creadoConIA, autorUid: user.uid, autorNombre: user.name, fecha: d.fecha || ahora, actualizado: ahora, anio: getAcademicYear() };
+            const item = { id, clase: 'documento', titulo: String(d.titulo || 'Sin título').trim(), texto: d.texto, tipoDoc: d.tipoDoc || '', asignaturaId: d.asignaturaId || '', asignaturaNombre: d.asignaturaNombre || '', nivel: d.nivel || '', unidad: d.unidad || '', unidadNombre: d.unidadNombre || '', creadoConIA: !!d.creadoConIA,
+                oas: d.oas || [], contenidos: d.contenidos || [], competencias6C: d.competencias6C || [], fundamento: d.fundamento || '', ...(d.ia ? { ia: d.ia } : {}), autorUid: user.uid, autorNombre: user.name, fecha: d.fecha || ahora, actualizado: ahora, anio: getAcademicYear() };
             setDbData(prev => ({ ...prev, banco: [...(prev.banco || []).filter(x => x.id !== id), item] }));
             setDoc({ ...d, id, fecha: item.fecha });
             setNotification({ message: 'Documento guardado en «Mis creaciones».', type: 'success' });
