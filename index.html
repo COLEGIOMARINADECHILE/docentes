@@ -2166,6 +2166,13 @@ button:disabled { cursor: not-allowed; }
 .espec-ia td{padding:.4rem .5rem;border:1px solid #e0f2fe;vertical-align:top;color:#334155}
 .espec-ia__total td{font-weight:800;background:#f8fafc}
 .espec-ia p{margin:0;font-size:.85rem;color:#475569;line-height:1.5}
+/* v30: tabla de especificaciones del docente y en la revisión */
+.espec-ia__origen{margin-left:.5rem;font-size:.72rem;font-weight:600;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:.1rem .5rem}
+.espec-falta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .75rem;padding:.6rem .8rem;border:1px dashed #94a3b8;border-radius:.6rem;background:#f8fafc}
+.espec-falta p{margin:0;display:flex;align-items:center;gap:.4rem;font-size:.88rem;color:#334155}
+.tarjeta-material__espec{margin:.6rem 0;padding:.5rem .75rem;border:1px solid #e2e8f0;border-radius:.6rem;background:#fff}
+.tarjeta-material__espec>summary{cursor:pointer;font-weight:600;color:#1e293b}
+
 </style>
 </head>
 <body>
@@ -18124,7 +18131,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 29</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 30</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -19196,6 +19203,44 @@ Responde SOLO con este JSON válido:
         }
         throw new Error('La IA respondió dos veces con un formato incompleto. Espere un momento y pulse «Analizar con IA» otra vez.');
     };
+    /** Tabla de especificaciones (la usan el docente, la revisión y la retroalimentación). */
+    const TablaEspecificaciones = ({ e, origen, titulo }) => (
+        <div className="espec-ia">
+            <h5><LucideIcon iconName="Table" size={16}/> {titulo || 'Tabla de especificaciones del instrumento'}{origen ? <span className="espec-ia__origen">{origen}</span> : null}</h5>
+            <div className="espec-ia__tabla"><table>
+                <thead><tr><th>Ítems</th><th>OA</th><th>Indicador de evaluación</th><th>Habilidad</th><th>Tipo</th><th>{e.porPuntos ? 'Puntaje' : 'N° ítems'}</th><th>%</th></tr></thead>
+                <tbody>
+                    {e.filas.map((r, i) => <tr key={i}><td>{r.items}</td><td>{r.oa || '—'}</td><td>{r.indicador}</td><td>{r.habilidad || '—'}</td><td>{r.tipo || '—'}</td><td>{e.porPuntos ? r.puntaje : r.n}</td><td>{r.pct} %</td></tr>)}
+                    <tr className="espec-ia__total"><td>{e.nItems} ítems</td><td colSpan={4}>Total</td><td>{e.porPuntos ? e.total : e.nItems}</td><td>100 %</td></tr>
+                </tbody>
+            </table></div>
+            {e.porHabilidad.length > 0 && <p className="espec-ia__dist"><b>Distribución por habilidad:</b> {e.porHabilidad.map(h => `${h.h} ${h.pct} %`).join(' · ')}</p>}
+            {e.comentario && <p>{e.comentario}</p>}
+        </div>
+    );
+    /** La IA arma SOLO la tabla de especificaciones de un instrumento (consulta corta: no se corta ni se omite). */
+    const SISTEMA_ESPEC = `Eres especialista en evaluación educacional de un colegio chileno. Recibes el texto de un instrumento de evaluación (prueba, guía evaluada, rúbrica, lista de cotejo, etc.) y construyes su TABLA DE ESPECIFICACIONES, que muestra cómo se distribuye el instrumento.
+Reglas:
+- Revisa TODO el instrumento, de la primera a la última pregunta o actividad; no omitas ninguna. Si los ítems no están numerados, numéralos en el orden en que aparecen.
+- Agrupa los ítems que evalúan el mismo OA con el mismo indicador y la misma habilidad en una fila; en "items" escribe sus números (ej.: "1-5" o "6, 8").
+- "oa": el OA que evalúa (de los OA declarados si vienen; si no, el del currículum nacional que corresponda). "indicador": indicador de evaluación observable y breve. "habilidad": una de Recordar, Comprender, Aplicar, Analizar, Evaluar, Crear (taxonomía de Bloom revisada). "tipo": selección múltiple, verdadero o falso, términos pareados, completación, respuesta breve, desarrollo, actividad práctica, etc.
+- "puntaje": puntaje total de esos ítems según el instrumento; si el instrumento no indica puntajes, usa 0 en todas las filas.
+- "comentario": 1 o 2 oraciones simples sobre el equilibrio entre OA y habilidades (por ejemplo, si predominan las habilidades de recordar, si hay OA declarados sin ítems, o si una sección concentra demasiado puntaje).
+Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"items":"1-5","oa":"OA 3","indicador":"","habilidad":"","tipo":"","puntaje":0}],"comentario":""}`;
+    const ESQUEMA_ESPEC = { type: 'OBJECT', properties: { filas: { type: 'ARRAY', items: { type: 'OBJECT', properties: { items: { type: 'STRING' }, oa: { type: 'STRING' }, indicador: { type: 'STRING' }, habilidad: { type: 'STRING' }, tipo: { type: 'STRING' }, puntaje: { type: 'INTEGER' } }, required: ['items', 'oa', 'indicador', 'habilidad', 'tipo', 'puntaje'] } }, comentario: { type: 'STRING' } }, required: ['filas', 'comentario'] };
+    const generarEspecificacionesIA = async (m, texto) => {
+        if (!String(texto || '').trim()) throw new Error('No hay texto del documento para armar la tabla.');
+        const usuario = [`Asignatura: ${m.asignaturaNombre || ''}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo || ''}`, `Título: ${m.titulo || ''}`,
+            (m.oaClases || []).length || m.objetivos ? 'OA DECLARADOS POR EL DOCENTE:\n' + ((m.oaClases || []).length ? oaDeMaterial(m).join('\n') : m.objetivos) : 'OA no declarados: usa los del currículum nacional.',
+            '', 'INSTRUMENTO:', String(texto).slice(0, 24000)].join('\n');
+        let ultimo = null;
+        for (let i = 0; i < 2; i++) {
+            const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_ESPEC, usuario, esquema: ESQUEMA_ESPEC });
+            try { const e = normalizarEspecificaciones(leerJSONIA(r.texto)); if (e) return { ...e, fecha: new Date().toISOString() }; ultimo = new Error('La IA no encontró preguntas o actividades en el documento.'); }
+            catch (err) { ultimo = err; if (!err.formato) throw err; }
+        }
+        throw ultimo || new Error('La IA no pudo armar la tabla. Intente de nuevo.');
+    };
     /** Arma un borrador de retroalimentación con lo que propone la IA (el revisor lo ajusta). */
     const ESTADOS_SEGUIMIENTO = { resuelta: 'Resuelta', parcial: 'Parcialmente', pendiente: 'Pendiente' };
     const textoFortalezaIA = (f) => `${f.titulo}${f.detalle ? ' — ' + f.detalle : ''}`;
@@ -19364,20 +19409,7 @@ Responde SOLO con este JSON válido:
                         ))}
                     </div>
                 )}
-                {ia.especificaciones && (
-                    <div className="espec-ia">
-                        <h5><LucideIcon iconName="Table" size={16}/> Tabla de especificaciones del instrumento</h5>
-                        <div className="espec-ia__tabla"><table>
-                            <thead><tr><th>Ítems</th><th>OA</th><th>Indicador de evaluación</th><th>Habilidad</th><th>Tipo</th><th>{ia.especificaciones.porPuntos ? 'Puntaje' : 'N° ítems'}</th><th>%</th></tr></thead>
-                            <tbody>
-                                {ia.especificaciones.filas.map((r, i) => <tr key={i}><td>{r.items}</td><td>{r.oa || '—'}</td><td>{r.indicador}</td><td>{r.habilidad || '—'}</td><td>{r.tipo || '—'}</td><td>{ia.especificaciones.porPuntos ? r.puntaje : r.n}</td><td>{r.pct} %</td></tr>)}
-                                <tr className="espec-ia__total"><td>{ia.especificaciones.nItems} ítems</td><td colSpan={4}>Total</td><td>{ia.especificaciones.porPuntos ? ia.especificaciones.total : ia.especificaciones.nItems}</td><td>100 %</td></tr>
-                            </tbody>
-                        </table></div>
-                        <p className="espec-ia__dist"><b>Distribución por habilidad:</b> {ia.especificaciones.porHabilidad.map(h => `${h.h} ${h.pct} %`).join(' · ')}</p>
-                        {ia.especificaciones.comentario && <p>{ia.especificaciones.comentario}</p>}
-                    </div>
-                )}
+                {ia.especificaciones && <TablaEspecificaciones e={ia.especificaciones} origen={ia.especificacionesOrigen}/>}
                 {ia.aprendizajeProfundo && (
                     <div className="profundo-ia" data-nivel={ia.aprendizajeProfundo.nivel}>
                         <h5><LucideIcon iconName="Brain" size={16}/> Aprendizaje profundo (6C): <b>{ia.aprendizajeProfundo.nivel}</b></h5>
@@ -20307,6 +20339,27 @@ Responde SOLO con este JSON válido:
         const alternarCarpeta = (n) => setCarpetas(prev => { const s = new Set(prev); if (s.has(n)) s.delete(n); else s.add(n); return s; });
 
         const guardarMaterial = (m) => setDbData(prev => ({ ...prev, materiales: [...(prev.materiales || []).filter(x => x.id !== m.id), m] }));
+        // Tabla de especificaciones del instrumento que subió el docente (la arma la IA; queda guardada en la versión)
+        const [haciendoEspec, setHaciendoEspec] = useState(null);
+        const tablaEspecDocente = async (m) => {
+            const vs = m.versiones || [], v = vs[vs.length - 1];
+            if (!v) return;
+            if (!String(v.texto || '').trim()) { setNotification && setNotification({ message: 'No se pudo leer el texto de este archivo (por ejemplo, un PDF escaneado). Suba el instrumento en Word o en PDF con texto.', type: 'error' }); return; }
+            setHaciendoEspec(m.id);
+            try {
+                const e = await generarEspecificacionesIA(m, v.texto);
+                setDbData(prev => ({ ...prev, materiales: (prev.materiales || []).map(x => x.id !== m.id ? x : { ...x, versiones: (x.versiones || []).map(y => y.n === v.n ? { ...y, especificaciones: e } : y) }) }));
+                setAbierto(m.id);
+                setNotification && setNotification({ message: 'Tabla de especificaciones lista. UTP la verá al revisar su material.', type: 'success' });
+            } catch (e) { setNotification && setNotification({ message: 'No se pudo armar la tabla: ' + (e.message || e), type: 'error' }); }
+            finally { setHaciendoEspec(null); }
+        };
+        const bajarEspecWord = (m, e) => {
+            const filas = ['| Ítems | OA | Indicador de evaluación | Habilidad | Tipo | ' + (e.porPuntos ? 'Puntaje' : 'N° ítems') + ' | % |',
+                ...e.filas.map(r => `| ${r.items} | ${r.oa || '—'} | ${r.indicador} | ${r.habilidad || '—'} | ${r.tipo || '—'} | ${e.porPuntos ? r.puntaje : r.n} | ${r.pct} % |`),
+                `| ${e.nItems} ítems | Total | | | | ${e.porPuntos ? e.total : e.nItems} | 100 % |`];
+            descargarWordDoc('Tabla de especificaciones - ' + m.titulo, `<h1>Tabla de especificaciones</h1><p><b>${escHTML(m.titulo)}</b> · ${escHTML(m.asignaturaNombre || '')} · ${escHTML(cursoDeMaterial(m))}</p>${tablaHTML(filas)}${e.porHabilidad.length ? '<p><b>Distribución por habilidad:</b> ' + e.porHabilidad.map(h => `${escHTML(h.h)} ${h.pct} %`).join(' · ') + '</p>' : ''}${e.comentario ? '<p>' + escHTML(e.comentario) + '</p>' : ''}`);
+        };
 
         const subirNuevo = async (e) => {
             e.preventDefault();
@@ -20498,6 +20551,7 @@ Responde SOLO con este JSON válido:
                         {!readOnly && m.pie && m.estado === 'cambios' && botonArchivo('Reemplazar adaptación PIE', 'RefreshCw', avPie, 'boton-suave', f => subirPie(m, f))}
                         {!readOnly && !m.pie && m.estado !== 'esperaPie' && m.estado !== 'aprobado' && botonArchivo('Agregar adaptación PIE (opcional)', 'HeartHandshake', avPie, 'boton-suave', f => subirPie(m, f))}
                         {!readOnly && !m.impresion && !(editandoUso && editandoUso.id === m.id) && <button type="button" className="boton-suave" onClick={() => setEditandoUso({ id: m.id, valor: usoDe(m) })}><LucideIcon iconName="CalendarClock" size={15}/> {m.fechaUso ? 'Cambiar fecha o copias' : 'Indicar fecha y copias'}</button>}
+                        {!readOnly && ['Instrumento de evaluación', 'Guía de trabajo'].includes(m.tipo) && <button type="button" className="boton-suave" disabled={haciendoEspec === m.id} onClick={() => tablaEspecDocente(m)}><LucideIcon iconName="Table" size={15}/> {haciendoEspec === m.id ? 'Armando la tabla…' : v.especificaciones ? 'Rehacer tabla de especificaciones (IA)' : 'Tabla de especificaciones (IA)'}</button>}
                         {!readOnly && !(retirando && retirando.id === m.id) && <button type="button" className="boton-texto boton-texto--peligro" onClick={() => setRetirando({ id: m.id, motivo: '' })}><LucideIcon iconName="Trash2" size={14}/> Retirar</button>}
                     </div>
                     {retirando && retirando.id === m.id && (
@@ -20512,6 +20566,13 @@ Responde SOLO con este JSON válido:
                             </div>
                             <small className="contenidos-mat__ayuda">El archivo sigue en Drive. El retiro y su motivo quedan registrados en la bitácora.</small>
                         </div>
+                    )}
+                    {v.especificaciones && (
+                        <details className="tarjeta-material__espec" open={expandido}>
+                            <summary>Tabla de especificaciones de la versión {v.n || 1}</summary>
+                            <TablaEspecificaciones e={v.especificaciones} origen="Generada con IA · revísela antes de usarla"/>
+                            <button type="button" className="boton-suave mt-2" onClick={() => bajarEspecWord(m, v.especificaciones)}><LucideIcon iconName="FileDown" size={15}/> Descargar en Word</button>
+                        </details>
                     )}
                     {expandido && (
                         <div className="tarjeta-material__detalle">
@@ -21068,6 +21129,7 @@ REGLAS:
 - En cada ítem: "habilidad" (Recordar, Comprender, Aplicar, Analizar, Evaluar o Crear), "indicador" (indicador de evaluación breve y observable, por ejemplo «Calcula el valor agregado de una empresa») e "indicacion" (para el docente: cómo corregir, respuestas aceptables, errores frecuentes y cómo asignar puntaje parcial).
 - EXTENSIÓN Y ESPACIO: en las preguntas abiertas ("desarrollo" o "actividad") indica en "palabras" la extensión esperada de la respuesta (por ejemplo 40, 80 o 150). Si el enunciado pide una cantidad de palabras, "palabras" debe ser ese mismo número. Con eso se deja el espacio para escribir.
 - RÚBRICAS: toda pregunta abierta ("desarrollo" o "actividad") lleva en "rubrica" de 2 a 4 criterios, cada uno con su descripción para «Logrado», «Medianamente logrado» y «Por lograr» y su "puntaje" máximo (en pruebas, la suma de los criterios es el puntaje del ítem). La rúbrica la ve el estudiante: describe la CALIDAD esperada (precisión, uso de conceptos, evidencia, argumentación, claridad), pero NUNCA incluye la respuesta, los datos correctos, los ejemplos esperados ni pistas que la revelen.
+- CANTIDAD: entrega EXACTAMENTE la cantidad de preguntas o actividades que se pide (cuéntalas). Para que la respuesta no se corte, sé conciso en rúbricas e indicaciones; los textos informativos se mantienen completos.
 - "pautaGeneral": de 3 a 6 indicaciones generales para que cualquier docente pueda corregir de forma consistente (una por línea).
 - En "fundamento" explica al docente, en 3 a 6 puntos breves (uno por línea, empezando con '- '), cómo el material aplica el aprendizaje profundo (qué 6C y dónde) y cada criterio de evaluación auténtica relevante (en qué sección o ítem).
 - "tema": UNA frase breve (máximo 12 palabras) que sintetiza la temática de todo el material, por ejemplo «La economía como ciencia social y los sistemas económicos». No es la lista de contenidos.
@@ -21349,7 +21411,8 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     const descargarPDFDoc = (titulo, cuerpo) => new Promise((resolve, reject) => {
         const fr = document.createElement('iframe');
         fr.setAttribute('aria-hidden', 'true');
-        fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:820px;height:1100px;border:0';
+        // El marco mide lo mismo que el área útil de la hoja carta (215,9 − 30 mm): así html2pdf no desplaza el contenido y no se corta el borde derecho
+        fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:185.9mm;height:1100px;border:0';
         let hecho = false;
         const fin = (e) => { if (hecho) return; hecho = true; clearTimeout(reloj); setTimeout(() => fr.remove(), 1500); e ? reject(e) : resolve(); };
         const reloj = setTimeout(() => fin(new Error('El PDF tardó demasiado. Intente de nuevo o use «Imprimir» y elija «Guardar como PDF».')), 90000);
@@ -21363,7 +21426,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     margin: [14, 15, 14, 15], image: { type: 'jpeg', quality: 0.95 },
                     html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
                     jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
-                    pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.preg', '.estimulo'] }
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
                 }));
                 const blob = await w.html2pdf().set(opciones).from(w.document.getElementById('doc-pdf')).outputPdf('blob');
                 const a = document.createElement('a');
@@ -21373,7 +21436,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 fin();
             } catch (e) { fin(e); }
         };
-        fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS_DOC} body{margin:0;background:#fff} #doc-pdf{width:720px} tr,.preg,.estimulo{page-break-inside:avoid} .pauta{page-break-before:always}</style>
+        fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS_DOC} html,body{margin:0;padding:0;background:#fff} #doc-pdf{width:100%;box-sizing:border-box;overflow-wrap:break-word} #doc-pdf table{max-width:100%} #doc-pdf td,#doc-pdf th{overflow-wrap:break-word;word-break:break-word} #doc-pdf img{max-width:100%} p,li,tr,h2,h3,.preg,.alt,.vin,.linea,.estimulo{page-break-inside:avoid;break-inside:avoid} h2{page-break-after:avoid;break-after:avoid} .pauta{page-break-before:always}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script></head><body><div id="doc-pdf">${cuerpo}</div></body></html>`;
         document.body.appendChild(fr);
     });    /** Lee las preguntas de un documento escrito con este formato (para guardarlas en el banco). */
@@ -21784,18 +21847,20 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const referencias = f.referencia === 'seleccion' ? sel.map(id => preguntas.find(p => p.id === id)).filter(Boolean).slice(0, 25)
             : f.referencia === 'banco' ? delCurso.slice().sort((a, b) => ((codigos.has(b.oa) ? 2 : 0) + (String(b.unidad) === String(f.unidad) ? 1 : 0) + (b.origen && b.origen.aprobado ? 1 : 0))
                 - ((codigos.has(a.oa) ? 2 : 0) + (String(a.unidad) === String(f.unidad) ? 1 : 0) + (a.origen && a.origen.aprobado ? 1 : 0))).slice(0, 12) : [];
+        const [paso, setPaso] = useState('');
         const crear = async () => {
             setError('');
             if (!f.asignaturaId || !f.nivel) { setError('Elija la asignatura y el curso.'); return; }
-            setOcupado(true);
+            setOcupado(true); setPaso('');
             try {
                 const tipo = TIPOS_CREAR[f.tipo];
+                const meta = f.tipo === 'ticket' ? Math.min(5, f.cantidad) : f.cantidad;
                 const usuario = [
                     `Tipo de material: ${tipo.nombre}`, `Asignatura: ${asigNombre}`, `Curso: ${f.nivel}`,
                     f.unidad ? `Unidad: ${f.unidad}${plan.nombreUnidad ? ' (' + plan.nombreUnidad + ')' : ''}` : '',
                     'OA que debe trabajar:\n' + (f.oas.length ? f.oas.join('\n') : 'No informados: usa los OA del currículum nacional que correspondan a esta asignatura, curso y unidad.'),
                     (f.contenidos.length ? f.contenidos : plan.contenidos).length ? (f.tipo === 'guia_aprendizaje' || f.tipo === 'guia_trabajo' ? 'Contenidos que DEBE explicar, cada uno con su propio texto informativo:\n' : 'Contenidos que debe abarcar:\n') + (f.contenidos.length ? f.contenidos : plan.contenidos).map(c => '- ' + c).join('\n') : '',
-                    `Cantidad aproximada de preguntas o actividades: ${f.tipo === 'ticket' ? Math.min(5, f.cantidad) : f.cantidad}`,
+                    `CANTIDAD OBLIGATORIA: exactamente ${meta} preguntas o actividades numeradas en total, sumando todas las secciones (los textos informativos no cuentan). Cuéntalas antes de responder: ni una más ni una menos.`,
                     `Dificultad: ${DIFICULTADES[f.dificultad]}`, `Tiempo disponible: ${f.duracion} minutos`,
                     partirNiveles(f.nivel).length > 1 ? `Es un electivo multinivel (${f.nivel}): el material debe servir a estudiantes de todos esos niveles, con desafíos ajustables.` : '',
                     'Competencias 6C (aprendizaje profundo) a desarrollar:\n' + (f.c6.length ? f.c6 : COMPETENCIAS_6C).map(c => { const g = ((dbData.config && dbData.config.glosario) || []).find(x => x.concepto === c); return '- ' + c + (g && g.definicion ? ': ' + g.definicion : '') + (g && g.acciones ? ' Acciones esperadas: ' + g.acciones : ''); }).join('\n'),
@@ -21803,19 +21868,54 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     matsElegidos.length ? 'MATERIALES DEL COLEGIO PARA USAR COMO BASE (los subieron docentes del colegio a la plataforma). Úsalos SOLO si son pertinentes y de calidad: toma la información, el enfoque y las actividades que sirvan, mejóralos según el marco del colegio y adáptalos; no los copies completos. Si no sirven, ignóralos y crea con tu propio conocimiento:\n' + matsElegidos.map(({ m, v }, i) => `--- Material ${i + 1}: ${m.titulo || 'Sin título'} (${m.tipo || 'material'}${m.docenteNombre ? ', ' + m.docenteNombre : ''}${m.estado === 'aprobado' ? ', aprobado por UTP' : ''}) ---\n${String(v.texto).slice(0, 6000)}`).join('\n\n') : '',
                     referencias.length ? 'PREGUNTAS DE REFERENCIA DEL BANCO DEL COLEGIO:\n' + referencias.map((p, i) => `${i + 1}. ${p.contexto ? '[Contexto: ' + p.contexto.slice(0, 300) + '] ' : ''}${p.enunciado}${(p.alternativas || []).length ? ' | Alternativas: ' + p.alternativas.join(' / ') : ''}${p.respuesta ? ' | Respuesta: ' + p.respuesta : ''}${p.oa ? ' | ' + p.oa : ''}`).join('\n') : ''
                 ].filter(Boolean).join('\n\n');
-                let j = null, ultimo = null;
-                for (let i = 0; i < 2 && !j; i++) {
-                    const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_CREAR, usuario, esquema: ESQUEMA_CREAR });
-                    try { j = leerJSONIA(r.texto); } catch (e) { ultimo = e; if (!e.formato) throw e; }
-                }
-                if (!j) throw ultimo || new Error('La IA no respondió bien.');
-                const secciones = (Array.isArray(j.secciones) ? j.secciones : []).map(s => ({
+                const pedir = async (texto) => {
+                    let ultimo = null;
+                    for (let i = 0; i < 2; i++) {
+                        const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_CREAR, usuario: texto, esquema: ESQUEMA_CREAR });
+                        try { return leerJSONIA(r.texto); } catch (e) { ultimo = e; if (!e.formato) throw e; }
+                    }
+                    throw ultimo || new Error('La IA no respondió bien.');
+                };
+                setPaso('Escribiendo el material…');
+                const j = await pedir(usuario);
+                const leerSecciones = (j) => (Array.isArray(j.secciones) ? j.secciones : []).map(s => ({
                     titulo: String(s.titulo || ''), explicacion: ordenarExplicacion(s.explicacion),
                     items: (Array.isArray(s.items) ? s.items : []).filter(x => x && x.enunciado).map(x => ({ ...normalizarPregunta(x, {}), tipo: TIPOS_PREGUNTA[x.tipo] ? x.tipo : '', puntaje: Number(x.puntaje) || 0,
                         indicacion: String(x.indicacion || '').trim(), indicador: String(x.indicador || '').trim(), palabras: Number(x.palabras) || 0,
                         rubrica: (Array.isArray(x.rubrica) ? x.rubrica : []).filter(r => r && r.criterio).slice(0, 5).map(r => ({ criterio: comillasLatinas(r.criterio), logrado: comillasLatinas(r.logrado), medianamente: comillasLatinas(r.medianamente), porLograr: comillasLatinas(r.porLograr), puntaje: Number(r.puntaje) || 0 })) }))
                 })).filter(s => s.items.length || s.explicacion);
+                let secciones = leerSecciones(j);
                 if (!secciones.length) throw new Error('La IA no devolvió actividades. Intente de nuevo o agregue indicaciones.');
+                // La IA a veces entrega menos preguntas de las pedidas (o su respuesta se corta): se completa por partes
+                const contar = (ss) => ss.reduce((n, s) => n + s.items.length, 0);
+                const contenidosPedidos = f.contenidos.length ? f.contenidos : plan.contenidos;
+                const esGuia = f.tipo === 'guia_aprendizaje' || f.tipo === 'guia_trabajo';
+                const sinExplicar = () => !esGuia ? [] : contenidosPedidos.filter(c => { const k = normalizarTexto(c).slice(0, 28); return k && !secciones.some(s => normalizarTexto(s.titulo + ' ' + s.explicacion).includes(k)); });
+                for (let ronda = 0; ronda < 4 && (contar(secciones) < meta || sinExplicar().length); ronda++) {
+                    const faltan = Math.max(0, meta - contar(secciones)), pendientes = sinExplicar();
+                    const n0 = contar(secciones);
+                    setPaso(`Completando: ${n0} de ${meta} preguntas listas…`);
+                    const ya = secciones.map(s => `## ${s.titulo}\n` + s.items.map(x => '- ' + String(x.enunciado).slice(0, 140)).join('\n')).join('\n');
+                    const j2 = await pedir(usuario + `\n\nCOMPLETAR EL MATERIAL (continuación). Ya están escritas estas secciones y preguntas, NO las repitas:\n${ya}\n\n`
+                        + (pendientes.length ? `Faltan los textos informativos de estos contenidos: ${pendientes.join('; ')}. Escribe una sección «Aprendo: …» para cada uno, con su texto y sus actividades. ` : '')
+                        + `Escribe SOLO las secciones nuevas, con exactamente ${Math.max(faltan, pendientes.length ? 1 : 0)} preguntas o actividades en total, siguiendo la numeración desde la ${n0 + 1}. Mantén el mismo estilo, nivel, formato y reglas (rúbricas, palabras, indicaciones). En "titulo", "tema", "objetivo", "instrucciones", "pautaGeneral" y "fundamento" deja el texto vacío.`);
+                    const nuevas = leerSecciones(j2).filter(s => !secciones.some(x => normalizarTexto(x.titulo) === normalizarTexto(s.titulo) && x.items.length));
+                    if (!nuevas.length) break;
+                    // El cierre o la metacognición se mantiene al final
+                    const iCierre = secciones.findIndex(s => /cierre|metacogn|reflexi[oó]n final|desaf[ií]o final/i.test(s.titulo));
+                    secciones = iCierre > 0 && iCierre === secciones.length - 1 ? [...secciones.slice(0, iCierre), ...nuevas, secciones[iCierre]] : [...secciones, ...nuevas];
+                    if (contar(secciones) === n0 && !nuevas.some(s => s.explicacion)) break;
+                }
+                // Si sobran, se quitan las últimas preguntas (los textos informativos y el cierre se mantienen)
+                let sobran = contar(secciones) - meta;
+                for (let i = secciones.length - 1; i >= 0 && sobran > 0; i--) {
+                    const s = secciones[i];
+                    if (i === secciones.length - 1 && secciones.length > 1 && /cierre|metacogn/i.test(s.titulo)) continue;
+                    const quita = Math.min(sobran, s.items.length);
+                    secciones[i] = { ...s, items: s.items.slice(0, s.items.length - quita) }; sobran -= quita;
+                }
+                secciones = secciones.filter(s => s.items.length || s.explicacion);
+                setPaso('');
                 const titulo = String(j.titulo || `${tipo.nombre} · ${asigNombre}`).trim();
                 onListo({
                     titulo, tipoDoc: f.tipo, asignaturaId: f.asignaturaId, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '',
@@ -21890,7 +21990,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 {error && <p className="crear-error" role="alert"><LucideIcon iconName="AlertCircle" size={16}/> {error}</p>}
                 <div className="crear-acciones">
                     <button type="button" className="boton-primario boton-grande" disabled={ocupado} onClick={crear}>
-                        <LucideIcon iconName="Sparkles" size={18}/> {ocupado ? 'Creando… (puede tardar un minuto)' : `Crear ${TIPOS_CREAR[f.tipo].nombre.toLowerCase()} con IA`}
+                        <LucideIcon iconName="Sparkles" size={18}/> {ocupado ? (paso || 'Creando…') + ' (puede tardar un minuto)' : `Crear ${TIPOS_CREAR[f.tipo].nombre.toLowerCase()} con IA`}
                     </button>
                 </div>
                 <p className="crear-ayuda">La IA propone un borrador: revíselo y ajústelo antes de usarlo con sus estudiantes.</p>
@@ -22600,6 +22700,17 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const previas = observacionesPrevias(material, v.n);
         const verMarca = (id) => { setVista('texto'); setTimeout(() => irAMarca(id), 120); };
 
+        const [haciendoEspec, setHaciendoEspec] = useState(false);
+        const generarEspec = async () => {
+            setHaciendoEspec(true); setErrorIA('');
+            try {
+                const e = v.especificaciones || await generarEspecificacionesIA(material, texto);
+                const origen = v.especificaciones ? 'Armada por el docente' : 'Generada con IA';
+                setIa(x => ({ ...x, especificaciones: e, especificacionesOrigen: origen }));
+                setComentario(c => (c.trim() ? c.trim() + '\n\n' : '') + textoEspecificaciones(e));
+            } catch (e) { setErrorIA(e.message || String(e)); }
+            finally { setHaciendoEspec(false); }
+        };
         const analizar = async (forzar) => {
             if (!texto.trim()) { setErrorIA('No hay texto para analizar. Pegue el texto del documento abajo.'); setVista('texto'); return; }
             setAnalizando(true); setErrorIA('');
@@ -22617,7 +22728,12 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     if (!comentario.trim()) setComentario(previas ? `El documento enviado es idéntico a la versión ${previas.version}, por lo que las observaciones siguen pendientes:\n\n${previas.texto}` : borradorDesdeIA(r));
                     return;
                 }
-                const r = await analizarMaterialIA(material, texto, previas, textoPie);
+                let r = await analizarMaterialIA(material, texto, previas, textoPie);
+                // La tabla de especificaciones: la que armó el docente o, si no hay, una consulta aparte a la IA
+                if (!r.especificaciones) {
+                    if (v.especificaciones) r = { ...r, especificaciones: v.especificaciones, especificacionesOrigen: 'Armada por el docente' };
+                    else { try { r = { ...r, especificaciones: await generarEspecificacionesIA(material, texto), especificacionesOrigen: 'Generada con IA' }; } catch (e) { console.warn('Tabla de especificaciones', e); } }
+                }
                 setIa(r); setVista('texto');
                 if (!comentario.trim()) setComentario(borradorDesdeIA(r));
             } catch (e) { setErrorIA(e.message || String(e)); }
@@ -22767,7 +22883,16 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                                     <p className="declarado__nota">La IA revisará solo si estas observaciones se corrigieron.</p>
                                 </details>
                             )}
+                            {ia && !ia.especificaciones && (
+                                <div className="espec-falta">
+                                    <p><LucideIcon iconName="Table" size={16}/> Este análisis no tiene tabla de especificaciones.</p>
+                                    <button type="button" className="boton-suave" disabled={haciendoEspec} onClick={generarEspec}><LucideIcon iconName="Sparkles" size={15}/> {haciendoEspec ? 'Armando la tabla…' : v.especificaciones ? 'Usar la tabla del docente' : 'Generar tabla de especificaciones con IA'}</button>
+                                </div>
+                            )}
                             {ia && <InformeIA ia={{ ...revisarAsignatura(ia, material), __ubicadas: ubicadas }} onVer={verMarca} onAgregar={agregar} comentario={comentario}/>}
+                            {ia && ia.especificaciones && !String(comentario).includes('Tabla de especificaciones (distribución') && (
+                                <button type="button" className="boton-suave mt-2" onClick={() => setComentario(c => (c.trim() ? c.trim() + '\n\n' : '') + textoEspecificaciones(ia.especificaciones))}><LucideIcon iconName="Plus" size={15}/> Agregar la tabla de especificaciones a la retroalimentación</button>
+                            )}
                         </div>
                         {material.estado === 'esperaPie' ? (
                             <p className="falta-pie m-3"><LucideIcon iconName="HeartHandshake" size={16}/> Aún falta la versión adaptada por PIE. El material llegará a «Por revisar» apenas esté; puede mirarlo, pero todavía no se aprueba ni se piden cambios.</p>
