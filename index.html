@@ -2172,6 +2172,11 @@ button:disabled { cursor: not-allowed; }
 .espec-falta p{margin:0;display:flex;align-items:center;gap:.4rem;font-size:.88rem;color:#334155}
 .tarjeta-material__espec{margin:.6rem 0;padding:.5rem .75rem;border:1px solid #e2e8f0;border-radius:.6rem;background:#fff}
 .tarjeta-material__espec>summary{cursor:pointer;font-weight:600;color:#1e293b}
+/* v31: tabla de especificaciones ítem por ítem */
+.espec-ia__oa{font-weight:700;vertical-align:top}
+.espec-ia__num{text-align:center;white-space:nowrap}
+.espec-ia__resumen{margin-top:.6rem}
+.espec-ia__aviso{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:.4rem;padding:.3rem .55rem;font-size:.82rem}
 
 </style>
 </head>
@@ -18131,7 +18136,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 30</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 31</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18993,7 +18998,6 @@ Responde SOLO con este JSON válido:
 "coherencia":{"nivel":"alta|media|baja|sin_datos","comentario":"","abordados":["contenido declarado que sí aparece"],"noAbordados":["contenido declarado que no aparece"],"fueraDePlan":["lo que pide el material y no está declarado"],"oas":[{"oa":"OA 3: frase corta","estado":"completo|parcial|ausente","actividades":"Preguntas 1 a 4","comentario":""}]},
 "seguimiento":[{"observacion":"","estado":"resuelta|parcial|pendiente","comentario":"","evidencia":""}],
 "aprendizajeProfundo":{"nivel":"alto|medio|bajo","c6Presentes":["Pensamiento Crítico"],"comentario":"","sugerencias":[""]},
-"especificaciones":{"filas":[{"items":"1-5","oa":"OA 3","indicador":"","habilidad":"","tipo":"","puntaje":0}],"comentario":""},
 "adaptacion":{"nivel":"adecuada|mejorable|insuficiente|sin_adaptacion","mantieneObjetivos":"si|parcial|no","comentario":"","fortalezas":[""],"ajustes":[""]},
 "reglasOro":["5 reglas breves"],"instrumentoSugerido":"","proximosPasos":["pasos concretos"]}`;
 
@@ -19012,7 +19016,6 @@ Responde SOLO con este JSON válido:
             seguimiento: { type: 'ARRAY', items: obj({ observacion: S, estado: S, comentario: S, evidencia: S }, ['observacion', 'estado', 'comentario']) },
             adaptacion: obj({ nivel: S, mantieneObjetivos: S, comentario: S, fortalezas: L, ajustes: L }, ['nivel']),
             aprendizajeProfundo: obj({ nivel: S, c6Presentes: L, comentario: S, sugerencias: L }),
-            especificaciones: obj({ filas: { type: 'ARRAY', items: obj({ items: S, oa: S, indicador: S, habilidad: S, tipo: S, puntaje: { type: 'INTEGER' } }, ['items', 'indicador', 'habilidad']) }, comentario: S }),
             reglasOro: L, instrumentoSugerido: S, proximosPasos: L
         }, ['asignaturaDetectada', 'correspondeAsignatura', 'puntajeGlobal', 'resumen', 'criterios', 'fortalezas', 'debilidades', 'reescrituras', 'coherencia', 'aprendizajeProfundo', 'proximosPasos']);
     })();
@@ -19020,19 +19023,28 @@ Responde SOLO con este JSON válido:
     const contarItems = (s) => String(s || '').split(/[,;y]+/).reduce((acc, p) => { const m = p.match(/(\d+)\s*[-–a]\s*(\d+)/); if (m) return acc + Math.max(1, Number(m[2]) - Number(m[1]) + 1); return acc + (/\d/.test(p) ? 1 : 0); }, 0);
     /** Tabla de especificaciones que entrega la IA para un instrumento subido: filas, totales, % y distribución por habilidad. */
     const normalizarEspecificaciones = (e) => {
-        const filas0 = (e && Array.isArray(e.filas) ? e.filas : []).filter(r => r && (r.items || r.indicador));
+        const filas0 = (e && Array.isArray(e.filas) ? e.filas : []).filter(r => r && (r.item || r.items || r.indicador));
         if (!filas0.length) return null;
-        const filas = filas0.map(r => ({ items: String(r.items || '').trim(), oa: String(r.oa || '').trim(), indicador: String(r.indicador || '').trim(), habilidad: HABILIDADES.find(h => h.toLowerCase() === String(r.habilidad || '').toLowerCase().trim()) || String(r.habilidad || '').trim(), tipo: String(r.tipo || '').trim(), puntaje: Number(r.puntaje) || 0, n: Math.max(1, contarItems(r.items)) }));
+        const primero = (s) => { const m = String(s).match(/\d+/); return m ? Number(m[0]) : 9999; };
+        const filas = filas0.map(r => ({ items: String(r.item || r.items || '').trim(), oa: String(r.oa || '').trim(), indicador: String(r.indicador || '').trim(),
+            habAsig: String(r.habilidadAsignatura || '').trim(), habilidad: HABILIDADES.find(h => h.toLowerCase() === String(r.habilidad || '').toLowerCase().trim()) || String(r.habilidad || '').trim(),
+            tipo: String(r.tipo || '').trim(), clave: String(r.clave || '').trim(), puntaje: Number(r.puntaje) || 0, n: Math.max(1, contarItems(r.item || r.items)) }))
+            .sort((a, b) => primero(a.items) - primero(b.items));
         const total = filas.reduce((s, r) => s + r.puntaje, 0), nItems = filas.reduce((s, r) => s + r.n, 0), porPuntos = total > 0;
         const base = porPuntos ? total : nItems;
         filas.forEach(r => { r.pct = Math.round(100 * (porPuntos ? r.puntaje : r.n) / base); });
-        const acc = {}; filas.forEach(r => { const h = r.habilidad || 'Sin indicar'; acc[h] = (acc[h] || 0) + (porPuntos ? r.puntaje : r.n); });
-        const porHabilidad = [...HABILIDADES, ...Object.keys(acc).filter(h => !HABILIDADES.includes(h))].filter(h => acc[h]).map(h => ({ h, pct: Math.round(100 * acc[h] / base) }));
-        return { filas, total, nItems, porPuntos, porHabilidad, comentario: String((e && e.comentario) || '').trim() };
+        const agrupar = (k) => { const acc = {}; filas.forEach(r => { const c = r[k] || 'Sin indicar'; acc[c] = acc[c] || { n: 0, p: 0, items: [] }; acc[c].n += r.n; acc[c].p += r.puntaje; acc[c].items.push(r.items); }); return acc; };
+        const hab = agrupar('habilidad');
+        const porHabilidad = [...HABILIDADES, ...Object.keys(hab).filter(h => !HABILIDADES.includes(h))].filter(h => hab[h]).map(h => ({ h, pct: Math.round(100 * (porPuntos ? hab[h].p : hab[h].n) / base) }));
+        const porOA = Object.entries(agrupar('oa')).map(([oa, v]) => ({ oa, n: v.n, p: v.p, items: v.items.join(', '), pct: Math.round(100 * (porPuntos ? v.p : v.n) / base) }));
+        const asig = agrupar('habAsig');
+        const porHabAsig = Object.keys(asig).some(k => k !== 'Sin indicar') ? Object.entries(asig).map(([h, v]) => ({ h, pct: Math.round(100 * (porPuntos ? v.p : v.n) / base) })) : [];
+        return { filas, total, nItems, porPuntos, porHabilidad, porOA, porHabAsig, porItem: filas.every(r => r.n === 1), comentario: String((e && e.comentario) || '').trim(), faltantes: (e && e.faltantes) || [] };
     };
     const textoEspecificaciones = (e) => 'Tabla de especificaciones (distribución del instrumento):\n'
-        + e.filas.map(r => `• Ítems ${r.items}${r.oa ? ' · ' + r.oa : ''} · ${r.indicador}${r.habilidad ? ' · ' + r.habilidad : ''}${r.tipo ? ' · ' + r.tipo : ''} · ${e.porPuntos ? r.puntaje + ' pts' : r.n + ' ítem(s)'} (${r.pct} %)`).join('\n')
+        + e.filas.map(r => `• Ítem ${r.items}${r.oa ? ' · ' + r.oa : ''} · ${r.indicador}${r.habAsig ? ' · ' + r.habAsig : ''}${r.habilidad ? ' · ' + r.habilidad : ''}${r.clave ? ' · clave: ' + r.clave : ''} · ${e.porPuntos ? r.puntaje + ' pts' : r.n + ' ítem(s)'}`).join('\n')
         + `\nTotal: ${e.nItems} ítems${e.porPuntos ? ' · ' + e.total + ' puntos' : ''}.`
+        + ((e.porOA || []).length ? '\nDistribución por OA: ' + e.porOA.map(o => `${o.oa} ${o.n} ítem(s), ${o.pct} %`).join(' · ') + '.' : '')
         + (e.porHabilidad.length ? '\nDistribución por habilidad: ' + e.porHabilidad.map(h => `${h.h} ${h.pct} %`).join(' · ') + '.' : '')
         + (e.comentario ? '\n' + e.comentario : '');    /** Familia de una asignatura (para comparar nombres distintos de la misma área). */
     const familiaAsignatura = (n) => {
@@ -19204,44 +19216,87 @@ Responde SOLO con este JSON válido:
         throw new Error('La IA respondió dos veces con un formato incompleto. Espere un momento y pulse «Analizar con IA» otra vez.');
     };
     /** Tabla de especificaciones (la usan el docente, la revisión y la retroalimentación). */
-    const TablaEspecificaciones = ({ e, origen, titulo }) => (
+    const TablaEspecificaciones = ({ e, origen, titulo }) => {
+        // OA e indicador se combinan (rowSpan) cuando se repiten en ítems seguidos, como en las tablas del colegio
+        const span = (k, i) => { if (i > 0 && e.filas[i - 1][k] === e.filas[i][k] && (k === 'oa' || e.filas[i - 1].oa === e.filas[i].oa)) return 0; let n = 1; while (i + n < e.filas.length && e.filas[i + n][k] === e.filas[i][k] && (k === 'oa' || e.filas[i + n].oa === e.filas[i].oa)) n++; return n; };
+        return (
         <div className="espec-ia">
             <h5><LucideIcon iconName="Table" size={16}/> {titulo || 'Tabla de especificaciones del instrumento'}{origen ? <span className="espec-ia__origen">{origen}</span> : null}</h5>
+            {(e.faltantes || []).length > 0 && <p className="espec-ia__aviso">Revise: la IA no pudo clasificar los ítems {e.faltantes.join(', ')}.</p>}
             <div className="espec-ia__tabla"><table>
-                <thead><tr><th>Ítems</th><th>OA</th><th>Indicador de evaluación</th><th>Habilidad</th><th>Tipo</th><th>{e.porPuntos ? 'Puntaje' : 'N° ítems'}</th><th>%</th></tr></thead>
+                <thead><tr><th>Objetivo de Aprendizaje</th><th>Indicador de evaluación</th><th>Habilidad de la asignatura</th><th>Habilidad taxonómica</th><th>Ítem</th><th>Tipo</th><th>Clave</th><th>{e.porPuntos ? 'Puntaje' : 'N° ítems'}</th></tr></thead>
                 <tbody>
-                    {e.filas.map((r, i) => <tr key={i}><td>{r.items}</td><td>{r.oa || '—'}</td><td>{r.indicador}</td><td>{r.habilidad || '—'}</td><td>{r.tipo || '—'}</td><td>{e.porPuntos ? r.puntaje : r.n}</td><td>{r.pct} %</td></tr>)}
-                    <tr className="espec-ia__total"><td>{e.nItems} ítems</td><td colSpan={4}>Total</td><td>{e.porPuntos ? e.total : e.nItems}</td><td>100 %</td></tr>
+                    {e.filas.map((r, i) => { const so = span('oa', i), si = span('indicador', i); return (
+                        <tr key={i}>{so > 0 && <td rowSpan={so} className="espec-ia__oa">{r.oa || '—'}</td>}{si > 0 && <td rowSpan={si}>{r.indicador || '—'}</td>}<td>{r.habAsig || '—'}</td><td>{r.habilidad || '—'}</td><td className="espec-ia__num">{r.items}</td><td>{r.tipo || '—'}</td><td className="espec-ia__num">{r.clave || '—'}</td><td className="espec-ia__num">{e.porPuntos ? r.puntaje : r.n}</td></tr>); })}
+                    <tr className="espec-ia__total"><td colSpan={4}>Total</td><td className="espec-ia__num">{e.nItems} ítems</td><td colSpan={2}></td><td className="espec-ia__num">{e.porPuntos ? e.total : e.nItems}</td></tr>
                 </tbody>
             </table></div>
-            {e.porHabilidad.length > 0 && <p className="espec-ia__dist"><b>Distribución por habilidad:</b> {e.porHabilidad.map(h => `${h.h} ${h.pct} %`).join(' · ')}</p>}
+            {(e.porOA || []).length > 0 && (
+                <div className="espec-ia__tabla espec-ia__resumen"><table>
+                    <thead><tr><th>Distribución por OA</th><th>N° de ítems</th><th>Ítems</th>{e.porPuntos && <th>Puntaje</th>}<th>%</th></tr></thead>
+                    <tbody>{e.porOA.map(o => <tr key={o.oa}><td>{o.oa}</td><td className="espec-ia__num">{o.n}</td><td>{o.items}</td>{e.porPuntos && <td className="espec-ia__num">{o.p}</td>}<td className="espec-ia__num">{o.pct} %</td></tr>)}</tbody>
+                </table></div>
+            )}
+            {e.porHabilidad.length > 0 && <p className="espec-ia__dist"><b>Distribución por habilidad taxonómica:</b> {e.porHabilidad.map(h => `${h.h} ${h.pct} %`).join(' · ')}</p>}
+            {(e.porHabAsig || []).length > 0 && <p className="espec-ia__dist"><b>Distribución por habilidad de la asignatura:</b> {e.porHabAsig.map(h => `${h.h} ${h.pct} %`).join(' · ')}</p>}
             {e.comentario && <p>{e.comentario}</p>}
         </div>
-    );
-    /** La IA arma SOLO la tabla de especificaciones de un instrumento (consulta corta: no se corta ni se omite). */
-    const SISTEMA_ESPEC = `Eres especialista en evaluación educacional de un colegio chileno. Recibes el texto de un instrumento de evaluación (prueba, guía evaluada, rúbrica, lista de cotejo, etc.) y construyes su TABLA DE ESPECIFICACIONES, que muestra cómo se distribuye el instrumento.
+        );
+    };    /** La IA arma SOLO la tabla de especificaciones de un instrumento (consulta corta: no se corta ni se omite). */
+    const SISTEMA_ESPEC = `Eres especialista en evaluación educacional de un colegio chileno. Recibes el texto de un instrumento de evaluación (prueba, guía evaluada, control, etc.) y construyes su TABLA DE ESPECIFICACIONES, que muestra cómo se distribuye el instrumento.
 Reglas:
-- Revisa TODO el instrumento, de la primera a la última pregunta o actividad; no omitas ninguna. Si los ítems no están numerados, numéralos en el orden en que aparecen.
-- Agrupa los ítems que evalúan el mismo OA con el mismo indicador y la misma habilidad en una fila; en "items" escribe sus números (ej.: "1-5" o "6, 8").
-- "oa": el OA que evalúa (de los OA declarados si vienen; si no, el del currículum nacional que corresponda). "indicador": indicador de evaluación observable y breve. "habilidad": una de Recordar, Comprender, Aplicar, Analizar, Evaluar, Crear (taxonomía de Bloom revisada). "tipo": selección múltiple, verdadero o falso, términos pareados, completación, respuesta breve, desarrollo, actividad práctica, etc.
-- "puntaje": puntaje total de esos ítems según el instrumento; si el instrumento no indica puntajes, usa 0 en todas las filas.
-- "comentario": 1 o 2 oraciones simples sobre el equilibrio entre OA y habilidades (por ejemplo, si predominan las habilidades de recordar, si hay OA declarados sin ítems, o si una sección concentra demasiado puntaje).
-Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"items":"1-5","oa":"OA 3","indicador":"","habilidad":"","tipo":"","puntaje":0}],"comentario":""}`;
-    const ESQUEMA_ESPEC = { type: 'OBJECT', properties: { filas: { type: 'ARRAY', items: { type: 'OBJECT', properties: { items: { type: 'STRING' }, oa: { type: 'STRING' }, indicador: { type: 'STRING' }, habilidad: { type: 'STRING' }, tipo: { type: 'STRING' }, puntaje: { type: 'INTEGER' } }, required: ['items', 'oa', 'indicador', 'habilidad', 'tipo', 'puntaje'] } }, comentario: { type: 'STRING' } }, required: ['filas', 'comentario'] };
+- UNA FILA POR CADA ÍTEM O REACTIVO: revisa TODO el instrumento, de la primera a la última pregunta, en todas las secciones (selección múltiple, verdadero o falso, términos pareados, completación, desarrollo, actividades). Cada pregunta numerada es un ítem; en verdadero o falso y términos pareados, cada afirmación o par numerado es un ítem. No agrupes ítems ni omitas ninguno.
+- "item": el número del ítem como aparece en el instrumento. Si la numeración se reinicia en cada sección, numéralos de forma correlativa en el orden en que aparecen (1, 2, 3…).
+- "oa": el OA que evalúa (de los OA declarados si vienen; si no, el del currículum nacional que corresponda), con su código, por ejemplo «OA 3».
+- "indicador": indicador de evaluación observable y breve (los ítems que evalúan lo mismo comparten el mismo texto de indicador).
+- "habilidadAsignatura": la habilidad propia de la asignatura según las Bases Curriculares (por ejemplo, en Ciencias: Observar, Comparar, Comunicar, Investigar; en Historia: Pensamiento temporal y espacial, Análisis y trabajo con fuentes, Pensamiento crítico, Comunicación).
+- "habilidad": habilidad taxonómica de Bloom revisada: Recordar, Comprender, Aplicar, Analizar, Evaluar o Crear.
+- "tipo": selección múltiple, verdadero o falso, términos pareados, completación, respuesta breve, desarrollo, actividad práctica, etc.
+- "clave": la respuesta correcta breve (la letra en selección múltiple, V o F, la palabra en completación); en preguntas abiertas escribe «Pauta».
+- "puntaje": el puntaje del ítem según el instrumento; si no lo indica, 0.
+- "comentario": 1 o 2 oraciones simples sobre el equilibrio entre OA y habilidades (por ejemplo, si predominan las habilidades de recordar, si hay OA declarados sin ítems o si una sección concentra demasiado puntaje).
+Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"item":"1","oa":"OA 3","indicador":"","habilidadAsignatura":"","habilidad":"","tipo":"","clave":"","puntaje":0}],"comentario":""}`;
+    const ESQUEMA_ESPEC = { type: 'OBJECT', properties: { filas: { type: 'ARRAY', items: { type: 'OBJECT', properties: { item: { type: 'STRING' }, oa: { type: 'STRING' }, indicador: { type: 'STRING' }, habilidadAsignatura: { type: 'STRING' }, habilidad: { type: 'STRING' }, tipo: { type: 'STRING' }, clave: { type: 'STRING' }, puntaje: { type: 'INTEGER' } }, required: ['item', 'oa', 'indicador', 'habilidadAsignatura', 'habilidad', 'tipo', 'clave', 'puntaje'] } }, comentario: { type: 'STRING' } }, required: ['filas', 'comentario'] };
+    /** Cuenta los ítems numerados del documento (aprox.): sirve para revisar que la tabla no deje ninguno fuera. */
+    const itemsNumeradosDe = (texto) => {
+        const L = String(texto || '').split('\n').map(l => l.trim());
+        const nums = L.map(l => (l.match(/^(?:pregunta|ítem|item|p)?\s*(\d{1,3})\s*[.)\-–:]\s*\S/i) || [])[1]).filter(Boolean).map(Number);
+        // La numeración puede reiniciarse por sección: se cuenta cada secuencia 1, 2, 3…
+        let total = 0, ult = 0;
+        nums.forEach(k => { if (k === ult + 1) { total++; ult = k; } else if (k === 1) { total++; ult = 1; } });
+        return total;
+    };
     const generarEspecificacionesIA = async (m, texto) => {
         if (!String(texto || '').trim()) throw new Error('No hay texto del documento para armar la tabla.');
-        const usuario = [`Asignatura: ${m.asignaturaNombre || ''}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo || ''}`, `Título: ${m.titulo || ''}`,
+        const esperados = itemsNumeradosDe(texto);
+        const base = [`Asignatura: ${m.asignaturaNombre || ''}`, `Curso: ${cursoDeMaterial(m)}`, `Tipo de material: ${m.tipo || ''}`, `Título: ${m.titulo || ''}`,
             (m.oaClases || []).length || m.objetivos ? 'OA DECLARADOS POR EL DOCENTE:\n' + ((m.oaClases || []).length ? oaDeMaterial(m).join('\n') : m.objetivos) : 'OA no declarados: usa los del currículum nacional.',
-            '', 'INSTRUMENTO:', String(texto).slice(0, 24000)].join('\n');
-        let ultimo = null;
-        for (let i = 0; i < 2; i++) {
-            const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_ESPEC, usuario, esquema: ESQUEMA_ESPEC });
-            try { const e = normalizarEspecificaciones(leerJSONIA(r.texto)); if (e) return { ...e, fecha: new Date().toISOString() }; ultimo = new Error('La IA no encontró preguntas o actividades en el documento.'); }
-            catch (err) { ultimo = err; if (!err.formato) throw err; }
+            esperados ? `El instrumento parece tener unos ${esperados} ítems numerados: la tabla debe tener una fila por CADA uno.` : '',
+            '', 'INSTRUMENTO:', String(texto).slice(0, 24000)].filter(x => x !== null).join('\n');
+        const pedir = async (usuario) => {
+            let ultimo = null;
+            for (let i = 0; i < 2; i++) {
+                const r = await consultarServidor({ accion: 'analizarIA', sistema: SISTEMA_ESPEC, usuario, esquema: ESQUEMA_ESPEC });
+                try { return leerJSONIA(r.texto); } catch (err) { ultimo = err; if (!err.formato) throw err; }
+            }
+            throw ultimo || new Error('La IA no pudo armar la tabla. Intente de nuevo.');
+        };
+        const j = await pedir(base);
+        let filas = (Array.isArray(j.filas) ? j.filas : []).filter(r => r && (r.item || r.items));
+        if (!filas.length) throw new Error('La IA no encontró preguntas o actividades en el documento.');
+        // Si faltan ítems, se piden solo los que faltan (hasta dos veces)
+        const numeros = () => new Set(filas.flatMap(r => { const s = String(r.item || r.items); const mm = s.match(/(\d+)\s*[-–a]\s*(\d+)/); if (mm) { const a = []; for (let k = +mm[1]; k <= +mm[2]; k++) a.push(k); return a; } return (s.match(/\d+/g) || []).map(Number); }));
+        const meta = Math.max(esperados, ...[...numeros()]);
+        const faltan = () => { const s = numeros(), f = []; for (let k = 1; k <= meta; k++) if (!s.has(k)) f.push(k); return f; };
+        for (let ronda = 0; ronda < 2 && faltan().length; ronda++) {
+            const j2 = await pedir(base + `\n\nYA ESTÁN EN LA TABLA los ítems ${[...numeros()].sort((a, b) => a - b).join(', ')}. FALTAN los ítems ${faltan().join(', ')}: devuelve SOLO las filas de esos ítems.`);
+            const nuevas = (Array.isArray(j2.filas) ? j2.filas : []).filter(r => r && (r.item || r.items) && !numeros().has(Number((String(r.item || r.items).match(/\d+/) || [])[0])));
+            if (!nuevas.length) break;
+            filas = [...filas, ...nuevas];
         }
-        throw ultimo || new Error('La IA no pudo armar la tabla. Intente de nuevo.');
-    };
-    /** Arma un borrador de retroalimentación con lo que propone la IA (el revisor lo ajusta). */
+        const e = normalizarEspecificaciones({ filas, comentario: j.comentario, faltantes: faltan() });
+        return { ...e, fecha: new Date().toISOString() };
+    };    /** Arma un borrador de retroalimentación con lo que propone la IA (el revisor lo ajusta). */
     const ESTADOS_SEGUIMIENTO = { resuelta: 'Resuelta', parcial: 'Parcialmente', pendiente: 'Pendiente' };
     const textoFortalezaIA = (f) => `${f.titulo}${f.detalle ? ' — ' + f.detalle : ''}`;
     const textoDebilidadIA = (d) => `${d.titulo}${d.comoMejorar ? ': ' + d.comoMejorar : ''}${d.ejemplo ? ' Por ejemplo: ' + d.ejemplo : ''}`;
@@ -20355,12 +20410,13 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
             finally { setHaciendoEspec(null); }
         };
         const bajarEspecWord = (m, e) => {
-            const filas = ['| Ítems | OA | Indicador de evaluación | Habilidad | Tipo | ' + (e.porPuntos ? 'Puntaje' : 'N° ítems') + ' | % |',
-                ...e.filas.map(r => `| ${r.items} | ${r.oa || '—'} | ${r.indicador} | ${r.habilidad || '—'} | ${r.tipo || '—'} | ${e.porPuntos ? r.puntaje : r.n} | ${r.pct} % |`),
-                `| ${e.nItems} ítems | Total | | | | ${e.porPuntos ? e.total : e.nItems} | 100 % |`];
-            descargarWordDoc('Tabla de especificaciones - ' + m.titulo, `<h1>Tabla de especificaciones</h1><p><b>${escHTML(m.titulo)}</b> · ${escHTML(m.asignaturaNombre || '')} · ${escHTML(cursoDeMaterial(m))}</p>${tablaHTML(filas)}${e.porHabilidad.length ? '<p><b>Distribución por habilidad:</b> ' + e.porHabilidad.map(h => `${escHTML(h.h)} ${h.pct} %`).join(' · ') + '</p>' : ''}${e.comentario ? '<p>' + escHTML(e.comentario) + '</p>' : ''}`);
+            const filas = ['| Objetivo de Aprendizaje | Indicador de evaluación | Habilidad de la asignatura | Habilidad taxonómica | Ítem | Tipo | Clave | ' + (e.porPuntos ? 'Puntaje' : 'N° ítems') + ' |'];
+            e.filas.forEach((r, i) => { const p = e.filas[i - 1]; const mismoOA = p && p.oa === r.oa, mismoInd = mismoOA && p.indicador === r.indicador;
+                filas.push(`| ${mismoOA ? '' : r.oa || '—'} | ${mismoInd ? '' : r.indicador || '—'} | ${r.habAsig || '—'} | ${r.habilidad || '—'} | ${r.items} | ${r.tipo || '—'} | ${r.clave || '—'} | ${e.porPuntos ? r.puntaje : r.n} |`); });
+            filas.push(`| **Total** | | | | **${e.nItems} ítems** | | | **${e.porPuntos ? e.total : e.nItems}** |`);
+            const oa = (e.porOA || []).length ? '<h2>Distribución por Objetivo de Aprendizaje</h2>' + tablaHTML(['| OA | N° de ítems | Ítems | ' + (e.porPuntos ? 'Puntaje | ' : '') + '% |', ...e.porOA.map(o => `| ${o.oa} | ${o.n} | ${o.items} | ${e.porPuntos ? o.p + ' | ' : ''}${o.pct} % |`)]) : '';
+            descargarWordDoc('Tabla de especificaciones - ' + m.titulo, `<h1>Tabla de especificaciones</h1><p><b>${escHTML(m.titulo)}</b> · ${escHTML(m.asignaturaNombre || '')} · ${escHTML(cursoDeMaterial(m))}</p>${tablaHTML(filas)}${oa}${e.porHabilidad.length ? '<p><b>Distribución por habilidad taxonómica:</b> ' + e.porHabilidad.map(h => `${escHTML(h.h)} ${h.pct} %`).join(' · ') + '</p>' : ''}${(e.porHabAsig || []).length ? '<p><b>Distribución por habilidad de la asignatura:</b> ' + e.porHabAsig.map(h => `${escHTML(h.h)} ${h.pct} %`).join(' · ') + '</p>' : ''}${e.comentario ? '<p>' + escHTML(e.comentario) + '</p>' : ''}`);
         };
-
         const subirNuevo = async (e) => {
             e.preventDefault();
             setError('');
@@ -21066,7 +21122,7 @@ Responde SOLO con JSON válido: {"preguntas":[{"enunciado":"","tipo":"","alterna
     })();
     const ESQUEMA_ITEM_CREAR = (() => {
         const S = { type: 'STRING' }, I = { type: 'INTEGER' };
-        return { type: 'OBJECT', properties: { ...ESQUEMA_ITEM.properties, indicacion: S, indicador: S, palabras: I,
+        return { type: 'OBJECT', properties: { ...ESQUEMA_ITEM.properties, indicacion: S, indicador: S, habilidadAsignatura: S, palabras: I,
             rubrica: { type: 'ARRAY', items: { type: 'OBJECT', properties: { criterio: S, logrado: S, medianamente: S, porLograr: S, puntaje: I }, required: ['criterio', 'logrado', 'medianamente', 'porLograr'] } } }, required: ['enunciado', 'tipo', 'habilidad', 'indicador'] };
     })();
     const ESQUEMA_EXTRAER = { type: 'OBJECT', properties: { preguntas: { type: 'ARRAY', items: ESQUEMA_ITEM } }, required: ['preguntas'] };
@@ -21130,12 +21186,13 @@ REGLAS:
 - EXTENSIÓN Y ESPACIO: en las preguntas abiertas ("desarrollo" o "actividad") indica en "palabras" la extensión esperada de la respuesta (por ejemplo 40, 80 o 150). Si el enunciado pide una cantidad de palabras, "palabras" debe ser ese mismo número. Con eso se deja el espacio para escribir.
 - RÚBRICAS: toda pregunta abierta ("desarrollo" o "actividad") lleva en "rubrica" de 2 a 4 criterios, cada uno con su descripción para «Logrado», «Medianamente logrado» y «Por lograr» y su "puntaje" máximo (en pruebas, la suma de los criterios es el puntaje del ítem). La rúbrica la ve el estudiante: describe la CALIDAD esperada (precisión, uso de conceptos, evidencia, argumentación, claridad), pero NUNCA incluye la respuesta, los datos correctos, los ejemplos esperados ni pistas que la revelen.
 - CANTIDAD: entrega EXACTAMENTE la cantidad de preguntas o actividades que se pide (cuéntalas). Para que la respuesta no se corte, sé conciso en rúbricas e indicaciones; los textos informativos se mantienen completos.
+- "habilidadAsignatura": la habilidad propia de la asignatura según las Bases Curriculares que trabaja el ítem (por ejemplo, en Ciencias: Observar, Comparar, Comunicar, Investigar, Analizar evidencia; en Historia: Pensamiento temporal y espacial, Análisis y trabajo con fuentes, Pensamiento crítico, Comunicación; en Lenguaje: Comprensión lectora, Escritura, Comunicación oral). Junto con "oa", "indicador" y "habilidad" (taxonómica) arma la tabla de especificaciones, que lleva una fila por cada ítem.
 - "pautaGeneral": de 3 a 6 indicaciones generales para que cualquier docente pueda corregir de forma consistente (una por línea).
 - En "fundamento" explica al docente, en 3 a 6 puntos breves (uno por línea, empezando con '- '), cómo el material aplica el aprendizaje profundo (qué 6C y dónde) y cada criterio de evaluación auténtica relevante (en qué sección o ítem).
 - "tema": UNA frase breve (máximo 12 palabras) que sintetiza la temática de todo el material, por ejemplo «La economía como ciencia social y los sistemas económicos». No es la lista de contenidos.
 - PRESENTACIÓN DE LOS TEXTOS: redacción cuidada, con buena puntuación y oraciones completas. En "explicacion", cada párrafo va en su propia línea (sepáralos con un salto de línea); cada elemento de una lista va en su propia línea empezando con «- »; el recuadro «> » es solo para UNA oración breve de concepto clave, nunca para el texto completo.
 - Para citas o ejemplos usa comillas latinas « », nunca comillas dobles ni simples.
-Responde SOLO con JSON válido: {"titulo":"","tema":"","objetivo":"","instrucciones":"","secciones":[{"titulo":"","explicacion":"","items":[{"enunciado":"","tipo":"seleccion|vf|desarrollo|completar|terminos|actividad","alternativas":[],"respuesta":"","indicacion":"","puntaje":0,"oa":"","habilidad":"","indicador":"","contexto":"","palabras":0,"rubrica":[{"criterio":"","logrado":"","medianamente":"","porLograr":"","puntaje":0}]}]}],"cierre":"","pautaGeneral":"","fundamento":""}`;
+Responde SOLO con JSON válido: {"titulo":"","tema":"","objetivo":"","instrucciones":"","secciones":[{"titulo":"","explicacion":"","items":[{"enunciado":"","tipo":"seleccion|vf|desarrollo|completar|terminos|actividad","alternativas":[],"respuesta":"","indicacion":"","puntaje":0,"oa":"","habilidad":"","habilidadAsignatura":"","indicador":"","contexto":"","palabras":0,"rubrica":[{"criterio":"","logrado":"","medianamente":"","porLograr":"","puntaje":0}]}]}],"cierre":"","pautaGeneral":"","fundamento":""}`;
     const ESQUEMA_CREAR = (() => {
         const S = { type: 'STRING' };
         return {
@@ -21189,34 +21246,46 @@ Responde SOLO con JSON válido: {"titulo":"","tema":"","objetivo":"","instruccio
         for (let i = 0; i < s.length; i++) { let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; out.push(j > i ? `${s[i]}-${s[j]}` : `${s[i]}`); i = j; }
         return out.join(', ');
     };
-    /** Tabla de especificaciones (OA, indicador, habilidad, tipo, ítems, puntaje y %) a partir de los ítems numerados. */
+    /** Clave de respuesta para la tabla de especificaciones: letra en selección, V/F, respuesta breve o «Pauta». */
+    const claveItem = (it) => {
+        const t = tipoDe(it), alts = it.alternativas || [], r = String(it.respuesta || '').trim();
+        if (alts.length) {
+            const m = r.match(/^\(?([a-f])\)?(?:[).:\s-]|$)/i);
+            if (m) return m[1].toUpperCase();
+            const nr = normalizarTexto(r), i = alts.findIndex(a => { const na = normalizarTexto(a); return na && (na === nr || (nr.length > 3 && (nr.includes(na) || na.includes(nr)))); });
+            return i >= 0 ? (LETRAS_ALT[i] || '').toUpperCase() : (r ? r.slice(0, 40) : '—');
+        }
+        if (t === 'vf') return /^v/i.test(r) ? 'V' : /^f/i.test(r) ? 'F' : (r.slice(0, 40) || '—');
+        if ((t === 'completar' || t === 'terminos') && r && r.length <= 40) return r;
+        return 'Pauta';
+    };
+    /** Tabla de especificaciones: UNA fila por ítem (OA, indicador, habilidades, ítem, clave y puntaje) y resumen por OA y habilidad. */
     const tablaEspecificaciones = (numerados, conPuntaje) => {
         if (!numerados.length) return [];
-        const total = numerados.reduce((s, x) => s + (Number(x.it.puntaje) || 0), 0), porPuntos = conPuntaje && total > 0;
-        const grupos = [];
+        const total = numerados.reduce((s, x) => s + (Number(x.it.puntaje) || 0), 0), porPuntos = total > 0;
+        const L = [filaTabla(['Objetivo de Aprendizaje', 'Indicador de evaluación', 'Habilidad de la asignatura', 'Habilidad taxonómica', 'Ítem', 'Tipo', 'Clave', 'Puntaje'])];
+        let antOA = null, antInd = null;
         numerados.forEach(({ n, it }) => {
-            const oa = codigoOA(it.oa) || String(it.oa || '').trim() || '—';
-            const ind = String(it.indicador || '').trim() || '';
-            const k = oa + '|' + (ind || it.habilidad || '');
-            let g = grupos.find(x => x.k === k);
-            if (!g) { g = { k, oa, ind, hab: new Set(), tipos: new Set(), nums: [], pts: 0 }; grupos.push(g); }
-            if (it.habilidad) g.hab.add(it.habilidad);
-            g.tipos.add(TIPOS_PREGUNTA[tipoDe(it)] || 'Actividad');
-            g.nums.push(n); g.pts += Number(it.puntaje) || 0;
+            const oa = codigoOA(it.oa) || String(it.oa || '').trim() || '—', ind = String(it.indicador || '').trim() || '—';
+            // Como en las tablas del colegio: el OA y el indicador se escriben una vez por grupo de ítems seguidos
+            const mismoOA = oa === antOA, mismoInd = mismoOA && ind === antInd;
+            L.push(filaTabla([mismoOA ? '' : oa, mismoInd ? '' : ind, it.habilidadAsignatura || '—', it.habilidad || '—', n, TIPOS_PREGUNTA[tipoDe(it)] || 'Actividad', claveItem(it), Number(it.puntaje) || '—']));
+            antOA = oa; antInd = ind;
         });
-        const pct = (g) => Math.round(100 * (porPuntos ? g.pts / total : g.nums.length / numerados.length));
-        const L = [filaTabla(['OA', 'Indicador de evaluación', 'Habilidad', 'Tipo de ítem', 'Ítems', porPuntos ? 'Puntaje' : 'N° de ítems', '%'])];
-        grupos.forEach(g => L.push(filaTabla([g.oa, g.ind || '—', [...g.hab].join(', ') || '—', [...g.tipos].join(', '), rangosItems(g.nums), porPuntos ? g.pts : g.nums.length, pct(g) + ' %'])));
-        L.push(filaTabla(['**Total**', '', '', '', `${numerados.length} ítems`, porPuntos ? `**${total}**` : `**${numerados.length}**`, '**100 %**']));
-        // Distribución por habilidad (sirve para ver el equilibrio del desafío cognitivo)
-        const porHab = {};
-        numerados.forEach(({ it }) => { const h = it.habilidad || 'Sin indicar'; porHab[h] = (porHab[h] || 0) + (porPuntos ? Number(it.puntaje) || 0 : 1); });
+        L.push(filaTabla(['**Total**', '', '', '', `**${numerados.length} ítems**`, '', '', porPuntos ? `**${total}**` : '—']));
+        // Resumen: cuántos ítems y qué porcentaje por OA y por habilidad (para ver la distribución del instrumento)
         const base = porPuntos ? total : numerados.length;
-        const orden = [...HABILIDADES, 'Sin indicar'].filter(h => porHab[h]);
-        L.push('', `**Distribución por habilidad${porPuntos ? ' (según puntaje)' : ''}:** ` + orden.map(h => `${h} ${Math.round(100 * porHab[h] / base)} %`).join(' · '));
+        const resumen = (clave) => { const acc = {}; numerados.forEach(({ it }) => { const k = clave(it) || 'Sin indicar'; acc[k] = acc[k] || { n: 0, p: 0 }; acc[k].n++; acc[k].p += Number(it.puntaje) || 0; }); return acc; };
+        const porOA = resumen(it => codigoOA(it.oa) || String(it.oa || '').trim());
+        L.push('', '**Distribución por Objetivo de Aprendizaje:**', filaTabla(['OA', 'N° de ítems', 'Ítems', porPuntos ? 'Puntaje' : '', '%'].filter(Boolean)));
+        Object.entries(porOA).forEach(([oa, v]) => L.push(filaTabla([oa, v.n, rangosItems(numerados.filter(x => (codigoOA(x.it.oa) || String(x.it.oa || '').trim() || 'Sin indicar') === oa).map(x => x.n)), ...(porPuntos ? [v.p] : []), Math.round(100 * (porPuntos ? v.p : v.n) / base) + ' %'])));
+        const porHab = resumen(it => it.habilidad);
+        const orden = [...HABILIDADES, ...Object.keys(porHab).filter(h => !HABILIDADES.includes(h))].filter(h => porHab[h]);
+        L.push('', `**Distribución por habilidad taxonómica${porPuntos ? ' (según puntaje)' : ''}:** ` + orden.map(h => `${h} ${Math.round(100 * (porPuntos ? porHab[h].p : porHab[h].n) / base)} %`).join(' · '));
+        const porAsig = resumen(it => it.habilidadAsignatura);
+        if (Object.keys(porAsig).some(k => k !== 'Sin indicar')) L.push('', `**Distribución por habilidad de la asignatura:** ` + Object.entries(porAsig).map(([h, v]) => `${h} ${Math.round(100 * (porPuntos ? v.p : v.n) / base)} %`).join(' · '));
         return L;
-    };
-    /** Comillas simples o dobles 'así' → «así» (mejor presentación en español). */
+    };    /** Comillas simples o dobles 'así' → «así» (mejor presentación en español). */
     const comillasLatinas = (s) => String(s || '').replace(/[“"]([^"”\n]{1,200})[”"]/g, '«$1»').replace(/(^|[\s(¿¡:])['‘]([^'’\n]{1,160})['’](?=[\s.,;:)!?]|$)/g, '$1«$2»').trim();
     /** Ordena el texto informativo que entrega la IA: párrafos separados, viñetas en su línea y recuadro solo para frases breves. */
     const ordenarExplicacion = (txt) => {
@@ -21881,7 +21950,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 const leerSecciones = (j) => (Array.isArray(j.secciones) ? j.secciones : []).map(s => ({
                     titulo: String(s.titulo || ''), explicacion: ordenarExplicacion(s.explicacion),
                     items: (Array.isArray(s.items) ? s.items : []).filter(x => x && x.enunciado).map(x => ({ ...normalizarPregunta(x, {}), tipo: TIPOS_PREGUNTA[x.tipo] ? x.tipo : '', puntaje: Number(x.puntaje) || 0,
-                        indicacion: String(x.indicacion || '').trim(), indicador: String(x.indicador || '').trim(), palabras: Number(x.palabras) || 0,
+                        indicacion: String(x.indicacion || '').trim(), indicador: String(x.indicador || '').trim(), habilidadAsignatura: String(x.habilidadAsignatura || '').trim(), palabras: Number(x.palabras) || 0,
                         rubrica: (Array.isArray(x.rubrica) ? x.rubrica : []).filter(r => r && r.criterio).slice(0, 5).map(r => ({ criterio: comillasLatinas(r.criterio), logrado: comillasLatinas(r.logrado), medianamente: comillasLatinas(r.medianamente), porLograr: comillasLatinas(r.porLograr), puntaje: Number(r.puntaje) || 0 })) }))
                 })).filter(s => s.items.length || s.explicacion);
                 let secciones = leerSecciones(j);
