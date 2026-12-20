@@ -18106,7 +18106,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 26</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 27</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -20976,7 +20976,7 @@ MARCO DEL COLEGIO (obligatorio). Todo material se diseña desde dos enfoques, qu
 - Colaboración con roles cuando corresponda y uso de evidencia para argumentar.
 
 2) EVALUACIÓN AUTÉNTICA, con los 8 criterios del Evaluador de Autenticidad del colegio:
-- Realismo y contextualización: situaciones reales y cercanas a estudiantes chilenos (su comuna, su región, su vida diaria).
+- Realismo y contextualización: situaciones reales y cercanas a estudiantes chilenos (su comuna, la Región del Biobío, su vida diaria).
 - Desafío cognitivo: más allá de recordar; pide analizar, evaluar o crear (taxonomía de Bloom), con ítems de distinta complejidad.
 - Identidad, rol y contexto social: el estudiante asume un rol (investigador, periodista, asesor, ciudadano…) frente a una audiencia o propósito.
 - Alineación e instrucciones: cada ítem trabaja un OA entregado e indica su código; instrucciones claras y precisas.
@@ -20986,8 +20986,16 @@ MARCO DEL COLEGIO (obligatorio). Todo material se diseña desde dos enfoques, qu
 - Diversificación, DUA y equidad: distintas formas de representar y de responder, apoyos (ejemplos, glosario, pasos) y niveles de dificultad.
 
 SEGÚN EL TIPO PEDIDO:
-- Guía de aprendizaje: secciones «Activo lo que sé», «Aprendo» (explicación paso a paso en lenguaje simple, con al menos un ejemplo resuelto, en "explicacion"), «Practico» (actividades graduadas), «Aplico en una situación real» (desafío auténtico con rol) y «Reflexiono» (metacognición y autoevaluación).
-- Guía de trabajo: una situación o desafío que da sentido al trabajo, actividades graduadas de menor a mayor complejidad, una tarea de transferencia y una breve autoevaluación.
+- Guía de aprendizaje: es material para APRENDER, así que la información es lo central. Secciones: «Activo lo que sé»; luego UNA sección «Aprendo: <contenido>» POR CADA CONTENIDO entregado (si son más de 6, agrupa los afines), cada una con su texto informativo en "explicacion" y 1 a 3 actividades breves de comprensión sobre ese mismo texto; después «Aplico en una situación real» (desafío auténtico con rol que integre los contenidos) y «Reflexiono» (metacognición y autoevaluación).
+- Guía de trabajo: una situación o desafío que da sentido al trabajo; antes de las actividades, una sección «Recuerdo lo esencial» con la información clave de cada contenido (definiciones, fórmulas o pasos, un ejemplo) en "explicacion"; actividades graduadas de menor a mayor complejidad, una tarea de transferencia y una breve autoevaluación.
+
+TEXTO INFORMATIVO DE CADA CONTENIDO (obligatorio en guías; en "explicacion"):
+- Desarrolla el contenido de verdad, con la profundidad del curso: entre 180 y 350 palabras por contenido, en párrafos cortos (un párrafo por línea).
+- Incluye: qué es (definición precisa con los términos técnicos de la disciplina), sus características, tipos o componentes, cómo funciona o cómo se calcula (fórmula y procedimiento paso a paso si corresponde), por qué importa y un EJEMPLO RESUELTO o aplicado.
+- Contextualiza con Chile y, cuando sirva, con la Región del Biobío (el colegio está en Concepción). Si usas cifras, que sean aproximadas y verosímiles, con fuente y año (por ejemplo: «según el Banco Central, en 2024 el PIB creció cerca de 2,6 %»); si no estás seguro de un dato, usa un ejemplo hipotético y dilo.
+- Destaca el concepto clave en una línea que empiece con «> » (se imprime en un recuadro) y usa líneas que empiecen con «- » para listas.
+- Las actividades de cada sección se responden con la información de ese texto: no preguntes lo que no explicaste.
+- No dejes ningún contenido entregado sin explicar.
 - Prueba o instrumento: ítems variados (selección múltiple con contexto, desarrollo, aplicación) organizados en torno a una situación auténtica, con puntaje por ítem en "puntaje", la respuesta o el criterio de corrección en "respuesta" y, si hay ítems de desarrollo o un producto, una rúbrica breve en la última sección (en "explicacion").
 - Ticket de salida: 3 a 5 preguntas breves sobre lo esencial, al menos una de aplicación y una de metacognición.
 
@@ -21027,11 +21035,17 @@ Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","s
         });
         return L;
     };
-    const textoDocumento = ({ titulo, asignaturaNombre, nivel, unidad, objetivo, instrucciones, secciones, cierre, conPuntaje }) => {
+    const textoDocumento = ({ titulo, asignaturaNombre, nivel, unidad, unidadNombre, oas, contenidos, objetivo, instrucciones, secciones, cierre, conPuntaje }) => {
         const total = secciones.flatMap(s => s.items || []).reduce((s, it) => s + (Number(it.puntaje) || 0), 0);
-        const L = [`# ${titulo || 'Material'}`, [asignaturaNombre, nivel, unidad ? 'Unidad ' + unidad : ''].filter(Boolean).join(' · '), '',
-            `Nombre: ______________________________  Curso: ________  Fecha: __________${conPuntaje && total ? `  Puntaje: _____ / ${total}` : ''}`];
-        if (objetivo) L.push('', `**Objetivo:** ${objetivo}`);
+        const una = (x) => String(x || '').replace(/\s*\n+\s*/g, ' ').trim();
+        const listaOA = (oas || []).map(una).filter(Boolean);
+        const L = [`# ${titulo || 'Material'}`,
+            `Asignatura: ${[asignaturaNombre, nivel].filter(Boolean).join(', ')}${unidad ? `. Unidad ${unidad}${unidadNombre ? ': ' + una(unidadNombre) : ''}` : ''}.`];
+        if ((contenidos || []).length) L.push(`Tema: ${contenidos.map(una).filter(Boolean).join(' · ')}`);
+        if (listaOA.length) listaOA.forEach(o => L.push(`Objetivo: ${o}`));
+        else if (objetivo) L.push(`Objetivo: ${una(objetivo)}`);
+        L.push('', `Nombre: ______________________________  Curso: ${nivel || '________'}  Fecha: __________${conPuntaje && total ? `  Puntaje: _____ / ${total}` : ''}`);
+        if (objetivo && listaOA.length) L.push('', `**Propósito:** ${una(objetivo)}`);
         if (instrucciones) L.push('', `**Instrucciones:** ${instrucciones}`);
         let n = 1;
         secciones.forEach(s => {
@@ -21045,59 +21059,101 @@ Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","s
     };
     const escHTML = (s) => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const enLineaHTML = (s) => escHTML(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    const CSS_DOC = `body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;line-height:1.4;max-width:760px;margin:20px auto;padding:0 18px}
-.doc-cab{border-bottom:2px solid #16255A;padding-bottom:6px;margin-bottom:10px;overflow:hidden}
-.doc-cab img{height:46px;float:left;margin-right:10px}
-.doc-cab small{color:#555}
-h1{font-size:16pt;text-align:center;margin:10px 0 2px;color:#16255A}
-h2{font-size:12.5pt;margin:18px 0 6px;color:#16255A;border-bottom:1px solid #ccd;padding-bottom:2px}
-p{margin:5px 0}
-.sub{text-align:center;color:#444;margin-bottom:8px}
-.datos{border:1px solid #999;padding:6px 8px;margin:8px 0;font-size:10.5pt}
-.estimulo{border:1px solid #999;background:#f4f6fb;padding:8px 10px;margin:10px 0}
-.preg{margin:14px 0 4px}
-.alt{margin:2px 0 2px 26px}
-.linea{border-bottom:1px solid #999;height:20px;margin:0 0 4px 22px}
-.pauta{page-break-before:always;margin-top:28px}
+    // Estilos comunes (pantalla, impresión y Word). Las tablas del membrete llevan estilos en línea para que Word los respete.
+    const CSS_DOC = `body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;line-height:1.35}
+h2{font-size:12.5pt;margin:16pt 0 5pt;color:#1F3864;border-bottom:1px solid #8EAADB;padding-bottom:2pt;font-family:Cambria,Georgia,serif}
+p{margin:4pt 0}
+.estimulo{border:1px solid #8EAADB;background:#EEF3FA;padding:6pt 9pt;margin:8pt 0}
+.preg{margin:11pt 0 3pt}
+.alt{margin:2pt 0 2pt 22pt}
+.vin{margin:2pt 0 2pt 14pt}
+.linea{border-bottom:1px solid #999;height:18pt;margin:0 0 3pt 18pt}
+.pauta{page-break-before:always;margin-top:20pt}
 .pauta h2{color:#8a1c1c}
-hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
-@media print{body{margin:0 auto}}`;
-    const documentoHTML = (texto, { pauta = false, logo = '' } = {}) => {
+hr{border:0;border-top:1px dashed #aaa;margin:12pt 0}
+table{border-collapse:collapse}`;
+    const CSS_PANTALLA = `body{max-width:780px;margin:18px auto;padding:0 18px}@media print{body{margin:0 auto;padding:0}@page{size:letter;margin:1.5cm 1.8cm}}`;
+    const CELDA_ROT = 'vertical-align:middle;border:1px solid #8EAADB;background:#D9E2F3;padding:6pt 8pt;font-family:Cambria,Georgia,serif;font-weight:bold;text-transform:uppercase;text-align:center;vertical-align:middle;font-size:11.5pt;color:#111';
+    const CELDA_VAL = 'border:1px solid #8EAADB;padding:6pt 9pt;vertical-align:middle;font-size:10.5pt';
+    /** Membrete del colegio (logo + departamento, asignatura y profesor) y tabla de identificación del material. */
+    const membreteHTML = (titulo, campos, datos, { logo = '', depto = '', asignatura = '', profesor = '' } = {}) => {
+        const lineasCab = [depto && `Depto. ${depto.replace(/^depto\.?\s*/i, '')}.`, asignatura && `Asignatura: ${asignatura}.`, profesor && `Profesor${/a$/i.test(String(profesor).split(' ')[0]) ? 'a' : ''} ${profesor}`].filter(Boolean);
+        const cab = `<table width="100%" style="width:100%;border:none;margin:0 0 8pt"><tr>
+<td width="90" style="width:68pt;border:none;vertical-align:middle;padding:0 8pt 0 0">${logo ? `<img src="${escHTML(logo)}" width="70" height="70" style="width:52pt;height:auto" alt="">` : ''}</td>
+<td style="border:none;vertical-align:middle;font-family:Cambria,Georgia,serif;font-weight:bold;color:#7F7F7F;font-size:10.5pt;line-height:1.35">${lineasCab.length ? lineasCab.map(escHTML).join('<br>') : 'Colegio Marina de Chile'}</td></tr></table>`;
+        const filas = [];
+        if (titulo) filas.push(`<tr><td colspan="2" style="${CELDA_ROT};font-size:16pt;font-weight:normal;padding:7pt 8pt">${enLineaHTML(titulo).toUpperCase()}</td></tr>`);
+        const grupos = [];
+        campos.forEach(c => { const g = grupos.find(x => x.k === c.k); if (g) g.v.push(c.v); else grupos.push({ k: c.k, v: [c.v] }); });
+        grupos.forEach(g => {
+            const izq = g.k === 'objetivo' || g.k === 'objetivos';
+            const val = izq ? g.v.map(v => `<p style="margin:2pt 0;text-align:left">${enLineaHTML(v)}</p>`).join('')
+                : `<p style="margin:0;text-align:center;font-family:Cambria,Georgia,serif;font-weight:bold;font-size:11.5pt">${g.v.map(v => g.k === 'tema' ? enLineaHTML(v).toUpperCase() : enLineaHTML(v)).join('<br>')}</p>`;
+            filas.push(`<tr><td width="27%" valign="middle" style="${CELDA_ROT};width:27%">${escHTML(g.k === 'objetivos' ? 'objetivo' : g.k).toUpperCase()}</td><td valign="middle" style="${CELDA_VAL}">${val}</td></tr>`);
+        });
+        const tabla = filas.length ? `<table width="100%" style="width:100%;border-collapse:collapse;margin:0 0 12pt">${filas.join('')}</table>` : '';
+        return cab + tabla + (tabla && datos ? '<p style="margin:0;font-size:5pt;line-height:5pt">&nbsp;</p>' : '') + (datos || '');
+    };
+    /** "Nombre: ___ Curso: 4° Medio Fecha: ___ Puntaje: __/20" → tabla de datos del estudiante. */
+    const datosHTML = (linea) => {
+        const pares = []; const re = /(Nombre|Curso|Fecha|Puntaje)\s*:\s*(.*?)(?=\s+(?:Nombre|Curso|Fecha|Puntaje)\s*:|$)/gi; let m;
+        while ((m = re.exec(linea))) pares.push({ k: m[1].toLowerCase(), v: m[2].trim() });
+        const vacio = (v) => !v || /^[_\s.\-]+$/.test(v);
+        const celdas = [];
+        pares.forEach(p => {
+            if (p.k === 'nombre') celdas.push(`<td width="15%" style="${CELDA_ROT};width:15%">Nombre</td><td style="${CELDA_VAL};height:26pt">${vacio(p.v) ? '&nbsp;' : enLineaHTML(p.v)}</td>`);
+            else celdas.push(`<td width="${p.k === 'curso' ? 22 : 15}%" style="${CELDA_VAL};text-align:center;font-family:Cambria,Georgia,serif;font-weight:bold;font-size:10.5pt">${escHTML(p.k).toUpperCase()}<br>${vacio(p.v) ? '&nbsp;' : enLineaHTML(p.v.replace(/^_+\s*/, '____ '))}</td>`);
+        });
+        return celdas.length ? `<table width="100%" style="width:100%;border-collapse:collapse;margin:0 0 12pt"><tr>${celdas.join('')}</tr></table>` : '';
+    };
+    const documentoHTML = (texto, { pauta = false, logo = '', depto = '', asignatura = '', profesor = '' } = {}) => {
         const out = [], respuestas = [];
-        let n = null, estimulo = [], trasTitulo = false;
+        let n = null, estimulo = [], titulo = '', campos = [], datos = '', enCabecera = true, primeraTrasTitulo = false;
         const cerrarEstimulo = () => { if (estimulo.length) { out.push(`<div class="estimulo">${estimulo.map(enLineaHTML).join('<br>')}</div>`); estimulo = []; } };
-        out.push(`<div class="doc-cab">${logo ? `<img src="${escHTML(logo)}" alt="">` : ''}<b>Colegio Marina de Chile</b><br><small>Material de aprendizaje</small></div>`);
         String(texto || '').replace(/\r/g, '').split('\n').forEach(l0 => {
             const l = l0.replace(/\s+$/, ''), t = l.trim();
+            let m;
+            if (enCabecera) {
+                if (!t) return;
+                if (!titulo && (m = /^#\s+(.*)/.exec(t)) && !/^##/.test(t)) { titulo = m[1]; primeraTrasTitulo = true; return; }
+                if ((m = /^(Asignatura|Tema|Temas|Objetivos?|OA|Unidad|Docente)\s*:\s*(.*)/i.exec(t))) { const k = m[1].toLowerCase(); campos.push({ k: k === 'temas' ? 'tema' : k === 'oa' ? 'objetivo' : k, v: m[2] }); primeraTrasTitulo = false; return; }
+                if (/^Nombre\s*:/i.test(t)) { datos = datosHTML(t); enCabecera = false; return; }
+                if (primeraTrasTitulo && titulo && !/^(#|\d+[.)]|>|\*\*)/.test(t)) { campos.unshift({ k: 'asignatura', v: t }); primeraTrasTitulo = false; return; }
+                enCabecera = false;
+            }
             if (/^>/.test(t)) { estimulo.push(t.replace(/^>\s?/, '')); return; }
             cerrarEstimulo();
             if (!t) return;
-            let m;
-            if ((m = /^#\s+(.*)/.exec(t)) && !/^##/.test(t)) { out.push(`<h1>${enLineaHTML(m[1])}</h1>`); trasTitulo = true; return; }
-            const sub = trasTitulo; trasTitulo = false;
-            if ((m = /^##\s+(.*)/.exec(t))) out.push(`<h2>${enLineaHTML(m[1])}</h2>`);
+            if ((m = /^#\s+(.*)/.exec(t)) && !/^##/.test(t)) out.push(`<h2 style="text-align:center">${enLineaHTML(m[1])}</h2>`);
+            else if ((m = /^##\s+(.*)/.exec(t))) out.push(`<h2>${enLineaHTML(m[1])}</h2>`);
             else if ((m = /^(\d+)[.)]\s+(.*)/.exec(t))) { n = m[1]; out.push(`<p class="preg"><b>${n}.</b> ${enLineaHTML(m[2])}</p>`); }
             else if ((m = /^([a-fA-F])\)\s+(.*)/.exec(t))) out.push(`<p class="alt">${m[1].toLowerCase()}) ${enLineaHTML(m[2])}</p>`);
             else if ((m = /^respuesta\s*:\s*(.*)/i.exec(t))) { if (m[1].trim()) respuestas.push({ n, r: m[1].trim() }); }
-            else if ((m = /^\[l[ií]neas?\s*:?\s*(\d+)\]$/i.exec(t))) out.push(Array.from({ length: Math.min(12, Number(m[1]) || 1) }, () => '<p class="linea">&nbsp;</p>').join(''));
+            else if ((m = /^\[l[ií]neas?\s*:?\s*(\d+)\]$/i.exec(t))) out.push(`<table width="100%" style="width:100%;border-collapse:collapse;margin:0 0 6pt">${Array.from({ length: Math.min(12, Number(m[1]) || 1) }, () => '<tr><td style="border:none;border-bottom:1px solid #999;height:20pt;padding:0">&nbsp;</td></tr>').join('')}</table>`);
             else if (/^-{3,}$/.test(t)) out.push('<hr>');
-            else if (/^(Nombre|Curso|Fecha|Puntaje)\s*:/i.test(t)) out.push(`<p class="datos">${enLineaHTML(t)}</p>`);
-            else out.push(`<p${sub ? ' class="sub"' : ''}>${enLineaHTML(t)}</p>`);
+            else if ((m = /^[-•*]\s+(.*)/.exec(t))) out.push(`<p class="vin">• ${enLineaHTML(m[1])}</p>`);
+            else if (/^(Nombre|Curso|Fecha|Puntaje)\s*:/i.test(t)) out.push(datosHTML(t));
+            else out.push(`<p>${enLineaHTML(t)}</p>`);
         });
         cerrarEstimulo();
         if (pauta && respuestas.length) out.push(`<div class="pauta"><h2>Pauta de respuestas (solo para el docente)</h2>${respuestas.map(x => `<p><b>${x.n ? x.n + '.' : '•'}</b> ${enLineaHTML(x.r)}</p>`).join('')}</div>`);
-        return out.join('\n');
+        return membreteHTML(titulo, campos, datos, { logo, depto, asignatura, profesor }) + '\n' + out.join('\n');
     };
-    const paginaDocumento = (titulo, cuerpo, imprimir) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escHTML(titulo)}</title><style>${CSS_DOC}</style></head><body>${cuerpo}${imprimir ? '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>' : ''}</body></html>`;
+    const paginaDocumento = (titulo, cuerpo, imprimir) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escHTML(titulo)}</title><style>${CSS_DOC}${CSS_PANTALLA}</style></head><body>${cuerpo}${imprimir ? '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>' : ''}</body></html>`;
+    /** Documento de Word: vista «Diseño de impresión», hoja carta y márgenes definidos, para que el contenido parta arriba de la hoja y a todo el ancho. */
     const descargarWordDoc = (titulo, cuerpo) => {
-        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escHTML(titulo)}</title><style>${CSS_DOC}</style></head><body>${cuerpo}</body></html>`;
+        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escHTML(titulo)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+<style>${CSS_DOC}
+@page WordSection1{size:612.0pt 792.0pt;margin:42.5pt 51.0pt 42.5pt 51.0pt;mso-header-margin:28pt;mso-footer-margin:28pt;mso-paper-source:0}
+div.WordSection1{page:WordSection1}
+body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}</div></body></html>`;
         const b = new Blob(['\ufeff', html], { type: 'application/msword' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(b); a.download = (limpiarNombre(titulo) || 'material') + '.doc';
         document.body.appendChild(a); a.click();
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-    };
-    /** Lee las preguntas de un documento escrito con este formato (para guardarlas en el banco). */
+    };    /** Lee las preguntas de un documento escrito con este formato (para guardarlas en el banco). */
     const preguntasDeTexto = (texto) => {
         const res = []; let actual = null, est = [];
         String(texto || '').replace(/\r/g, '').split('\n').forEach(l0 => {
@@ -21427,7 +21483,7 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
             onListo({
                 titulo: t, tipoDoc: tipo === 'prueba' ? 'prueba' : 'guia_trabajo', asignaturaId: elegidas[0].asignaturaId, asignaturaNombre: asigs.join(', '), nivel: unirNiveles(nivs.flatMap(partirNiveles)), unidad: '',
                 oas: [...new Set(elegidas.map(p => p.oa).filter(Boolean))],
-                texto: textoDocumento({ titulo: t, asignaturaNombre: asigs.join(', '), nivel: unirNiveles(nivs.flatMap(partirNiveles)), instrucciones, secciones: [{ titulo: '', items }], conPuntaje: esPrueba })
+                texto: textoDocumento({ titulo: t, asignaturaNombre: asigs.join(', '), nivel: unirNiveles(nivs.flatMap(partirNiveles)), oas: [...new Set(elegidas.map(p => p.oa).filter(Boolean))], instrucciones, secciones: [{ titulo: '', items }], conPuntaje: esPrueba })
             });
         };
         return (
@@ -21490,7 +21546,7 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                     `Tipo de material: ${tipo.nombre}`, `Asignatura: ${asigNombre}`, `Curso: ${f.nivel}`,
                     f.unidad ? `Unidad: ${f.unidad}${plan.nombreUnidad ? ' (' + plan.nombreUnidad + ')' : ''}` : '',
                     'OA que debe trabajar:\n' + (f.oas.length ? f.oas.join('\n') : 'No informados: usa los OA del currículum nacional que correspondan a esta asignatura, curso y unidad.'),
-                    (f.contenidos.length ? f.contenidos : plan.contenidos).length ? 'Contenidos:\n' + (f.contenidos.length ? f.contenidos : plan.contenidos).map(c => '- ' + c).join('\n') : '',
+                    (f.contenidos.length ? f.contenidos : plan.contenidos).length ? (f.tipo === 'guia_aprendizaje' || f.tipo === 'guia_trabajo' ? 'Contenidos que DEBE explicar, cada uno con su propio texto informativo:\n' : 'Contenidos que debe abarcar:\n') + (f.contenidos.length ? f.contenidos : plan.contenidos).map(c => '- ' + c).join('\n') : '',
                     `Cantidad aproximada de preguntas o actividades: ${f.tipo === 'ticket' ? Math.min(5, f.cantidad) : f.cantidad}`,
                     `Dificultad: ${DIFICULTADES[f.dificultad]}`, `Tiempo disponible: ${f.duracion} minutos`,
                     partirNiveles(f.nivel).length > 1 ? `Es un electivo multinivel (${f.nivel}): el material debe servir a estudiantes de todos esos niveles, con desafíos ajustables.` : '',
@@ -21513,7 +21569,7 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                 onListo({
                     titulo, tipoDoc: f.tipo, asignaturaId: f.asignaturaId, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '',
                     oas: f.oas.length ? f.oas : plan.oas, contenidos: f.contenidos.length ? f.contenidos : plan.contenidos, competencias6C: f.c6, fundamento: String(j.fundamento || '').trim(),
-                    texto: textoDocumento({ titulo, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, objetivo: j.objetivo, instrucciones: j.instrucciones, secciones, cierre: j.cierre, conPuntaje: f.tipo === 'prueba' }),
+                    texto: textoDocumento({ titulo, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '', oas: f.oas.length ? f.oas : plan.oas, contenidos: f.contenidos.length ? f.contenidos : plan.contenidos, objetivo: j.objetivo, instrucciones: j.instrucciones, secciones, cierre: j.cierre, conPuntaje: f.tipo === 'prueba' }),
                     creadoConIA: true
                 });
             } catch (e) { setError(e.message || String(e)); }
@@ -21572,10 +21628,10 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
     };
 
     // ----- Editor del documento -----
-    const EditorDocumento = ({ doc, setDoc, logo, onGuardar, onAlBanco, onVolver }) => {
+    const EditorDocumento = ({ doc, setDoc, logo, membrete, onGuardar, onAlBanco, onVolver }) => {
         const [conPauta, setConPauta] = useState(doc.tipoDoc === 'prueba');
         const [vista, setVista] = useState('ambas');
-        const cuerpo = (pauta) => documentoHTML(doc.texto, { pauta, logo });
+        const cuerpo = (pauta) => documentoHTML(doc.texto, { pauta, logo, ...(membrete || {}), asignatura: doc.asignaturaNombre || '' });
         const imprimir = () => {
             const w = window.open('', '_blank');
             if (!w) { alert('El navegador bloqueó la ventana. Permita las ventanas emergentes para imprimir.'); return; }
@@ -21750,7 +21806,7 @@ hr{border:0;border-top:1px dashed #aaa;margin:14px 0}
                         ))}
                     </ul>
                 ))}
-                {pestana === 'editor' && doc && <EditorDocumento doc={doc} setDoc={setDoc} logo={logo} onGuardar={guardarDoc} onAlBanco={alBanco} onVolver={() => setPestana(doc.id ? 'mis' : 'banco')}/>}
+                {pestana === 'editor' && doc && <EditorDocumento doc={doc} setDoc={setDoc} logo={logo} membrete={(() => { const a = (dbData.users || []).find(x => x.uid === (doc.autorUid || user.uid)) || user; return { depto: a.depto || '', profesor: doc.autorNombre || a.name || '' }; })()} onGuardar={guardarDoc} onAlBanco={alBanco} onVolver={() => setPestana(doc.id ? 'mis' : 'banco')}/>}
             </div>
         );
     };
