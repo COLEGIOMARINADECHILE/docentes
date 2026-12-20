@@ -2148,6 +2148,15 @@ button:disabled { cursor: not-allowed; }
 .profundo-ia__6c span[data-on]{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
 .profundo-ia__sug{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:.5rem .7rem;font-size:.85rem;color:#334155}
 .profundo-ia__sug[data-agregado]{outline:2px solid #22c55e}
+/* ===== v28: materiales de la plataforma como base ===== */
+.crear-mats{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem;max-height:300px;overflow-y:auto}
+.crear-mats label{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer}
+.crear-mats label:has(input:checked){border-color:#6366f1;background:#eef2ff}
+.crear-mats input{margin-top:.2rem;width:1.05rem;height:1.05rem;flex:none}
+.crear-mats span{display:grid;gap:.1rem}
+.crear-mats strong{font-size:.9rem;color:#1e293b}
+.crear-mats small{font-size:.78rem;color:#64748b}
+.crear-curso__todas{display:flex !important;flex-direction:row !important;align-items:center;gap:.4rem;font-size:.85rem;color:#475569}
 </style>
 </head>
 <body>
@@ -18106,7 +18115,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 27</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 28</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -21005,15 +21014,17 @@ REGLAS:
 - "alternativas" solo con el texto (sin letras); en selección múltiple, 4 alternativas con una sola correcta y distractores plausibles.
 - "respuesta" siempre completa (la pauta es para el docente).
 - En "fundamento" explica al docente, en 3 a 6 puntos breves (uno por línea, empezando con '- '), cómo el material aplica el aprendizaje profundo (qué 6C y dónde) y cada criterio de evaluación auténtica relevante (en qué sección o ítem).
-- Dentro de los textos usa comillas simples, nunca dobles.
-Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","secciones":[{"titulo":"","explicacion":"","items":[{"enunciado":"","tipo":"seleccion|vf|desarrollo|completar|terminos|actividad","alternativas":[],"respuesta":"","puntaje":0,"oa":"","contexto":""}]}],"cierre":"","fundamento":""}`;
+- "tema": UNA frase breve (máximo 12 palabras) que sintetiza la temática de todo el material, por ejemplo «La economía como ciencia social y los sistemas económicos». No es la lista de contenidos.
+- PRESENTACIÓN DE LOS TEXTOS: redacción cuidada, con buena puntuación y oraciones completas. En "explicacion", cada párrafo va en su propia línea (sepáralos con un salto de línea); cada elemento de una lista va en su propia línea empezando con «- »; el recuadro «> » es solo para UNA oración breve de concepto clave, nunca para el texto completo.
+- Para citas o ejemplos usa comillas latinas « », nunca comillas dobles ni simples.
+Responde SOLO con JSON válido: {"titulo":"","tema":"","objetivo":"","instrucciones":"","secciones":[{"titulo":"","explicacion":"","items":[{"enunciado":"","tipo":"seleccion|vf|desarrollo|completar|terminos|actividad","alternativas":[],"respuesta":"","puntaje":0,"oa":"","contexto":""}]}],"cierre":"","fundamento":""}`;
     const ESQUEMA_CREAR = (() => {
         const S = { type: 'STRING' };
         return {
             type: 'OBJECT', properties: {
-                titulo: S, objetivo: S, instrucciones: S, cierre: S, fundamento: S,
+                titulo: S, tema: S, objetivo: S, instrucciones: S, cierre: S, fundamento: S,
                 secciones: { type: 'ARRAY', items: { type: 'OBJECT', properties: { titulo: S, explicacion: S, items: { type: 'ARRAY', items: ESQUEMA_ITEM } }, required: ['titulo', 'items'] } }
-            }, required: ['titulo', 'objetivo', 'instrucciones', 'secciones', 'fundamento']
+            }, required: ['titulo', 'tema', 'objetivo', 'instrucciones', 'secciones', 'fundamento']
         };
     })();
 
@@ -21035,13 +21046,35 @@ Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","s
         });
         return L;
     };
-    const textoDocumento = ({ titulo, asignaturaNombre, nivel, unidad, unidadNombre, oas, contenidos, objetivo, instrucciones, secciones, cierre, conPuntaje }) => {
+    /** Comillas simples o dobles 'así' → «así» (mejor presentación en español). */
+    const comillasLatinas = (s) => String(s || '').replace(/[“"]([^"”\n]{1,200})[”"]/g, '«$1»').replace(/(^|[\s(¿¡:])['‘]([^'’\n]{1,160})['’](?=[\s.,;:)!?]|$)/g, '$1«$2»').trim();
+    /** Ordena el texto informativo que entrega la IA: párrafos separados, viñetas en su línea y recuadro solo para frases breves. */
+    const ordenarExplicacion = (txt) => {
+        let s = comillasLatinas(String(txt || '').replace(/\r/g, '').replace(/\\n/g, '\n'));
+        s = s.replace(/[ \t]+[-–•]\s+(?=[A-ZÁÉÍÓÚÑ¿¡«(0-9])/g, '\n- ');
+        const lineas = [];
+        s.split('\n').map(x => x.trim()).filter(Boolean).forEach(l => {
+            let caja = /^>/.test(l), x = l.replace(/^>\s*/, '');
+            if (caja && x.length > 160) caja = false;
+            if (!caja && !/^- /.test(x) && x.length > 700) {
+                // Párrafo demasiado largo: se divide cada 3 oraciones
+                const or = x.match(/[^.!?]+[.!?]+(\s+|$)/g) || [x]; let p = [];
+                or.forEach((o, i) => { p.push(o.trim()); if (p.length === 3 || i === or.length - 1) { lineas.push(p.join(' ')); p = []; } });
+                if (p.length) lineas.push(p.join(' '));
+                return;
+            }
+            if (/^\d+[.)]\s/.test(x)) x = '- ' + x; // un paso numerado del texto no es una pregunta
+            lineas.push(caja ? '> ' + x : x);
+        });
+        return lineas.join('\n');
+    };    const textoDocumento = ({ titulo, asignaturaNombre, nivel, unidad, unidadNombre, oas, contenidos, tema, objetivo, instrucciones, secciones, cierre, conPuntaje }) => {
         const total = secciones.flatMap(s => s.items || []).reduce((s, it) => s + (Number(it.puntaje) || 0), 0);
         const una = (x) => String(x || '').replace(/\s*\n+\s*/g, ' ').trim();
         const listaOA = (oas || []).map(una).filter(Boolean);
         const L = [`# ${titulo || 'Material'}`,
             `Asignatura: ${[asignaturaNombre, nivel].filter(Boolean).join(', ')}${unidad ? `. Unidad ${unidad}${unidadNombre ? ': ' + una(unidadNombre) : ''}` : ''}.`];
-        if ((contenidos || []).length) L.push(`Tema: ${contenidos.map(una).filter(Boolean).join(' · ')}`);
+        if (una(tema)) L.push(`Tema: ${una(tema)}`);
+        else if ((contenidos || []).length && contenidos.length <= 4) L.push(`Tema: ${contenidos.map(una).filter(Boolean).join(' · ')}`);
         if (listaOA.length) listaOA.forEach(o => L.push(`Objetivo: ${o}`));
         else if (objetivo) L.push(`Objetivo: ${una(objetivo)}`);
         L.push('', `Nombre: ______________________________  Curso: ${nivel || '________'}  Fecha: __________${conPuntaje && total ? `  Puntaje: _____ / ${total}` : ''}`);
@@ -21062,11 +21095,12 @@ Responde SOLO con JSON válido: {"titulo":"","objetivo":"","instrucciones":"","s
     // Estilos comunes (pantalla, impresión y Word). Las tablas del membrete llevan estilos en línea para que Word los respete.
     const CSS_DOC = `body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;line-height:1.35}
 h2{font-size:12.5pt;margin:16pt 0 5pt;color:#1F3864;border-bottom:1px solid #8EAADB;padding-bottom:2pt;font-family:Cambria,Georgia,serif}
-p{margin:4pt 0}
-.estimulo{border:1px solid #8EAADB;background:#EEF3FA;padding:6pt 9pt;margin:8pt 0}
+p{margin:4pt 0;text-align:justify}
+.estimulo{text-align:justify;border:1px solid #8EAADB;background:#EEF3FA;padding:6pt 9pt;margin:8pt 0}
 .preg{margin:11pt 0 3pt}
 .alt{margin:2pt 0 2pt 22pt}
-.vin{margin:2pt 0 2pt 14pt}
+.vin{margin:2pt 0 2pt 14pt;text-align:justify}
+.alt{text-align:left}
 .linea{border-bottom:1px solid #999;height:18pt;margin:0 0 3pt 18pt}
 .pauta{page-break-before:always;margin-top:20pt}
 .pauta h2{color:#8a1c1c}
@@ -21076,10 +21110,14 @@ table{border-collapse:collapse}`;
     const CELDA_ROT = 'vertical-align:middle;border:1px solid #8EAADB;background:#D9E2F3;padding:6pt 8pt;font-family:Cambria,Georgia,serif;font-weight:bold;text-transform:uppercase;text-align:center;vertical-align:middle;font-size:11.5pt;color:#111';
     const CELDA_VAL = 'border:1px solid #8EAADB;padding:6pt 9pt;vertical-align:middle;font-size:10.5pt';
     /** Membrete del colegio (logo + departamento, asignatura y profesor) y tabla de identificación del material. */
-    const membreteHTML = (titulo, campos, datos, { logo = '', depto = '', asignatura = '', profesor = '' } = {}) => {
+    const membreteHTML = (titulo, campos, datos, { logo = '', logoProp = 0, depto = '', asignatura = '', profesor = '' } = {}) => {
+        const altoLogo = 50, anchoLogo = logoProp ? Math.min(150, Math.round(altoLogo * logoProp)) : 0;
+        const imgLogo = !logo ? '' : anchoLogo
+            ? `<img src="${escHTML(logo)}" width="${Math.round(anchoLogo * 4 / 3)}" height="${Math.round(altoLogo * 4 / 3)}" style="width:${anchoLogo}pt;height:${altoLogo}pt" alt="">`
+            : `<img src="${escHTML(logo)}" height="${Math.round(altoLogo * 4 / 3)}" style="height:${altoLogo}pt;width:auto" alt="">`;
         const lineasCab = [depto && `Depto. ${depto.replace(/^depto\.?\s*/i, '')}.`, asignatura && `Asignatura: ${asignatura}.`, profesor && `Profesor${/a$/i.test(String(profesor).split(' ')[0]) ? 'a' : ''} ${profesor}`].filter(Boolean);
         const cab = `<table width="100%" style="width:100%;border:none;margin:0 0 8pt"><tr>
-<td width="90" style="width:68pt;border:none;vertical-align:middle;padding:0 8pt 0 0">${logo ? `<img src="${escHTML(logo)}" width="70" height="70" style="width:52pt;height:auto" alt="">` : ''}</td>
+<td width="${Math.round(((anchoLogo || 60) + 10) * 4 / 3)}" style="width:${(anchoLogo || 60) + 10}pt;border:none;vertical-align:middle;padding:0 10pt 0 0">${imgLogo}</td>
 <td style="border:none;vertical-align:middle;font-family:Cambria,Georgia,serif;font-weight:bold;color:#7F7F7F;font-size:10.5pt;line-height:1.35">${lineasCab.length ? lineasCab.map(escHTML).join('<br>') : 'Colegio Marina de Chile'}</td></tr></table>`;
         const filas = [];
         if (titulo) filas.push(`<tr><td colspan="2" style="${CELDA_ROT};font-size:16pt;font-weight:normal;padding:7pt 8pt">${enLineaHTML(titulo).toUpperCase()}</td></tr>`);
@@ -21106,7 +21144,7 @@ table{border-collapse:collapse}`;
         });
         return celdas.length ? `<table width="100%" style="width:100%;border-collapse:collapse;margin:0 0 12pt"><tr>${celdas.join('')}</tr></table>` : '';
     };
-    const documentoHTML = (texto, { pauta = false, logo = '', depto = '', asignatura = '', profesor = '' } = {}) => {
+    const documentoHTML = (texto, { pauta = false, logo = '', logoProp = 0, depto = '', asignatura = '', profesor = '' } = {}) => {
         const out = [], respuestas = [];
         let n = null, estimulo = [], titulo = '', campos = [], datos = '', enCabecera = true, primeraTrasTitulo = false;
         const cerrarEstimulo = () => { if (estimulo.length) { out.push(`<div class="estimulo">${estimulo.map(enLineaHTML).join('<br>')}</div>`); estimulo = []; } };
@@ -21137,7 +21175,7 @@ table{border-collapse:collapse}`;
         });
         cerrarEstimulo();
         if (pauta && respuestas.length) out.push(`<div class="pauta"><h2>Pauta de respuestas (solo para el docente)</h2>${respuestas.map(x => `<p><b>${x.n ? x.n + '.' : '•'}</b> ${enLineaHTML(x.r)}</p>`).join('')}</div>`);
-        return membreteHTML(titulo, campos, datos, { logo, depto, asignatura, profesor }) + '\n' + out.join('\n');
+        return membreteHTML(titulo, campos, datos, { logo, logoProp, depto, asignatura, profesor }) + '\n' + out.join('\n');
     };
     const paginaDocumento = (titulo, cuerpo, imprimir) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escHTML(titulo)}</title><style>${CSS_DOC}${CSS_PANTALLA}</style></head><body>${cuerpo}${imprimir ? '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>' : ''}</body></html>`;
     /** Documento de Word: vista «Diseño de impresión», hoja carta y márgenes definidos, para que el contenido parta arriba de la hoja y a todo el ancho. */
@@ -21170,10 +21208,18 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     };
 
     // ----- Cursos, unidades y OA para crear -----
-    const opcionesCursoCrear = (dbData, user) => {
+    /** Asignaturas y niveles que el usuario realmente imparte (este año; si no hay, las de cualquier año). */
+    const misAsignaciones = (dbData, user) => {
         const anio = getAcademicYear();
-        const mias = (dbData.asignaciones || []).filter(a => a.docenteId === user.uid && Number(a.year || 2025) === Number(anio));
-        const todas = !mias.length || esGestionBanco(user) || user.role === ROLES.COORDINADOR || user.role === ROLES.PIE;
+        const propias = (dbData.asignaciones || []).filter(a => a.docenteId === user.uid);
+        const delAnio = propias.filter(a => Number(a.year || 2025) === Number(anio));
+        return delAnio.length ? delAnio : propias;
+    };
+    const puedeVerTodasCrear = (user) => esGestionBanco(user) || user.role === ROLES.COORDINADOR || user.role === ROLES.PIE;
+    const opcionesCursoCrear = (dbData, user, verTodas = false) => {
+        const mias = misAsignaciones(dbData, user);
+        // Cada docente ve solo sus asignaturas y niveles; UTP, coordinación y PIE pueden ampliar a todas
+        const todas = (!mias.length && puedeVerTodasCrear(user)) || (verTodas && puedeVerTodasCrear(user));
         const asignaturas = todas
             ? (dbData.asignaturas || []).map(a => ({ id: a.id, nombre: a.nombre }))
             : [...new Map(mias.map(a => [a.asignaturaId, { id: a.asignaturaId, nombre: nombreAsignatura(dbData, a.asignaturaId) }])).values()];
@@ -21181,7 +21227,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
             const propios = mias.filter(a => a.asignaturaId === asigId).map(a => a.nivel);
             const grupo = grupoElectivoDe(dbData, asigId, user);
             // Electivo con varios niveles: primero la opción con todos sus niveles juntos
-            const lista = grupo ? [...new Set([...grupo.niveles, ...propios])] : todas ? [...new Set([...propios, ...NIVELES_DEFAULT])] : [...new Set(propios)];
+            const lista = grupo && (todas || propios.length) ? [...new Set([...grupo.niveles, ...propios])] : todas ? [...new Set([...propios, ...NIVELES_DEFAULT])] : [...new Set(propios)];
             const orden = lista.sort((a, b) => ordenNivel(a) - ordenNivel(b));
             return grupo && grupo.niveles.length > 1 ? [unirNiveles(grupo.niveles), ...orden] : orden;
         };
@@ -21210,7 +21256,9 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         } catch (e) { console.warn('planParaCrear', e); return vacio; }
     };
     const SelectorCursoCrear = ({ dbData, user, valor, onChange, conUnidad = true }) => {
-        const { asignaturas, niveles } = opcionesCursoCrear(dbData, user);
+        const [verTodas, setVerTodas] = useState(false);
+        const { asignaturas, niveles } = opcionesCursoCrear(dbData, user, verTodas);
+        const ampliar = puedeVerTodasCrear(user) && misAsignaciones(dbData, user).length > 0;
         const nivs = valor.asignaturaId ? niveles(valor.asignaturaId) : [];
         const { unidades } = conUnidad ? planParaCrear(dbData, user, valor.asignaturaId, valor.nivel, '') : { unidades: [] };
         return (
@@ -21227,6 +21275,8 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                         {nivs.map(n => <option key={n} value={n}>{partirNiveles(n).length > 1 ? `${n} (electivo, ambos niveles)` : n}</option>)}
                     </select>
                 </label>
+                {ampliar && <label className="crear-curso__todas"><input type="checkbox" checked={verTodas} onChange={e => { setVerTodas(e.target.checked); if (!e.target.checked) onChange({ asignaturaId: '', nivel: '', unidad: '' }); }}/> Ver todas las asignaturas del colegio</label>}
+                {!asignaturas.length && <p className="crear-ayuda">No tiene asignaturas asignadas. Pida a UTP que registre su carga académica.</p>}
                 {conUnidad && (
                     <label><span>Unidad</span>
                         <select value={valor.unidad || ''} onChange={e => onChange({ ...valor, unidad: e.target.value })} disabled={!valor.nivel}>
@@ -21327,8 +21377,9 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const entradaRef = useRef(null);
         const ahora = () => new Date().toISOString();
         const yaExtraidas = (m) => preguntas.filter(p => p.origen && p.origen.materialId === m.id).length;
+        const misAsigIds = new Set(misAsignaciones(dbData, user).map(a => a.asignaturaId));
         const fuentes = (dbData.materiales || [])
-            .filter(m => vigente(m) && (puedeRevisarMateriales(user) || m.docenteId === user.uid))
+            .filter(m => vigente(m) && (puedeRevisarMateriales(user) || m.docenteId === user.uid || misAsigIds.has(m.asignaturaId)))
             .map(m => ({ m, v: ultimaVersion(m) }))
             .filter(x => String(x.v.texto || '').trim().length > 40)
             .sort((a, b) => (a.m.estado === 'aprobado' ? 0 : 1) - (b.m.estado === 'aprobado' ? 0 : 1) || String(b.v.fecha || '').localeCompare(String(a.v.fecha || '')));
@@ -21524,12 +21575,20 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
 
     // ----- Pestaña: crear con IA -----
     const CrearConIA = ({ user, dbData, preguntas, sel, onListo }) => {
-        const [f, setF] = useState({ tipo: 'guia_aprendizaje', asignaturaId: '', nivel: '', unidad: '', oas: [], contenidos: [], c6: ['Pensamiento Crítico', 'Colaboración'], cantidad: 10, dificultad: 'media', duracion: 45, extra: '', referencia: 'banco' });
+        const [f, setF] = useState({ tipo: 'guia_aprendizaje', asignaturaId: '', nivel: '', unidad: '', oas: [], contenidos: [], c6: ['Pensamiento Crítico', 'Colaboración'], mats: [], cantidad: 10, dificultad: 'media', duracion: 45, extra: '', referencia: 'banco' });
         const [ocupado, setOcupado] = useState(false);
         const [error, setError] = useState('');
         const plan = planParaCrear(dbData, user, f.asignaturaId, f.nivel, f.unidad);
         const claveOA = plan.oas.join('|');
         useEffect(() => { setF(x => ({ ...x, oas: plan.oas.slice(), contenidos: [], c6: (plan.competencias6C || []).length ? plan.competencias6C.slice() : x.c6 })); }, [claveOA + '#' + (plan.competencias6C || []).join('|')]);
+        // Materiales subidos a la plataforma de esta asignatura y curso (de cualquier docente) para usar como base
+        useEffect(() => { setF(x => ({ ...x, mats: [] })); }, [f.asignaturaId, f.nivel]);
+        const materialesBase = !f.asignaturaId || !f.nivel ? [] : (dbData.materiales || [])
+            .filter(m => vigente(m) && m.asignaturaId === f.asignaturaId && nivelesSeCruzan(nivelDeMaterialBanco(dbData, m), f.nivel))
+            .map(m => ({ m, v: ultimaVersion(m) })).filter(x => x.v && String(x.v.texto || '').trim().length > 40)
+            .sort((a, b) => ((b.m.estado === 'aprobado') - (a.m.estado === 'aprobado')) || ((String(b.m.unidad) === String(f.unidad)) - (String(a.m.unidad) === String(f.unidad))) || String(b.v.fecha || '').localeCompare(String(a.v.fecha || '')))
+            .slice(0, 25);
+        const matsElegidos = materialesBase.filter(x => f.mats.includes(x.m.id));
         const asigNombre = nombreAsignatura(dbData, f.asignaturaId);
         const codigos = new Set(f.oas.map(o => codigoOA(o)).filter(Boolean));
         const delCurso = preguntas.filter(p => p.asignaturaId === f.asignaturaId && nivelesSeCruzan(p.nivel, f.nivel));
@@ -21552,6 +21611,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     partirNiveles(f.nivel).length > 1 ? `Es un electivo multinivel (${f.nivel}): el material debe servir a estudiantes de todos esos niveles, con desafíos ajustables.` : '',
                     'Competencias 6C (aprendizaje profundo) a desarrollar:\n' + (f.c6.length ? f.c6 : COMPETENCIAS_6C).map(c => { const g = ((dbData.config && dbData.config.glosario) || []).find(x => x.concepto === c); return '- ' + c + (g && g.definicion ? ': ' + g.definicion : '') + (g && g.acciones ? ' Acciones esperadas: ' + g.acciones : ''); }).join('\n'),
                     f.extra.trim() ? `Indicaciones del docente: ${f.extra.trim()}` : '',
+                    matsElegidos.length ? 'MATERIALES DEL COLEGIO PARA USAR COMO BASE (los subieron docentes del colegio a la plataforma; toma de ellos la información, el enfoque y las actividades que sirvan, mejóralos según el marco del colegio y adáptalos; no los copies completos):\n' + matsElegidos.map(({ m, v }, i) => `--- Material ${i + 1}: ${m.titulo || 'Sin título'} (${m.tipo || 'material'}${m.docenteNombre ? ', ' + m.docenteNombre : ''}${m.estado === 'aprobado' ? ', aprobado por UTP' : ''}) ---\n${String(v.texto).slice(0, 6000)}`).join('\n\n') : '',
                     referencias.length ? 'PREGUNTAS DE REFERENCIA DEL BANCO DEL COLEGIO:\n' + referencias.map((p, i) => `${i + 1}. ${p.contexto ? '[Contexto: ' + p.contexto.slice(0, 300) + '] ' : ''}${p.enunciado}${(p.alternativas || []).length ? ' | Alternativas: ' + p.alternativas.join(' / ') : ''}${p.respuesta ? ' | Respuesta: ' + p.respuesta : ''}${p.oa ? ' | ' + p.oa : ''}`).join('\n') : ''
                 ].filter(Boolean).join('\n\n');
                 let j = null, ultimo = null;
@@ -21561,7 +21621,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 }
                 if (!j) throw ultimo || new Error('La IA no respondió bien.');
                 const secciones = (Array.isArray(j.secciones) ? j.secciones : []).map(s => ({
-                    titulo: String(s.titulo || ''), explicacion: String(s.explicacion || ''),
+                    titulo: String(s.titulo || ''), explicacion: ordenarExplicacion(s.explicacion),
                     items: (Array.isArray(s.items) ? s.items : []).filter(x => x && x.enunciado).map(x => ({ ...normalizarPregunta(x, {}), tipo: TIPOS_PREGUNTA[x.tipo] ? x.tipo : '', puntaje: Number(x.puntaje) || 0 }))
                 })).filter(s => s.items.length || s.explicacion);
                 if (!secciones.length) throw new Error('La IA no devolvió actividades. Intente de nuevo o agregue indicaciones.');
@@ -21569,7 +21629,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 onListo({
                     titulo, tipoDoc: f.tipo, asignaturaId: f.asignaturaId, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '',
                     oas: f.oas.length ? f.oas : plan.oas, contenidos: f.contenidos.length ? f.contenidos : plan.contenidos, competencias6C: f.c6, fundamento: String(j.fundamento || '').trim(),
-                    texto: textoDocumento({ titulo, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '', oas: f.oas.length ? f.oas : plan.oas, contenidos: f.contenidos.length ? f.contenidos : plan.contenidos, objetivo: j.objetivo, instrucciones: j.instrucciones, secciones, cierre: j.cierre, conPuntaje: f.tipo === 'prueba' }),
+                    texto: textoDocumento({ titulo, asignaturaNombre: asigNombre, nivel: f.nivel, unidad: f.unidad, unidadNombre: plan.nombreUnidad || '', oas: f.oas.length ? f.oas : plan.oas, contenidos: f.contenidos.length ? f.contenidos : plan.contenidos, tema: comillasLatinas(j.tema), objetivo: j.objetivo, instrucciones: j.instrucciones, secciones, cierre: j.cierre, conPuntaje: f.tipo === 'prueba' }),
                     creadoConIA: true
                 });
             } catch (e) { setError(e.message || String(e)); }
@@ -21599,6 +21659,25 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     <p className="crear-etiqueta">Competencias 6C que desarrollará <small>(aprendizaje profundo{(plan.competencias6C || []).length ? '; vienen marcadas las de la planificación' : ''})</small></p>
                     <ChipsMarcar opciones={COMPETENCIAS_6C} valor={f.c6} onChange={c6 => setF({ ...f, c6 })} vacio=""/>
                 </section>
+                {f.asignaturaId && f.nivel && (
+                    <section className="crear-bloque">
+                        <h3><LucideIcon iconName="FolderOpen" size={18}/> Materiales de la plataforma para usar como base <small>(opcional, hasta 3)</small></h3>
+                        {!materialesBase.length ? <p className="crear-ayuda">Todavía no hay materiales con texto de {asigNombre} para {f.nivel} en la plataforma.</p> : <>
+                            <p className="crear-ayuda">Materiales de {asigNombre} · {f.nivel} subidos por usted y por otros docentes. La IA toma de ellos la información y las actividades útiles y las mejora.</p>
+                            <ul className="crear-mats">
+                                {materialesBase.map(({ m, v }) => {
+                                    const on = f.mats.includes(m.id);
+                                    return (
+                                        <li key={m.id}><label>
+                                            <input type="checkbox" checked={on} disabled={!on && f.mats.length >= 3} onChange={() => setF({ ...f, mats: on ? f.mats.filter(x => x !== m.id) : [...f.mats, m.id] })}/>
+                                            <span><strong>{m.titulo || 'Sin título'}</strong><small>{[m.tipo, m.unidad ? 'Unidad ' + m.unidad : '', m.docenteId === user.uid ? 'Mío' : m.docenteNombre, m.estado === 'aprobado' ? 'Aprobado' : ''].filter(Boolean).join(' · ')}</small></span>
+                                        </label></li>
+                                    );
+                                })}
+                            </ul>
+                        </>}
+                    </section>
+                )}
                 <section className="crear-bloque">
                     <h3><LucideIcon iconName="SlidersHorizontal" size={18}/> 3. Detalles</h3>
                     <div className="crear-form">
@@ -21631,7 +21710,10 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     const EditorDocumento = ({ doc, setDoc, logo, membrete, onGuardar, onAlBanco, onVolver }) => {
         const [conPauta, setConPauta] = useState(doc.tipoDoc === 'prueba');
         const [vista, setVista] = useState('ambas');
-        const cuerpo = (pauta) => documentoHTML(doc.texto, { pauta, logo, ...(membrete || {}), asignatura: doc.asignaturaNombre || '' });
+        // Proporción real de la insignia, para que no se deforme en Word
+        const [logoProp, setLogoProp] = useState(0);
+        useEffect(() => { if (!logo) return; const im = new Image(); im.onload = () => setLogoProp(im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0); im.src = logo; }, [logo]);
+        const cuerpo = (pauta) => documentoHTML(doc.texto, { pauta, logo, logoProp, ...(membrete || {}), asignatura: doc.asignaturaNombre || '' });
         const imprimir = () => {
             const w = window.open('', '_blank');
             if (!w) { alert('El navegador bloqueó la ventana. Permita las ventanas emergentes para imprimir.'); return; }
