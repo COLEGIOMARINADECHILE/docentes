@@ -2177,6 +2177,14 @@ button:disabled { cursor: not-allowed; }
 .espec-ia__num{text-align:center;white-space:nowrap}
 .espec-ia__resumen{margin-top:.6rem}
 .espec-ia__aviso{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:.4rem;padding:.3rem .55rem;font-size:.82rem}
+/* v32: varias claves de IA */
+.claves-ia__grupo{border:1px solid #e2e8f0;border-radius:.6rem;padding:.55rem .7rem;background:#fff}
+.claves-ia__vacio{margin:.25rem 0 0;font-size:.85rem;color:#64748b}
+.claves-ia__item[data-estado="error"]{border-color:#fecaca;background:#fef2f2}
+.claves-ia__resultado{display:block;font-size:.8rem;color:#475569;margin-top:.1rem;overflow-wrap:anywhere}
+.claves-ia__resultado[data-ok="si"]{color:#166534}
+.claves-ia__resultado[data-ok="no"]{color:#991b1b}
+.claves-ia__campo{-webkit-text-security:disc;resize:vertical}
 
 </style>
 </head>
@@ -18136,7 +18144,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 31</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 32</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -23027,70 +23035,96 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         );
     };
 
-    /** Claves de IA (Gemini y Groq, planes gratuitos): quedan en el servidor, nunca en la página. */
+    /** Claves de IA (Gemini y Groq, planes gratuitos): quedan en el servidor, nunca en la página. Se pueden guardar varias de cada una. */
     const ConexionIA = () => {
         const [estado, setEstado] = useState(null);
         const [gemini, setGemini] = useState('');
         const [groq, setGroq] = useState('');
         const [msg, setMsg] = useState('');
-        const [ocupado, setOcupado] = useState(false);
+        const [avisos, setAvisos] = useState([]);
+        const [ocupado, setOcupado] = useState('');
         useEffect(() => { consultarServidor({ accion: 'estadoIA' }).then(setEstado).catch(e => setMsg(/desconocida/i.test(e.message) ? 'Falta actualizar el Apps Script (nueva versión) para usar la IA.' : e.message)); }, []);
+        const multiples = !!(estado && estado.multiples);
         const guardar = async () => {
-            setOcupado(true); setMsg('');
-            try { const r = await consultarServidor({ accion: 'guardarClavesIA', gemini, groq }); setEstado(r); setGemini(''); setGroq(''); setMsg('Claves guardadas en el servidor.'); }
-            catch (e) { setMsg(e.message); } finally { setOcupado(false); }
+            setOcupado('guardar'); setMsg(''); setAvisos([]);
+            try { const r = await consultarServidor({ accion: 'guardarClavesIA', gemini, groq }); setEstado(r); setGemini(''); setGroq(''); setAvisos(r.avisos || []); setMsg(multiples || r.multiples ? 'Claves agregadas. Pulse «Probar cada clave» para revisar que funcionen.' : 'Clave guardada (este servidor guarda una sola por proveedor: actualice el Apps Script para usar varias).'); }
+            catch (e) { setMsg(e.message); } finally { setOcupado(''); }
+        };
+        const probarTodas = async () => {
+            setOcupado('probar'); setMsg('Probando cada clave… (puede tardar un minuto)');
+            try {
+                const r = await consultarServidor({ accion: 'probarClavesIA' });
+                setEstado(r);
+                const todas = [...(r.geminiClaves || []), ...(r.groqClaves || [])], buenas = todas.filter(x => x.ok).length;
+                setMsg(`${buenas} de ${todas.length} clave(s) funcionan.`);
+            } catch (e) { setMsg(/desconocida/i.test(e.message) ? 'Para probar cada clave hay que actualizar el Apps Script (Code.gs) a la versión 32.' : e.message); }
+            finally { setOcupado(''); }
         };
         const probar = async () => {
-            setOcupado(true); setMsg('');
+            setOcupado('ia'); setMsg('');
             try { const r = await consultarServidor({ accion: 'analizarIA', sistema: 'Responde solo JSON.', usuario: 'Devuelve {"ok":true}' }); setMsg(`La IA respondió bien (${r.proveedor} · ${r.modelo}).`); }
-            catch (e) { setMsg(e.message); } finally { setOcupado(false); }
+            catch (e) { setMsg(e.message); } finally { setOcupado(''); }
         };
-        const eliminar = async (cual, nombre) => {
-            if (!window.confirm(`¿Eliminar la clave de ${nombre} guardada en el servidor? La IA dejará de usarla hasta que pegue una nueva.`)) return;
-            setOcupado(true); setMsg('');
-            try { const r = await consultarServidor({ accion: 'guardarClavesIA', gemini: cual === 'gemini' ? '-' : '', groq: cual === 'groq' ? '-' : '' }); setEstado(r); setMsg(`Clave de ${nombre} eliminada.`); }
-            catch (e) { setMsg(e.message); } finally { setOcupado(false); }
+        const eliminar = async (prov, fin, nombre) => {
+            if (!window.confirm(`¿Eliminar la clave de ${nombre}${fin ? ' terminada en «' + fin + '»' : ''}? La IA dejará de usarla.`)) return;
+            setOcupado('eliminar'); setMsg('');
+            try {
+                const r = multiples ? await consultarServidor({ accion: 'eliminarClaveIA', proveedor: prov, fin })
+                    : await consultarServidor({ accion: 'guardarClavesIA', gemini: prov === 'gemini' ? '-' : '', groq: prov === 'groq' ? '-' : '' });
+                setEstado(r); setMsg(`Clave de ${nombre} eliminada.`);
+            } catch (e) { setMsg(e.message); } finally { setOcupado(''); }
         };
-        const fechaClave = (iso) => { if (!iso) return ''; try { return new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
-        const claves = [
-            { id: 'gemini', nombre: 'Gemini', detalle: 'Google AI Studio · principal' },
-            { id: 'groq', nombre: 'Groq', detalle: 'respaldo si Gemini está ocupado' }
+        const fecha = (iso) => { if (!iso) return ''; try { return new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+        const proveedores = [
+            { id: 'gemini', nombre: 'Gemini', detalle: 'Google AI Studio · principal', forma: 'AIza…' },
+            { id: 'groq', nombre: 'Groq', detalle: 'respaldo si Gemini está ocupado', forma: 'gsk_…' }
         ];
+        // Servidor antiguo: una clave por proveedor
+        const listaDe = (p) => multiples ? (estado[p.id + 'Claves'] || []) : (estado && estado[p.id] ? [{ fin: '', fecha: estado[p.id + 'Fecha'], ok: null }] : []);
         return (
             <div className="space-y-3">
-                {estado && (
-                    <ul className="claves-ia" aria-label="Claves guardadas en el servidor">
-                        {claves.map(c => {
-                            const ok = !!estado[c.id];
-                            return (
-                                <li key={c.id} className="claves-ia__item" data-estado={ok ? 'ok' : 'falta'}>
-                                    <span className="claves-ia__icono" aria-hidden="true"><LucideIcon iconName={ok ? 'KeyRound' : 'KeySquare'} size={18}/></span>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="claves-ia__nombre">{c.nombre} <small>{c.detalle}</small></span>
-                                        <span className="claves-ia__estado">{ok ? <>Guardada{estado[c.id + 'Fecha'] ? ` el ${fechaClave(estado[c.id + 'Fecha'])}` : ''} <span className="claves-ia__oculta" aria-label="clave oculta">••••••••</span></> : 'Sin clave guardada'}</span>
-                                    </span>
-                                    {ok && <button type="button" className="claves-ia__eliminar" disabled={ocupado} onClick={() => eliminar(c.id, c.nombre)}><LucideIcon iconName="Trash2" size={15}/> Eliminar</button>}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                )}
-                <label className="block text-sm text-slate-600">Clave de Gemini (Google AI Studio)
-                    <input type="password" className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white" value={gemini} onChange={e => setGemini(e.target.value)} autoComplete="off" placeholder={estado && estado.gemini ? 'Ya está guardada. Escriba una nueva solo para cambiarla.' : 'AIza…'}/>
+                {estado && !multiples && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">Este servidor guarda solo una clave por proveedor (cada clave nueva reemplaza a la anterior). Actualice el Apps Script con el Code.gs de la versión 32 para guardar varias y que se usen por turno.</p>}
+                {estado && proveedores.map(p => {
+                    const lista = listaDe(p);
+                    return (
+                        <div key={p.id} className="claves-ia__grupo">
+                            <div className="claves-ia__nombre">{p.nombre} <small>{p.detalle} · {lista.length} clave(s)</small></div>
+                            {lista.length === 0 ? <p className="claves-ia__vacio">Sin claves guardadas.</p> : (
+                                <ul className="claves-ia" aria-label={`Claves de ${p.nombre}`}>
+                                    {lista.map((c, i) => (
+                                        <li key={c.fin + i} className="claves-ia__item" data-estado={c.ok === false ? 'error' : 'ok'}>
+                                            <span className="claves-ia__icono" aria-hidden="true"><LucideIcon iconName={c.ok === false ? 'KeySquare' : 'KeyRound'} size={18}/></span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="claves-ia__estado"><b>{c.fin ? `Clave …${c.fin}` : 'Clave guardada'}</b>{c.fecha ? ` · guardada el ${fecha(c.fecha)}` : ''}</span>
+                                                {c.ok === true && <span className="claves-ia__resultado" data-ok="si">✓ {c.detalle}</span>}
+                                                {c.ok === false && <span className="claves-ia__resultado" data-ok="no">✗ {c.detalle}</span>}
+                                                {c.ok === null && multiples && <span className="claves-ia__resultado">Aún sin probar</span>}
+                                            </span>
+                                            <button type="button" className="claves-ia__eliminar" disabled={!!ocupado} onClick={() => eliminar(p.id, c.fin, p.nombre)}><LucideIcon iconName="Trash2" size={15}/> Eliminar</button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    );
+                })}
+                <label className="block text-sm text-slate-600">Agregar claves de Gemini (Google AI Studio){multiples ? ': puede pegar varias, una por línea' : ''}
+                    <textarea rows={multiples ? 2 : 1} className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white claves-ia__campo" value={gemini} onChange={e => setGemini(e.target.value)} autoComplete="off" spellCheck={false} placeholder="AIza…"/>
                 </label>
-                <label className="block text-sm text-slate-600">Clave de Groq
-                    <input type="password" className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white" value={groq} onChange={e => setGroq(e.target.value)} autoComplete="off" placeholder={estado && estado.groq ? 'Ya está guardada. Escriba una nueva solo para cambiarla.' : 'gsk_…'}/>
+                <label className="block text-sm text-slate-600">Agregar claves de Groq{multiples ? ': puede pegar varias, una por línea' : ''}
+                    <textarea rows={multiples ? 2 : 1} className="mt-1 w-full border border-slate-500 rounded p-2 text-sm font-mono bg-white claves-ia__campo" value={groq} onChange={e => setGroq(e.target.value)} autoComplete="off" spellCheck={false} placeholder="gsk_…"/>
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
-                    <button type="button" onClick={guardar} disabled={ocupado || (!gemini.trim() && !groq.trim())} className="bg-orange-600 text-white px-4 py-2 rounded font-semibold text-sm hover:bg-orange-700 disabled:opacity-50">Guardar en el servidor</button>
-                    <button type="button" onClick={probar} disabled={ocupado} className="border border-slate-900 text-slate-900 px-4 py-2 rounded font-semibold text-sm hover:bg-slate-100 disabled:opacity-50">Probar la IA</button>
-                    {msg && <span className="text-sm text-slate-700">{msg}</span>}
+                    <button type="button" onClick={guardar} disabled={!!ocupado || (!gemini.trim() && !groq.trim())} className="bg-orange-600 text-white px-4 py-2 rounded font-semibold text-sm hover:bg-orange-700 disabled:opacity-50">{ocupado === 'guardar' ? 'Guardando…' : 'Guardar en el servidor'}</button>
+                    <button type="button" onClick={probarTodas} disabled={!!ocupado} className="border border-slate-900 text-slate-900 px-4 py-2 rounded font-semibold text-sm hover:bg-slate-100 disabled:opacity-50">{ocupado === 'probar' ? 'Probando…' : 'Probar cada clave'}</button>
+                    <button type="button" onClick={probar} disabled={!!ocupado} className="border border-slate-400 text-slate-700 px-4 py-2 rounded font-semibold text-sm hover:bg-slate-100 disabled:opacity-50">{ocupado === 'ia' ? 'Probando…' : 'Probar la IA'}</button>
+                    {msg && <span className="text-sm text-slate-700" role="status">{msg}</span>}
                 </div>
-                <p className="text-xs text-slate-600">Las claves se guardan en las Propiedades del Apps Script: no quedan escritas en la página de GitHub y nadie puede leerlas desde la plataforma (aquí solo se ve si están guardadas).</p>
+                {avisos.length > 0 && <ul className="text-sm text-amber-800 list-disc pl-5">{avisos.map((a, i) => <li key={i}>{a}</li>)}</ul>}
+                <p className="text-xs text-slate-600">Las claves se guardan en las Propiedades del Apps Script: no quedan escritas en la página de GitHub y nadie puede leerlas desde la plataforma (aquí solo se ven sus últimos 4 caracteres). Las claves de Gemini empiezan con «AIza» y las de Groq con «gsk_»: si pega una en el campo equivocado, el servidor la ordena solo.</p>
             </div>
         );
     };
-
     function App() {
         const [user, setUser] = useState(null);
         // Estado inicial seguro
