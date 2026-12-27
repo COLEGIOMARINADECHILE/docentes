@@ -1588,31 +1588,21 @@ button:disabled { cursor: not-allowed; }
 .bloque-pie__opciones label { white-space: nowrap; color: var(--color-ink); }
 .selector-clases > input { max-width: 22rem; }
 /* ===== Clases como tarjetas, contenidos sugeridos y coherencia (versión 15) ===== */
-.clases-sel { display: grid; gap: 10px; }
-.clases-sel__aviso { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--i-50); border: 1px solid var(--i-200); color: var(--i-700); font-size: var(--text-sm); line-height: 1.45; }
-.clases-sel__aviso svg { flex: none; margin-top: 2px; }
-.clases-sel__barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: var(--text-sm); color: var(--color-ink-2); }
-.clases-sel__estado { margin-right: auto; }
-.clases-sel__estado b { color: var(--color-ink); }
-.clases-sel__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 8px; max-height: 21rem; overflow-y: auto; padding: 2px; }
-.clases-sel__grilla--numeros { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
-.clase-tarjeta { position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink); cursor: pointer; transition: border-color var(--dur-short) var(--ease), background var(--dur-short) var(--ease), transform var(--dur-short) var(--ease); min-height: 3rem; }
-.clase-tarjeta:hover { border-color: var(--a-300); background: var(--a-50); }
-.clase-tarjeta:active { transform: scale(.98); }
-.clase-tarjeta:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.clase-tarjeta[aria-pressed="true"] { border-color: var(--color-accent); background: var(--a-50); box-shadow: inset 0 0 0 1px var(--color-accent); }
-.clase-tarjeta__cabeza { display: flex; align-items: center; gap: 6px; }
-.clase-tarjeta__n { font: 800 var(--text-sm)/1.2 var(--font-display); }
-.clase-tarjeta__eval { font: 800 9.5px/1 var(--font-body); text-transform: uppercase; letter-spacing: .05em; padding: 3px 6px; border-radius: 999px; background: var(--w-100); color: var(--w-900); }
-.clase-tarjeta__check { margin-left: auto; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--n-300); display: grid; place-items: center; flex: none; background: var(--color-sheet); }
-.clase-tarjeta[aria-pressed="true"] .clase-tarjeta__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.clase-tarjeta__obj { font-size: 12px; line-height: 1.35; color: var(--color-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.clase-tarjeta__cont { font-size: 11px; line-height: 1.3; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.clases-sel__ayuda { color: var(--color-muted); font-size: var(--text-xs); }
-@media (prefers-reduced-motion: reduce) { .clase-tarjeta { transition: none; } .clase-tarjeta:active { transform: none; } }
 
 .contenidos-mat { border-radius: 14px; border: 1px solid var(--g-200); background: color-mix(in oklch, var(--g-50) 70%, var(--color-sheet)); padding: 12px 14px; display: grid; gap: 10px; }
-.contenidos-mat__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.contenidos-extra { border-top: 1px solid var(--g-200); padding-top: 10px; }
+.contenidos-extra > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: var(--text-sm); color: var(--color-ink-2); padding: 4px 0; border-radius: 8px; }
+.contenidos-extra > summary::-webkit-details-marker { display: none; }
+.contenidos-extra > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.contenidos-extra > summary svg { flex: none; transform: rotate(-90deg); transition: transform var(--dur-short) var(--ease); }
+.contenidos-extra[open] > summary svg { transform: none; }
+.contenidos-extra__cuerpo { display: grid; gap: 8px; justify-items: start; padding-top: 8px; } .contenidos-extra__cuerpo > .selector-cont { width: 100%; }
+.campo--unidad { max-width: 32rem; margin-bottom: 12px; }
+.paso-subir .contenidos-mat, .paso-subir .contenidos-mat .selector-oa, .paso-subir .contenidos-extra__cuerpo, .paso-subir .selector-cont { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.paso-subir .campo--unidad, .paso-subir .campo--unidad select { min-width: 0; width: 100%; }
+.paso-subir .selector-oa__texto { -webkit-line-clamp: 5; }
+@media (max-width: 30rem) { .paso-subir .selector-cont__lista { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .contenidos-extra > summary svg { transition: none; } }
 .contenidos-mat__titulo { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--g-800); }
 .contenidos-mat__origen { font: 700 var(--text-xs)/1 var(--font-body); padding: 5px 9px; border-radius: 999px; background: var(--g-100); color: var(--g-800); }
 .contenidos-mat__origen[data-editado="si"] { background: var(--w-100); color: var(--w-900); }
@@ -18144,7 +18134,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 20 de diciembre de 2026 · 32</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 27 de diciembre de 2026 · 33</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -18716,14 +18706,19 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const seguidas = c.every((x, i) => i === 0 || x === c[i - 1] + 1);
         return seguidas && c.length > 2 ? `Clases ${c[0]} a ${c[c.length - 1]}` : `Clases ${c.slice(0, -1).join(', ')} y ${c[c.length - 1]}`;
     };
-    /** OA a los que está vinculado el material (de las clases marcadas o, si no marcó clases, de la unidad). */
+    /** OA a los que está vinculado el material (los que marcó el docente; en los antiguos, los de sus clases o de la unidad). */
     const oaDeMaterial = (m) => {
         // Se vuelven a unir y separar por «OA n»: arregla los OA que quedaron cortados en materiales antiguos
         if ((m.oaClases || []).length) { const l = unicosOA([m.oaClases.join(' ')]); return l.some(codigoOA) ? l.filter(codigoOA) : l; }
         if ((m.clasesDetalle || []).length || !m.objetivos) return [];
         return soloOA([m.objetivos]);
     };
-    const unidadYClases = (m) => `Unidad ${m.unidad}${textoClases(m) ? ' · ' + textoClases(m) : ''}`;
+    /** «OA 3 y OA 5» (los materiales antiguos sin OA siguen mostrando sus clases). */
+    const alcanceDeMaterial = (m) => {
+        const c = [...new Set(oaDeMaterial(m).map(codigoOA).filter(Boolean))];
+        return !c.length ? textoClases(m) : c.length === 1 ? c[0] : c.length > 6 ? `${c.length} OA` : `${c.slice(0, -1).join(', ')} y ${c[c.length - 1]}`;
+    };
+    const unidadYAlcance = (m) => `Unidad ${m.unidad}${alcanceDeMaterial(m) ? ' · ' + alcanceDeMaterial(m) : ''}`;
     const LIMITE_TEXTO_MATERIAL = 25000;
     const EstadoMaterial = ({ estado }) => {
         const e = ESTADOS_MATERIAL[estado] || ESTADOS_MATERIAL.pendiente;
@@ -18834,7 +18829,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const [r, texto] = await Promise.all([
             subirArchivoADrive(file, {
                 nombreArchivo, docente: m.docenteNombre, anio: m.anio, carpeta: 'Materiales',
-                descripcion: `Material - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYClases(m)} - v${numero}`
+                descripcion: `Material - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYAlcance(m)} - v${numero}`
             }, alAvanzar),
             extraerTextoArchivo(file)
         ]);
@@ -18854,7 +18849,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         // Se lee también su texto: la IA analiza la versión adaptada junto con la original
         const [r, texto] = await Promise.all([subirArchivoADrive(file, {
             nombreArchivo, docente: m.docenteNombre, anio: m.anio, carpeta: 'Materiales',
-            descripcion: `Material adaptado PIE - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYClases(m)} - ${m.titulo}`
+            descripcion: `Material adaptado PIE - ${m.asignaturaNombre} - ${cursoDeMaterial(m)} - ${unidadYAlcance(m)} - ${m.titulo}`
         }, alAvanzar), extraerTextoArchivo(file).catch(() => '')]);
         return {
             n: numero, fecha: new Date().toISOString(), porUid: quien.uid, porNombre: quien.name, porRol: quien.role,
@@ -18975,9 +18970,9 @@ RETROALIMENTACIÓN CON AMBOS ENFOQUES: las fortalezas, las debilidades (con su "
 
 PRIMERO, ASIGNATURA: antes de todo, mira de qué trata realmente el documento (no lo que dice el formulario). En "asignaturaDetectada" escribe la asignatura a la que corresponde el contenido del documento, y en "correspondeAsignatura" pon "si" si coincide con la asignatura declarada o "no" si es de otra asignatura (por ejemplo, una guía de fracciones subida como Historia). Si es "no": la coherencia es "baja", "abordados" va vacío, el "comentario" de la coherencia debe decir claramente que el documento parece ser de otra asignatura y cuál, el criterio "alineacion" no puede superar 20 y la primera debilidad debe ser esa. Nunca digas que un material está alineado con los OA si sus contenidos no tratan de lo que piden esos OA.
 
-COHERENCIA CON LO PLANIFICADO: el docente declara las clases, contenidos y objetivos que aborda el material. Compara el documento con esa declaración (triangulación): ¿lo que pide o evalúa el material corresponde a esos contenidos y objetivos? Sé estricto: un OA solo está «abordado» si el documento trabaja ese mismo contenido o habilidad, con evidencia concreta; parecidos generales (ambos usan textos, ambos tienen preguntas) no cuentan. Indica qué contenidos declarados sí aparecen, cuáles no aparecen y qué pide el material que no está en lo declarado.
+COHERENCIA CON LO PLANIFICADO: el docente declara la unidad, los OA y los contenidos que aborda el material. Compara el documento con esa declaración (triangulación): ¿lo que pide o evalúa el material corresponde a esos contenidos y objetivos? Sé estricto: un OA solo está «abordado» si el documento trabaja ese mismo contenido o habilidad, con evidencia concreta; parecidos generales (ambos usan textos, ambos tienen preguntas) no cuentan. Indica qué contenidos declarados sí aparecen, cuáles no aparecen y qué pide el material que no está en lo declarado.
 
-OA EN LAS ACTIVIDADES: revisa CADA OA declarado (los de las clases marcadas o los vinculados) y busca en qué actividades, preguntas o ítems del documento se trabaja. Pon una entrada por OA en "coherencia.oas" con: "oa" (código y una frase corta del OA), "estado" y "actividades" (dónde se trabaja, por ejemplo 'Preguntas 1 a 4' o 'Actividad 2'). Estados:
+OA EN LAS ACTIVIDADES: revisa CADA OA vinculado por el docente (solo esos: no exijas otros OA de la unidad) y busca en qué actividades, preguntas o ítems del documento se trabaja. Pon una entrada por OA en "coherencia.oas" con: "oa" (código y una frase corta del OA), "estado" y "actividades" (dónde se trabaja, por ejemplo 'Preguntas 1 a 4' o 'Actividad 2'). Estados:
 - "completo": las actividades trabajan lo central del OA.
 - "parcial": las actividades trabajan solo una parte del OA (por ejemplo, una de sus habilidades o uno de sus contenidos). Esto es NORMAL y VÁLIDO: un instrumento puede evaluar parte de un OA. No lo castigues; en "comentario" di brevemente qué parte trabaja y cuál queda para otro momento.
 - "ausente": ninguna actividad trabaja ese OA.
@@ -19196,14 +19191,14 @@ Responde SOLO con este JSON válido:
         }
         return null;
     };
-    /** Lo que el docente declaró al subir el material (clases, contenidos y objetivos), para triangular. */
+    /** Lo que el docente declaró al subir el material (OA y contenidos; en los antiguos, también sus clases), para triangular. */
     const declaracionMaterial = (m) => [
-        textoClases(m) ? `Clases que aborda: ${textoClases(m)}` : 'Clases que aborda: toda la unidad',
+        textoClases(m) ? `Clases que aborda: ${textoClases(m)}` : '',
         (m.clasesDetalle || []).length ? 'Detalle de las clases planificadas:\n' + m.clasesDetalle.map(c => `- Clase ${c.n}: ${[c.objetivo && 'Objetivo: ' + c.objetivo, c.contenido && 'Contenido: ' + c.contenido, c.oa && 'OA: ' + c.oa].filter(Boolean).join(' | ')}`).join('\n') : '',
         (m.oaClases || []).length ? `OA vinculados: ${oaDeMaterial(m).join(' | ')}` : '',
         m.contenidos ? `Contenidos declarados por el docente:\n${m.contenidos}` : '',
-        // Si marcó clases, los objetivos ya van en el detalle de cada clase; si no, los de la unidad
-        m.objetivos && !(m.clasesDetalle || []).length ? `Objetivos de la unidad:\n${m.objetivos}` : ''
+        // Si hay OA vinculados, solo esos cuentan; si no, los objetivos de la unidad
+        m.objetivos && !(m.clasesDetalle || []).length && !(m.oaClases || []).length ? `Objetivos de la unidad:\n${m.objetivos}` : ''
     ].filter(Boolean).join('\n');
     const analizarMaterialIA = async (m, texto, previas, textoPie = '') => {
         const usuario = [
@@ -19575,7 +19570,7 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
   <tr><td style="padding:0 28px 16px;">${caja(`${tituloSeccion('&#129302; ¿Necesita ayuda para hacer los ajustes?', '#5b21b6')}<div style="font-size:14px;line-height:21px;color:#1f2a44;">En la plataforma, en <b>«Mis materiales»</b>, junto a esta retroalimentación encontrará <b>instrucciones listas para copiar</b> en una IA gratuita (ChatGPT, Gemini o Claude): para aplicar estos ajustes, hacer el material más auténtico, crear la pauta o rúbrica y preparar la versión adaptada (PIE).</div>`, '#f5f3ff', '#ddd6fe')}</td></tr>`}
   ${aprobado ? '' : `<tr><td style="padding:0 28px 8px;">
     <div style="font-size:13px;font-weight:800;color:#5b6784;margin:0 0 4px;">Datos del material</div>
-    <table role="presentation" cellpadding="0" cellspacing="0">${fila('Tipo', material.tipo)}${fila('Unidad', unidadYClases(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}</table>
+    <table role="presentation" cellpadding="0" cellspacing="0">${fila('Tipo', material.tipo)}${fila('Unidad', unidadYAlcance(material))}${fila('Versión', 'v' + ((material.versiones || []).length))}${material.pie ? fila('Adaptación PIE', 'Incluida') : ''}${material.fechaUso ? fila('Se usa', formatFechaManual(material.fechaUso) + ((material.cursosUso || []).length ? ' · ' + material.cursosUso.join(', ') : '')) : ''}${typeof material.requiereCopias === 'boolean' ? fila('Copias', textoCopias(material)) : ''}</table>
   </td></tr>`}  ${enlace ? `<tr><td align="center" style="padding:18px 28px 24px;"><a href="${escaparHtml(enlace)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:999px;">${aprobado ? 'Ver en la plataforma' : 'Ver los cambios y subir la corrección'}</a></td></tr>` : ''}
   <tr><td style="background:#f6f8fc;border-top:1px solid #e3e8f2;padding:16px 28px;font-size:12px;line-height:18px;color:#5b6784;">Mensaje enviado desde la Plataforma de Gestión Escolar del Colegio Marina de Chile.</td></tr>
 </table>
@@ -19805,79 +19800,17 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
         );
     };
 
-    /** Contenidos y objetivos de las clases elegidas, sacados de la planificación (o de la unidad completa). */
-    const resumenDeClases = (sesiones, clases, plan) => {
-        const limpio = (t) => String(t || '').replace(/\s+/g, ' ').trim();
-        const unicos = (arr) => [...new Set(arr.map(limpio).filter(Boolean))];
-        const elegidas = clases.map(n => ({ n, s: sesiones[n - 1] })).filter(x => x.s);
-        if (!elegidas.length) {
-            const base = (t) => String(t || '').split(/\n|•|;(?=\s)/).map(limpio).filter(Boolean);
-            return {
-                contenidos: unicos(base(plan && plan.contenidosBase)).map(x => '• ' + x).join('\n'),
-                objetivos: unicos(base(plan && plan.oaGlobal)).map(x => '• ' + x).join('\n'),
-                detalle: [], oa: soloOA([plan && plan.oaGlobal]), origen: plan && (plan.contenidosBase || plan.oaGlobal) ? 'unidad' : 'vacio'
-            };
-        }
-        const detalle = elegidas.map(({ n, s }) => ({ n, objetivo: limpio(s.objetivoClase), contenido: limpio(s.contenido), oa: limpio(s.oa), indicador: limpio(s.indicador), esEvaluacion: !!s.esEvaluacion }));
-        // Si las clases elegidas no tienen contenido escrito, se proponen los de la unidad
-        const deClases = unicos(detalle.flatMap(d => partirContenidos(d.contenido)));
-        const deUnidad = unicos(partirContenidos(plan && plan.contenidosBase));
-        return {
-            contenidos: (deClases.length ? deClases : deUnidad).map(x => '• ' + x).join('\n'),
-            objetivos: detalle.filter(d => d.objetivo).map(d => `Clase ${d.n}: ${d.objetivo}`).join('\n'),
-            detalle, oa: oaQueCalzan(soloOA([plan && plan.oaGlobal]), detalle.map(d => d.oa)).concat(soloOA(detalle.map(d => d.oa))).filter((o, i, a) => a.findIndex(x => codigoOA(x) === codigoOA(o)) === i), origen: 'clases'
-        };
+    /** Contenidos y objetivos según los OA marcados: los de las clases planificadas con esos OA o, si no hay, los de la unidad. */
+    const resumenDeOA = (sesiones, oas, plan, hayOA) => {
+        if (hayOA && !oas.length) return { contenidos: '', objetivos: '', origen: 'espera' };
+        const vinetas = (l) => l.map(x => '• ' + x).join('\n');
+        const deClases = hayOA ? unicosTexto(sesiones.filter(s => s && !s.esEvaluacion && oaQueCalzan(oas, [s.oa]).length).flatMap(s => partirContenidos(s.contenido))) : [];
+        const deUnidad = unicosTexto(partirContenidos(plan && plan.contenidosBase));
+        const cont = deClases.length ? deClases : deUnidad;
+        return { contenidos: vinetas(cont), objetivos: vinetas(hayOA ? oas : partirContenidos(plan && plan.oaGlobal)), origen: cont.length ? 'plan' : 'vacio' };
     };
 
-    /** Elegir una o varias clases (opcional), como tarjetas con su objetivo y contenido. */
-    const SelectorClases = ({ sesiones, total, valor, onChange, conPie }) => {
-        const ultimoRef = useRef(null);
-        const tarjetas = sesiones.length
-            ? sesiones.map((s, i) => ({ n: i + 1, s }))
-            : Array.from({ length: Math.max(1, Math.min(40, total || 12)) }, (_, i) => ({ n: i + 1, s: null }));
-        const alternar = (n, e) => {
-            // Mayúscula + clic marca todo el tramo desde la última clase tocada
-            if (e && e.shiftKey && ultimoRef.current && ultimoRef.current !== n) {
-                const a = Math.min(ultimoRef.current, n), b = Math.max(ultimoRef.current, n);
-                const tramo = Array.from({ length: b - a + 1 }, (_, i) => a + i);
-                onChange([...new Set([...valor, ...tramo])].sort((x, y) => x - y));
-            } else onChange(valor.includes(n) ? valor.filter(x => x !== n) : [...valor, n].sort((x, y) => x - y));
-            ultimoRef.current = n;
-        };
-        const corto = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-        return (
-            <div className="clases-sel">
-                {conPie && (
-                    <p className="clases-sel__aviso"><LucideIcon iconName="Target" size={16}/> <span>Marque las <b>clases en que se trabajó</b> lo que este material evalúa o practica. Así se revisa la coherencia entre lo enseñado y lo que se pide.</span></p>
-                )}
-                <div className="clases-sel__barra">
-                    <span className="clases-sel__estado">{valor.length ? <><b>{textoClases({ clases: valor })}</b> elegida{valor.length === 1 ? '' : 's'}</> : <>Ninguna elegida: <b>toda la unidad</b></>}</span>
-                    <button type="button" className="boton-texto" onClick={() => onChange(tarjetas.map(t => t.n))}>Elegir todas</button>
-                    {valor.length > 0 && <button type="button" className="boton-texto" onClick={() => onChange([])}>Quitar</button>}
-                </div>
-                <div className={`clases-sel__grilla${sesiones.length ? '' : ' clases-sel__grilla--numeros'}`} role="group" aria-label="Clases de la unidad">
-                    {tarjetas.map(({ n, s }) => {
-                        const on = valor.includes(n);
-                        return (
-                            <button key={n} type="button" className="clase-tarjeta" aria-pressed={on} onClick={(e) => alternar(n, e)}
-                                title={s ? [s.objetivoClase && 'Objetivo: ' + s.objetivoClase, s.contenido && 'Contenido: ' + s.contenido].filter(Boolean).join('\n') : `Clase ${n}`}>
-                                <span className="clase-tarjeta__cabeza">
-                                    <span className="clase-tarjeta__n">Clase {n}</span>
-                                    {s && s.esEvaluacion && <span className="clase-tarjeta__eval">Evaluación</span>}
-                                    <span className="clase-tarjeta__check" aria-hidden="true">{on && <LucideIcon iconName="Check" size={14}/>}</span>
-                                </span>
-                                {s && <span className="clase-tarjeta__obj">{corto(s.objetivoClase, 90) || 'Sin objetivo escrito'}</span>}
-                                {s && s.contenido && <span className="clase-tarjeta__cont">{corto(s.contenido, 60)}</span>}
-                            </button>
-                        );
-                    })}
-                </div>
-                <small className="clases-sel__ayuda">{sesiones.length ? 'Toque para elegir. Con Mayúscula + clic marca un tramo (por ejemplo, de la clase 3 a la 6).' : 'Esta unidad aún no tiene clases planificadas: elija los números y escriba abajo los contenidos.'}</small>
-            </div>
-        );
-    };
-
-    /** Contenidos y objetivos que abordará el material: se proponen solos y el docente los puede ajustar. */
+    /** OA que aborda el material (los marca el docente) y sus contenidos (se proponen solos y son opcionales). */
     /** Separa una lista de contenidos (líneas, viñetas o «;») en elementos breves. */
     const partirContenidos = (t) => String(t || '').replace(/\r/g, '').split(/\n|•|;\s/)
         .map(x => x.replace(/^[\-–*\d.)\s]+/, '').replace(/\s+/g, ' ').replace(/[.;,\s]+$/, '').trim()).filter(x => x.length > 2);
@@ -19921,20 +19854,21 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
     const ContenidosMaterial = ({ form, setForm, sugerido, opcionesOA = [], opcionesCont = [] }) => {
         const editado = form.contenidosEditados;
         const restaurar = () => setForm(f => ({ ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos, contenidosEditados: false }));
-        // Los objetivos ya no se editan: siempre siguen a las clases elegidas
+        // Los objetivos siempre siguen a los OA marcados
         useEffect(() => { if (form.objetivos !== sugerido.objetivos) setForm(f => ({ ...f, objetivos: sugerido.objetivos })); }, [sugerido.objetivos]);
-        const origen = sugerido.origen === 'clases' ? `Tomado de la planificación de ${textoClases({ clases: form.clases })}` : sugerido.origen === 'unidad' ? 'Tomado de la planificación de la unidad completa' : 'Sin planificación: escríbalos usted';
+        const marcados = partirContenidos(form.contenidos);
+        const estado = editado ? 'Editado por usted' : sugerido.origen === 'espera' ? 'Se completan al marcar los objetivos' : marcados.length ? `${marcados.length} tomado${marcados.length === 1 ? '' : 's'} de su planificación` : 'Sin planificación: puede escribirlos';
         return (
             <div className="contenidos-mat">
-                <div className="contenidos-mat__cabeza">
-                    <span className="contenidos-mat__titulo"><LucideIcon iconName="ListChecks" size={18}/> Lo que aborda este material</span>
-                    <span className="contenidos-mat__origen" data-editado={editado ? 'si' : undefined}>{editado ? 'Editado por usted' : origen}</span>
-                    {editado && (sugerido.contenidos || sugerido.objetivos) && <button type="button" className="boton-texto" onClick={restaurar}>Volver a lo sugerido</button>}
-                </div>
-                <SelectorOA opciones={opcionesOA} valor={(form.oa || []).filter(o => opcionesOA.includes(o))} onChange={v => setForm(f => ({ ...f, oa: v, oaEditado: true }))}/>
-                <SelectorContenidos opciones={opcionesCont} valor={partirContenidos(form.contenidos)}
-                    onChange={v => setForm(f => ({ ...f, contenidos: v.map(x => '• ' + x).join('\n'), contenidosEditados: true }))}/>
-                <small className="contenidos-mat__ayuda">Marque uno, varios o todos. Los objetivos de las clases marcadas se toman solos de su planificación para revisar la coherencia.</small>
+                <SelectorOA opciones={opcionesOA} valor={(form.oa || []).filter(o => opcionesOA.includes(o))} onChange={v => setForm(f => ({ ...f, oa: v }))}/>
+                <details className="contenidos-extra" key={opcionesOA.length ? 'con-oa' : 'sin-oa'} open={!opcionesOA.length}>
+                    <summary><LucideIcon iconName="ChevronDown" size={16}/> <b>Contenidos</b> (opcional) <span className="contenidos-mat__origen" data-editado={editado ? 'si' : undefined}>{estado}</span></summary>
+                    <div className="contenidos-extra__cuerpo">
+                        <SelectorContenidos opciones={opcionesCont} valor={marcados}
+                            onChange={v => setForm(f => ({ ...f, contenidos: v.map(x => '• ' + x).join('\n'), contenidosEditados: true }))}/>
+                        {editado && sugerido.contenidos && <button type="button" className="boton-texto" onClick={restaurar}>Volver a lo sugerido</button>}
+                    </div>
+                </details>
             </div>
         );
     };
@@ -20343,7 +20277,7 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
             return { nuevas };
         };
         const usosDeNuevas = (nuevas) => nuevas.map(ev => ({ evId: ev.id, fecha: ev.fecha, curso: cursoDeEv(ev), instrumento: ev.instrumento }));
-        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), clases: [], nota: '', pieModo: 'adjunto', contenidos: '', objetivos: '', contenidosEditados: false, oa: [], oaEditado: false, ...usoVacio };
+        const vacio = { titulo: '', tipo: TIPOS_MATERIAL[0], unidad: String(ultimoSubido ? ultimoSubido.unidad : ((unidades[0] || {}).numero || 1)), nota: '', pieModo: 'adjunto', contenidos: '', objetivos: '', contenidosEditados: false, oa: [], ...usoVacio };
         const [editandoUso, setEditandoUso] = useState(null); // { id, valor }
         // Carpetas por unidad: la unidad más reciente arriba, las más antiguas al final
         const retirados = mios.filter(m => !vigente(m)).sort((a, b) => String((b.retiro || {}).fecha || '').localeCompare(String((a.retiro || {}).fecha || '')));
@@ -20379,21 +20313,14 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
 
         const planUnidad = planCompletoDeUnidad(dbData, context, cronoKey, form.unidad, unidades.find(u => String(u.numero) === String(form.unidad)));
         const sesiones = (planUnidad && planUnidad.sesiones) || [];
-        const totalClases = Number((unidades.find(u => String(u.numero) === String(form.unidad)) || {}).sesiones) || 0;
-        const sugerido = resumenDeClases(sesiones, form.clases, planUnidad);
-        // Todos los OA de la unidad (planificación general + clases), uno por fila y sin repetir
-        // Los OA son los de la planificación de la unidad (la matriz); las clases solo indican cuáles se marcan
+        // Los OA para marcar son los de la planificación de la unidad (la matriz) o, si no hay, los de sus clases
         const oaMatriz = soloOA([planUnidad && planUnidad.oaGlobal]);
         const opcionesOA = oaMatriz.length ? oaMatriz : soloOA(sesiones.map(s => s && s.oa));
         // Contenidos para marcar: los de la unidad y los de cada clase, breves y sin repetir
-        const opcionesCont = unicosTexto([...partirContenidos(planUnidad && planUnidad.contenidosBase), ...sesiones.flatMap(s => partirContenidos(s && s.contenido))]);
-        const claveOA = opcionesOA.join('|') + '#' + sugerido.oa.join('|');
-        // Mientras no los toque, quedan marcados los OA de las clases elegidas
-        useEffect(() => {
-            const marcados = sugerido.origen === 'clases' ? oaQueCalzan(opcionesOA, sugerido.detalle.map(d => d.oa)) : opcionesOA;
-            setForm(f => f.oaEditado ? { ...f, oa: (f.oa || []).filter(o => opcionesOA.includes(o)) } : { ...f, oa: marcados });
-        }, [claveOA]);
-        // Mientras el docente no los edite, los contenidos y objetivos siguen a las clases elegidas
+        const opcionesCont = unicosTexto([...partirContenidos(planUnidad && planUnidad.contenidosBase), ...sesiones.flatMap(s => s && !s.esEvaluacion ? partirContenidos(s.contenido) : [])]);
+        const oaElegidos = opcionesOA.filter(o => (form.oa || []).includes(o));
+        const sugerido = resumenDeOA(sesiones, oaElegidos, planUnidad, opcionesOA.length > 0);
+        // Mientras el docente no los edite, los contenidos siguen a los OA marcados
         useEffect(() => {
             setForm(f => f.contenidosEditados || (f.contenidos === sugerido.contenidos && f.objetivos === sugerido.objetivos) ? f : { ...f, contenidos: sugerido.contenidos, objetivos: sugerido.objetivos });
         }, [sugerido.contenidos, sugerido.objetivos]);
@@ -20429,6 +20356,7 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
             e.preventDefault();
             setError('');
             if (!form.titulo.trim()) { setError('Escriba un nombre para el material.'); return; }
+            if (opcionesOA.length && !oaElegidos.length) { setError(`Marque al menos un objetivo de aprendizaje (OA) de la Unidad ${form.unidad} en el paso 3.`); return; }
             const errorUso = validarUso(form);
             if (errorUso) { setError(errorUso); return; }
             const agenda = planAgenda(form, { tipo: form.tipo, unidad: form.unidad, contenidos: form.contenidos, titulo: form.titulo.trim() });
@@ -20442,9 +20370,9 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
                 asignaturaId: context.asignaturaId, asignaturaNombre: context.asignaturaNombre || nombreAsignatura(dbData, context.asignaturaId),
                 nivel: context.nivel, letra: context.letra, esElectivo: !!context.esElectivo, nombreGrupo: context.nombreGrupo || '',
                 unidad: Number(form.unidad) || 1, unidadNombre: nombreUnidad(form.unidad),
-                clases: form.clases, clase: form.clases[0] || null, titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
+                titulo: form.titulo.trim(), tipo: form.tipo, nota: form.nota.trim(),
                 contenidos: form.contenidos.trim(), objetivos: form.objetivos.trim(), contenidosEditados: !!form.contenidosEditados,
-                contenidosSugeridos: form.contenidosEditados ? sugerido.contenidos : '', clasesDetalle: sugerido.detalle, oaClases: (form.oa || []).length ? form.oa : sugerido.oa,
+                contenidosSugeridos: form.contenidosEditados ? sugerido.contenidos : '', oaClases: oaElegidos,
                 ...datosDeUso(form), impresion: null, autorizacion: null,
                 ...(agenda.nuevas.length ? { evaluacionesUso: agenda.nuevas.map(x => x.id), usosAgendados: usosDeNuevas(agenda.nuevas), agendadaDesdeMaterial: true } : {}),
                 requierePie: conPie, pie: null, pieHistorial: [],
@@ -20574,7 +20502,7 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
                     <div className="tarjeta-material__cabeza">
                         <div className="min-w-0">
                             <div className="tarjeta-material__nombre">{m.titulo}</div>
-                            <div className="tarjeta-material__meta">{m.tipo}{textoClases(m) ? ` · ${textoClases(m)}` : ' · Toda la unidad'} · versión {v.n || 1} · {fechaHora(v.fecha)}</div>
+                            <div className="tarjeta-material__meta">{m.tipo} · {alcanceDeMaterial(m) || 'Toda la unidad'} · versión {v.n || 1} · {fechaHora(v.fecha)}</div>
                         </div>
                         <EstadoMaterial estado={m.estado}/>
                     </div>
@@ -20711,17 +20639,16 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
                         <div className="materiales__grilla">
                             <label className="campo campo--ancho"><span>Nombre del material</span><input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ej.: Prueba de fracciones, Guía de lectura N° 3" required/></label>
                             <label className="campo"><span>Tipo</span><select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{TIPOS_MATERIAL.map(t => <option key={t}>{t}</option>)}</select></label>
-                            <label className="campo"><span>Unidad</span>
-                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, clases: [], contenidosEditados: false, oaEditado: false })}>
+                        </div>
+                        </PasoSubir>
+                        <PasoSubir n={3} titulo={ES_EVALUACION(form.tipo) ? 'Unidad y objetivos (OA) que evalúa' : 'Unidad y objetivos (OA) que trabaja'}
+                            ayuda="Elija la unidad y marque el o los objetivos a los que se asocia el material."
+                            listo={opcionesOA.length ? oaElegidos.length > 0 : partirContenidos(form.contenidos).length > 0}>
+                            <label className="campo campo--unidad"><span>Unidad</span>
+                                <select value={form.unidad} onChange={e => setForm({ ...form, unidad: e.target.value, contenidosEditados: false, oa: [] })}>
                                     {unidades.map(u => <option key={u.numero} value={u.numero}>Unidad {u.numero}{u.nombre && u.nombre !== `Unidad ${u.numero}` ? ` · ${String(u.nombre).slice(0, 50)}` : ''}</option>)}
                                 </select>
                             </label>
-                        </div>
-                        </PasoSubir>
-                        <PasoSubir n={3} titulo={conPie ? 'Clases, objetivos y contenidos que evalúa' : 'Clases, objetivos y contenidos que trabaja'}
-                            ayuda="Elija las clases (opcional). Los OA y contenidos se marcan solos desde su planificación; puede quitar o agregar."
-                            listo={partirContenidos(form.contenidos).length > 0}>
-                            <SelectorClases sesiones={sesiones} total={totalClases} valor={form.clases} onChange={c => setForm(f => ({ ...f, clases: c }))} conPie={conPie || form.tipo === 'Guía de trabajo'}/>
                             <ContenidosMaterial form={form} setForm={setForm} sugerido={sugerido} opcionesOA={opcionesOA} opcionesCont={opcionesCont}/>
                         </PasoSubir>
                         <PasoSubir n={4} titulo={ES_EVALUACION(form.tipo) ? '¿Para cuál evaluación es y en qué cursos?' : '¿Cuándo y en qué cursos lo usará?'}
@@ -21029,7 +20956,7 @@ Dentro de los textos usa comillas simples. Responde SOLO con JSON: {"filas":[{"i
                                 <div className="tarjeta-material__cabeza">
                                     <div className="min-w-0">
                                         <div className="tarjeta-material__nombre">{m.titulo}</div>
-                                        <div className="tarjeta-material__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYClases(m)}</div>
+                                        <div className="tarjeta-material__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYAlcance(m)}</div>
                                         <div className="tarjeta-material__meta">{m.tipo} · subido {fechaHora(m.creado || v.fecha)}{m.nota ? ` · Nota: ${m.nota}` : ''}</div>
                                     </div>
                                     <EstadoMaterial estado={m.estado}/>
@@ -22318,7 +22245,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     /** Qué pasó con un material, en palabras (vacío si solo cambió algo interno, como «aviso visto»). */
     const eventosMaterial = (antes, m) => {
         const t = `«${m.titulo}»`;
-        if (!antes) return [{ accion: 'crear', descripcion: `Subió el material ${t} (${m.tipo}, Unidad ${m.unidad}${textoClases(m) ? ', ' + textoClases(m) : ''})` }];
+        if (!antes) return [{ accion: 'crear', descripcion: `Subió el material ${t} (${m.tipo}, Unidad ${m.unidad}${alcanceDeMaterial(m) ? ', ' + alcanceDeMaterial(m) : ''})` }];
         const ev = [];
         if (m.estado === 'retirado' && antes.estado !== 'retirado') ev.push({ accion: 'retirar', descripcion: `Retiró ${t}. Motivo: ${(m.retiro || {}).motivo || 'sin motivo'}` });
         else if (antes.estado === 'retirado' && m.estado !== 'retirado') ev.push({ accion: 'retirar', descripcion: `Volvió a activar ${t}` });
@@ -22569,7 +22496,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                                 <span className="bandeja__avatar" aria-hidden="true">{String(m.docenteNombre || '?').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()}</span>
                                 <span className="min-w-0 flex-1">
                                     <span className="bandeja__nombre">{m.titulo}{(v.n || 1) > 1 && m.estado === 'pendiente' && <span className="etiqueta-version">Corregido · v{v.n}</span>}</span>
-                                    <span className="bandeja__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYClases(m)}</span>
+                                    <span className="bandeja__meta">{m.docenteNombre} · {m.asignaturaNombre} · {cursoDeMaterial(m)} · {unidadYAlcance(m)}</span>
                                     <span className="bandeja__meta">{m.tipo} · {fechaHora(v.fecha)}{m.pie ? <span className="etiqueta-pie"><LucideIcon iconName="HeartHandshake" size={12}/> con adaptación PIE</span> : null}</span>
                                     <ResumenUso m={m}/>
                                 </span>
@@ -22860,7 +22787,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 <header className="revision__barra">
                     <div className="min-w-0">
                         <h3 id="revision-titulo" className="revision__titulo">{material.titulo} <EstadoMaterial estado={material.estado}/></h3>
-                        <p className="revision__meta">{material.docenteNombre} · {material.asignaturaNombre} · {cursoDeMaterial(material)} · Unidad {material.unidad}{material.unidadNombre ? ` (${material.unidadNombre})` : ''}{textoClases(material) ? ` · ${textoClases(material)}` : ''} · {material.tipo}</p>
+                        <p className="revision__meta">{material.docenteNombre} · {material.asignaturaNombre} · {cursoDeMaterial(material)} · Unidad {material.unidad}{material.unidadNombre ? ` (${material.unidadNombre})` : ''}{alcanceDeMaterial(material) ? ` · ${alcanceDeMaterial(material)}` : ''} · {material.tipo}</p>
                         {material.nota && <p className="revision__meta"><b>Nota del docente:</b> {material.nota}</p>}
                     </div>
                     <div className="revision__herramientas">
@@ -22926,7 +22853,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                         )}
                         {(material.contenidos || material.objetivos || (material.clasesDetalle || []).length > 0) && (
                             <details className="declarado" open>
-                                <summary><LucideIcon iconName="ListChecks" size={17}/> Lo que declara el docente <span>{textoClases(material) || 'Toda la unidad'}{material.contenidosEditados ? ' · ajustó lo sugerido' : ' · desde su planificación'}</span></summary>
+                                <summary><LucideIcon iconName="ListChecks" size={17}/> Lo que declara el docente <span>{alcanceDeMaterial(material) || 'Toda la unidad'}{material.contenidosEditados ? ' · ajustó lo sugerido' : ' · desde su planificación'}</span></summary>
                                 <div className="declarado__doble">
                                     <div><b>OA vinculados</b>{oaDeMaterial(material).length
                                         ? <div className="contenidos-mat__oa">{oaDeMaterial(material).map((o, i) => <span key={i} className="contenidos-mat__chip" title={o}>{o.length > 90 ? o.slice(0, 89) + '…' : o}</span>)}</div>
@@ -22934,7 +22861,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                                     {material.contenidos && <div><b>Contenidos</b><p className="whitespace-pre-line">{material.contenidos}</p></div>}
                                 </div>
                                 {material.contenidosEditados && material.contenidosSugeridos && <p className="declarado__nota">Lo que proponía la planificación: {material.contenidosSugeridos.replace(/\n/g, ' ')}</p>}
-                                <p className="declarado__nota">{(material.clasesDetalle || []).length ? 'La IA compara el documento con los objetivos de las clases marcadas (coherencia).' : 'La IA compara el documento con lo declarado (coherencia).'}</p>
+                                <p className="declarado__nota">La IA compara el documento con los OA y contenidos declarados (coherencia).</p>
                             </details>
                         )}
                         <div className="revision__ia">
