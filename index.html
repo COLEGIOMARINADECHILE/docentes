@@ -5860,6 +5860,285 @@ const toggleLetra = (l) => { if(readOnly) return; userHasEditedCronoRef.current 
         );
     };
 
+// ===== PLANIFICACIÓN DE LA UNIDAD EN PAPEL: el mismo contenido para imprimir y para descargar en PDF =====
+const escDoc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const limpiarDoc = (t) => String(t == null ? '' : t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu, '').replace(/\u00A0/g, ' ');
+const ETIQUETA_HTML = /<\/?(div|p|ul|ol|li|strong|b|em|i|br|span|h\d|table|tr|td|a)\b[^>]*>/i;
+/** Texto o HTML → párrafos [{ v: viñeta, r: [{ t: texto, b: negrita }] }]. */
+const parrafosDoc = (contenido) => {
+    const res = [];
+    const poner = (r, v) => {
+        // «demostrar: • Ubican…» → sin la viñeta suelta en medio de la frase
+        const l = r.map((x, i) => ({ ...x, t: limpiarDoc(x.t).replace(/\s+/g, ' ').replace(/:\s*•\s*/g, ': ').replace(/(["“«])\s*•\s*/g, '$1').replace(i ? /^\s*•\s*/ : /^$/, '') }));
+        while (l.length && !l[0].t.trim()) l.shift();
+        while (l.length && !l[l.length - 1].t.trim()) l.pop();
+        if (l.length) { l[0].t = l[0].t.trimStart(); l[l.length - 1].t = l[l.length - 1].t.trimEnd(); res.push({ v: !!v, r: l }); }
+    };
+    const texto = String(contenido == null ? '' : contenido);
+    if (!ETIQUETA_HTML.test(texto)) {
+        const lineas = [];
+        texto.replace(/\r/g, '').split('\n').forEach(l => {
+            const x = l.trim(), ant = lineas[lineas.length - 1];
+            // Une las líneas cortadas a mitad de una frase
+            if (x && ant && /^[a-záéíóúñ]/.test(x) && !/[.:;?!]$/.test(ant)) lineas[lineas.length - 1] = ant + ' ' + x; else lineas.push(x);
+        });
+        lineas.forEach(l => { const m = /^\s*[•·*\-–]\s+(.*)$/.exec(limpiarDoc(l)); poner([{ t: m ? m[1] : l }], !!m); });
+        return res;
+    }
+    let act = [], vin = false;
+    const cerrar = () => { poner(act, vin); act = []; vin = false; };
+    const BLOQUE = /^(DIV|P|UL|OL|LI|H\d|TABLE|TBODY|TR)$/;
+    const andar = (nodo, negrita) => {
+        nodo.childNodes.forEach(n => {
+            if (n.nodeType === 3) { act.push({ t: n.nodeValue, b: negrita }); return; }
+            if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.tagName)) return;
+            if (n.tagName === 'BR') { cerrar(); return; }
+            const bloque = BLOQUE.test(n.tagName) || /block/.test((n.style && n.style.display) || '');
+            const b = negrita || /^(STRONG|B|H\d)$/.test(n.tagName) || /^(bold|[6-9]00)$/.test((n.style && n.style.fontWeight) || '');
+            if (bloque) cerrar();
+            if (n.tagName === 'LI') vin = true;
+            andar(n, b);
+            if (n.tagName === 'TD') act.push({ t: '  ' });
+            if (bloque) cerrar();
+        });
+    };
+    andar(new DOMParser().parseFromString(texto, 'text/html').body, false);
+    cerrar();
+    return res;
+};
+const subtituloDoc = (t) => ({ v: false, r: [{ t, b: true }] });
+const COLORES_DOC = {
+    normal: ['#E9EEF8', '#FFFFFF'], objetivo: ['#DBE7FF', '#F6F9FF'], logro: ['#D3F3E3', '#F4FCF8'],
+    dua: ['#FBDCEA', '#FFF7FB'], pie: ['#EBDCFB', '#FBF8FF'], aviso: ['#FFE6CC', '#FFFAF4']
+};
+/** Reúne TODO lo que contiene la planificación. soloClase: índice de una clase (sin él, la unidad completa). */
+const armarDocPlan = ({ plan, context, unidad, nombreUnidad, docente, cursos, sugerenciasDUA, logo, soloClase = null }) => {
+    const fila = (k, contenido, tono = 'normal') => { const p = Array.isArray(contenido) ? contenido : parrafosDoc(contenido); return p.length ? { k, p, tono } : null; };
+    const nom = (x) => typeof x === 'string' ? x : (x && x.name) || '';
+    const conSaltoOA = (t) => String(t || '').replace(/([.;:])[ \t]+(?=OA\s*\d+)/g, '$1\n');
+    const sesiones = plan.sesiones || [], una = soloClase !== null;
+    const secciones = [];
+    const agregar = (titulo, filas, extra = {}) => { const f = filas.filter(Boolean); if (f.length) secciones.push({ titulo, filas: f, ...extra }); };
+    if (!una) {
+        const notasContexto = String(plan.contextoCursoNotas || '').trim();
+        agregar('Contexto de la unidad', [
+            fila('Descripción', plan.descripcion),
+            fila('Características del curso', (plan.caracteristicasSeleccionadas || []).length ? (plan.caracteristicasSeleccionadas).map(x => '• ' + x).join('\n') : plan.contextoCurso),
+            fila('Notas del contexto', notasContexto),
+            fila('Sellos institucionales', (plan.sellos || []).map(nom).filter(Boolean).join(' · ')),
+            fila('Competencias 6C', (plan.competencias6C || []).map(nom).filter(Boolean).join(' · '))
+        ]);
+        agregar('Diseño curricular de la unidad', [
+            fila('Objetivos de Aprendizaje (OA)', conSaltoOA(plan.oaGlobal), 'objetivo'),
+            fila('Contenidos', plan.contenidosBase), fila('Habilidades', plan.habilidadesBase), fila('Actitudes', plan.actitudesBase),
+            fila('Actividades', plan.actividadesBase), fila('Indicadores de evaluación', plan.indicadoresBase, 'logro'),
+            fila('Enlaces y recursos web', (plan.enlacesRecursos || []).map(x => '• ' + x).join('\n')),
+            plan.documentoExterno ? fila('Documento adjunto', [plan.documentoExterno.nombreOriginal || plan.documentoExterno.nombre, plan.documentoExterno.url].filter(Boolean).join('\n')) : null
+        ]);
+        agregar('Encuadre pedagógico', [
+            fila('Capacidades esperadas del nivel', plan.iaCapacidades), fila('Integración: contenido, sello y 6C', plan.iaIntegracion),
+            fila('Adaptación al contexto del curso (MBE)', plan.iaAdaptacion)
+        ]);
+    }
+    sesiones.forEach((s, i) => {
+        if (una && i !== soloClase) return;
+        const conDatos = [s.oa, s.contenido, s.objetivoClase, s.actividadCentral].some(x => String(x || '').trim());
+        const partes = s.objetivoPartes && s.objetivoPartes.texto === s.objetivoClase ? s.objetivoPartes : null;
+        const d = conDatos ? sugerenciasDUA(s.actividadCentral, s.contenido, i) : null;
+        const principio = (t, x) => parrafosDoc(`<p><strong>${t}</strong> ${escDoc(String(x || '').replace(/^\s*PRINCIPIO\s+[IV]+[^:]*:\s*/i, ''))}</p>`);
+        const etiquetas = [s.esEvaluacion && 'Evaluación sumativa', s.realizado && 'Realizada'].filter(Boolean).join(' · ');
+        agregar(`Clase ${s.n || i + 1}`, conDatos ? [
+            fila('Objetivo de Aprendizaje (OA)', conSaltoOA(s.oa)),
+            fila('Contenido central', s.contenido),
+            fila('Objetivo de la clase', s.objetivoClase, 'objetivo'),
+            partes ? fila('Partes del objetivo', [['Verbo (habilidad)', partes.verbo], ['Contenido específico', partes.contenido], ['Condición o contexto', partes.condicion], ['Actitud observable', partes.actitud], ['Finalidad', partes.actitud ? '' : partes.finalidad]]
+                .filter(x => x[1]).flatMap(([a, b]) => parrafosDoc(`<li><strong>${a}:</strong> ${escDoc(b)}</li>`))) : null,
+            fila('Habilidad', [s.habilidadBloom && 'Taxonomía: ' + s.habilidadBloom, s.habilidadFoco && 'Habilidad: ' + s.habilidadFoco].filter(Boolean).join('\n')),
+            fila('Evidencia de logro', s.evidenciaLogro, 'logro'),
+            fila('Actividad', s.actividadCentral),
+            fila('Sugerencias didácticas', s.actividadEstructura),
+            fila('Indicador de logro', s.indicador, 'logro'),
+            fila('Instrumento', s.instrumento),
+            fila('Materiales y recursos', s.recursosBase),
+            s.recursosEspeciales ? fila('Requerimiento especial', `${s.recursosEspeciales}\nEstado: ${s.estadoRecurso || 'Pendiente'}${s.fechaRecursos ? `\nFecha de uso: ${formatFechaManual(s.fechaRecursos)}` : ''}`, 'aviso') : null,
+            fila('Sugerencias DUA', [
+                ...principio('Principio I (representación):', d.p1), ...principio('Principio II (acción y expresión):', d.p2), ...principio('Principio III (motivación y compromiso):', d.p3),
+                ...parrafosDoc('<p><strong>Otros elementos a considerar:</strong> ajuste de tiempos, tamaño de letra en guías, ubicación estratégica en la sala, uso de audífonos canceladores de ruido.</p>')
+            ], 'dua'),
+            fila('Sugerencias del Equipo PIE', s.sugerenciasPIE, 'pie')
+        ] : [fila('Estado', 'Clase sin planificar.')], { clase: true, etiquetas, evaluacion: !!s.esEvaluacion });
+    });
+    const curso = (context.esElectivo || context.esMixto) ? `Grupo: ${context.nombreGrupo || 'Electivo'}${context.esMixto ? ' (multinivel)' : ''}` : `${context.nivel} ${cursos.join(', ')}`;
+    const clase = una ? `Clase ${(sesiones[soloClase] || {}).n || soloClase + 1}` : '';
+    return {
+        titulo: una ? `Planificación de la ${clase}` : 'Planificación de la unidad',
+        subtitulo: `Unidad ${unidad}${nombreUnidad && nombreUnidad !== `Unidad ${unidad}` ? ' · ' + nombreUnidad : ''}`,
+        pie: `Unidad ${unidad}${clase ? ' · ' + clase : ''} · ${context.asignaturaNombre || ''} · ${curso}`,
+        archivo: ['Planificacion', `U${unidad}`, clase, context.asignaturaNombre, curso].filter(Boolean).join('_').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, ''),
+        datos: [['Docente', (docente && docente.name) || ''], ['Asignatura', context.asignaturaNombre || ''], ['Curso', curso], ['Año', context.year || ''],
+            ['Clases', String(sesiones.length)], ['Evaluaciones sumativas', String(plan.numEvals || 0)], ['Estado', plan.estado || 'Borrador'], ['Folio', plan.folio ? String(plan.folio).padStart(4, '0') : 'Sin folio'], ['Fecha', new Date().toLocaleDateString('es-CL')]],
+        secciones, logo, docente: (docente && docente.name) || '', visado: plan.estado === 'Aprobado' ? (plan.approver || 'UTP / Coordinación') : ''
+    };
+};
+const imprimirDocPlan = (d) => {
+    const w = window.open('', '_blank', 'width=900,height=800');
+    if (!w) { alert('El navegador bloqueó la ventana. Permita las ventanas emergentes para imprimir, o use «Descargar PDF».'); return; }
+    const run = (r) => { const t = escDoc(r.t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}">${u}</a>`); return r.b ? `<b>${t}</b>` : t; };
+    const cuerpo = (ps) => ps.map(p => `<p${p.v ? ' class="v"' : ''}>${p.r.map(run).join('')}</p>`).join('');
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escDoc(d.archivo)}</title><style>
+        @page{size:letter;margin:14mm 14mm 16mm;@bottom-left{content:"Colegio Marina de Chile";font:7.5pt Arial;color:#64748b}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:7.5pt Arial;color:#64748b}}
+        *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font:9.5pt/1.42 Arial,Helvetica,sans-serif;color:#1e293b}
+        @media screen{body{max-width:800px;margin:18px auto;padding:0 16px}}
+        header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #16255A;padding-bottom:9px}header img{max-width:62px;max-height:62px}h1{margin:0;font-size:16pt;color:#16255A}header p{margin:2px 0 0;font-size:10.5pt;font-weight:bold;color:#475569}
+        .datos{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #CBD5E1;border-width:1px 0 0 1px;margin:10px 0 14px}.datos div{border:1px solid #CBD5E1;border-width:0 1px 1px 0;padding:4px 8px}.datos span{display:block;font-size:7.5pt;color:#64748b}
+        table{width:100%;border-collapse:collapse;margin:0 0 14px;table-layout:fixed}thead th{background:#16255A;color:#fff;text-align:left;padding:6px 9px;font-size:11pt;border:1px solid #16255A}thead th i{float:right;font-size:8.5pt;font-weight:normal}thead.ev th{background:#8A5A00;border-color:#8A5A00}
+        td{border:1px solid #CBD5E1;padding:5px 9px;vertical-align:top;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}tr.corta{break-inside:avoid}td:first-child{font-weight:bold;font-size:8.8pt;color:#16255A}tr{break-inside:auto}thead{break-after:avoid}
+        p{margin:0 0 3px;orphans:2;widows:2}p.v{padding-left:12px;position:relative}p.v:before{content:"•";position:absolute;left:2px}a{color:#1d4ed8}
+        .firmas{display:flex;justify-content:space-around;padding-top:44px;break-inside:avoid;text-align:center;font-size:9pt}.firmas div{border-top:1px solid #475569;width:240px;padding-top:6px}
+        </style></head><body><header>${d.logo ? `<img src="${escDoc(d.logo)}" alt="">` : ''}<div><h1>${escDoc(d.titulo)}</h1><p>${escDoc(d.subtitulo)}</p></div></header>
+        <div class="datos">${d.datos.map(([k, v]) => `<div><span>${escDoc(k)}</span><b>${escDoc(v)}</b></div>`).join('')}</div>
+        ${d.secciones.map(s => `<table><colgroup><col style="width:23%"><col></colgroup><thead${s.evaluacion ? ' class="ev"' : ''}><tr><th colspan="2">${escDoc(s.titulo)}${s.etiquetas ? `<i>${escDoc(s.etiquetas)}</i>` : ''}</th></tr></thead><tbody>${s.filas.map(f => `<tr${f.p.length <= 6 ? ' class="corta"' : ''}><td style="background:${COLORES_DOC[f.tono][0]}">${escDoc(f.k)}</td><td style="background:${COLORES_DOC[f.tono][1]}">${cuerpo(f.p)}</td></tr>`).join('')}</tbody></table>`).join('')}
+        <div class="firmas"><div><b>${escDoc(d.docente)}</b><br>Docente responsable</div><div><b>${escDoc(d.visado) || '&nbsp;'}</b><br>${d.visado ? 'Visado por' : 'Pendiente de visación'}</div></div>
+        <script>window.onload=function(){setTimeout(function(){window.print();},350);};window.onafterprint=function(){window.close();};<\/script></body></html>`);
+    w.document.close();
+};
+/** Insignia como PNG para el PDF (si no se puede leer, el PDF sale sin ella). */
+const logoParaPDF = (src) => new Promise((ok) => {
+    if (!src) return ok(null);
+    const im = new Image(), t = setTimeout(() => ok(null), 6000);
+    if (!/^data:/.test(src)) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+        clearTimeout(t);
+        try { const k = Math.min(1, 400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok({ url: c.toDataURL('image/png'), w: c.width, h: c.height }); } catch (e) { ok(null); }
+    };
+    im.onerror = () => { clearTimeout(t); ok(null); };
+    im.src = src;
+});
+/** PDF con texto real (nítido y con búsqueda), hoja carta. */
+const crearPDFPlan = async (d) => {
+    await cargarJsPDF();
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'letter', compress: true });
+    const X = 14, ANCHO = 215.9 - 28, TOPE = 15, FONDO = 279.4 - 16, ETI = 44, ALTO = 4.15;
+    let F = 'helvetica', y = TOPE;
+    // Símbolos que la letra básica del PDF no trae (≤, π, √, →…): se usa una letra más completa
+    const RARO = /[^\u0000-\u00FF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/;
+    let cambiar = (t) => t;
+    if (RARO.test(JSON.stringify([d.secciones, d.datos, d.subtitulo]))) {
+        try {
+            const pedir = async (n) => {
+                const r = await fetch(`https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/${n}.ttf`); if (!r.ok) throw new Error(n);
+                const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s);
+            };
+            const [n, b] = await Promise.all([pedir('DejaVuSansCondensed'), pedir('DejaVuSansCondensed-Bold')]);
+            doc.addFileToVFS('dv.ttf', n); doc.addFont('dv.ttf', 'dejavu', 'normal'); doc.addFileToVFS('dvb.ttf', b); doc.addFont('dvb.ttf', 'dejavu', 'bold');
+            F = 'dejavu';
+        } catch (e) {
+            const M = { '→': '->', '←': '<-', '⇒': '=>', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '−': '-', '√': 'raíz ', 'π': 'pi', '∞': 'infinito', '\u2009': ' ', '\u202F': ' ', '\u2011': '-' };
+            cambiar = (t) => t.replace(new RegExp(RARO.source, 'g'), c => M[c] !== undefined ? M[c] : c.normalize('NFKD').replace(new RegExp(RARO.source, 'g'), ''));
+        }
+    }
+    const letra = (b, t, color = '#1e293b') => { doc.setFont(F, b ? 'bold' : 'normal'); doc.setFontSize(t); doc.setTextColor(color); };
+    const TAM = F === 'dejavu' ? 8.3 : 9;
+    /** Reparte los párrafos en líneas: [{ x, trozos: [{ t, b, url }], vineta }] */
+    const lineasDe = (ps, ancho, tam, todoNegrita) => {
+        const L = [];
+        ps.forEach((p, ip) => {
+            const sang = p.v ? 4 : 0; let lin = { s: sang, vineta: p.v, tz: [], w: 0, extra: ip ? 0.9 : 0 };
+            const cerrar = () => {
+                // Une las palabras del mismo estilo: así el espacio entre ellas queda natural
+                lin.tz = lin.tz.reduce((a, z) => { const u = a[a.length - 1]; if (u && u.b === z.b && !u.url && !z.url) u.t += z.t; else a.push({ ...z }); return a; }, []);
+                lin.tz.forEach(z => { doc.setFont(F, z.b ? 'bold' : 'normal'); doc.setFontSize(tam); z.w = doc.getTextWidth(z.t); });
+                L.push(lin); lin = { s: sang, tz: [], w: 0, extra: 0 };
+            };
+            p.r.forEach(r => {
+                const b = todoNegrita || !!r.b; doc.setFont(F, b ? 'bold' : 'normal'); doc.setFontSize(tam);
+                (cambiar(r.t).match(/\s+|\S+/g) || []).forEach(pal => {
+                    const url = /^https?:\/\//.test(pal) ? pal : ''; let resto = pal;
+                    while (resto) {
+                        const w = doc.getTextWidth(resto);
+                        if (lin.w + w <= ancho - sang) { if (!(/^\s/.test(resto) && !lin.tz.length)) { lin.tz.push({ t: resto, b, url, w }); lin.w += w; } resto = ''; }
+                        else if (/^\s/.test(resto)) { cerrar(); doc.setFont(F, b ? 'bold' : 'normal'); resto = ''; }
+                        else if (lin.tz.length && w <= ancho - sang) { cerrar(); doc.setFont(F, b ? 'bold' : 'normal'); }
+                        else { let n = resto.length; while (n > 1 && lin.w + doc.getTextWidth(resto.slice(0, n)) > ancho - sang) n--; if (n <= 1 && lin.tz.length) { cerrar(); continue; } const c = resto.slice(0, n); lin.tz.push({ t: c, b, url, w: doc.getTextWidth(c) }); cerrar(); resto = resto.slice(n); }
+                    }
+                });
+            });
+            if (lin.tz.length) cerrar();
+        });
+        return L;
+    };
+    const pintar = (L, x, y0, tam, color) => {
+        let yy = y0;
+        L.forEach((l, i) => {
+            yy += i ? ALTO + l.extra : 0;
+            if (l.vineta) { letra(false, tam, color); doc.text('•', x + 0.8, yy); }
+            let xx = x + l.s;
+            l.tz.forEach(z => { letra(z.b, tam, z.url ? '#1d4ed8' : color); doc.text(z.t, xx, yy); if (z.url) doc.link(xx, yy - 3, z.w, 4, { url: z.url }); xx += z.w; });
+        });
+    };
+    const altoDe = (L) => L.reduce((a, l, i) => a + ALTO + (i ? l.extra : 0), 0);
+    const nueva = () => { doc.addPage(); y = TOPE; };
+    const barra = (s, cont) => {
+        doc.setFillColor(s.evaluacion ? '#8A5A00' : '#16255A'); doc.rect(X, y, ANCHO, 7.4, 'F');
+        letra(true, 11, '#ffffff'); doc.text(cambiar(limpiarDoc(s.titulo)) + (cont ? ' (continuación)' : ''), X + 3, y + 5.1);
+        if (s.etiquetas) { letra(false, 8.5, '#ffffff'); doc.text(s.etiquetas, X + ANCHO - 3, y + 5, { align: 'right' }); }
+        y += 7.4;
+    };
+    // Encabezado
+    const lg = await logoParaPDF(d.logo); let xt = X;
+    if (lg) { const k = Math.min(18 / lg.w, 18 / lg.h); doc.addImage(lg.url, 'PNG', X, y - 2, lg.w * k, lg.h * k, undefined, 'FAST'); xt = X + lg.w * k + 5; }
+    letra(true, 8.5, '#64748b'); doc.text('COLEGIO MARINA DE CHILE', xt, y + 1.5);
+    letra(true, 16, '#16255A'); doc.text(d.titulo, xt, y + 8.5);
+    const sub = lineasDe([{ r: [{ t: limpiarDoc(d.subtitulo) }] }], X + ANCHO - xt, 10.5, true).slice(0, 3);
+    pintar(sub, xt, y + 14, 10.5, '#475569'); y += Math.max(18, 13 + sub.length * ALTO) + 1.5;
+    doc.setDrawColor('#16255A'); doc.setLineWidth(0.8); doc.line(X, y, X + ANCHO, y); y += 3.5;
+    // Datos en tres columnas
+    doc.setLineWidth(0.2); doc.setDrawColor('#CBD5E1');
+    for (let i = 0; i < d.datos.length; i += 3) {
+        const cel = d.datos.slice(i, i + 3).map(([k, v]) => ({ k, l: lineasDe([{ r: [{ t: String(v) }] }], ANCHO / 3 - 5, 9, true) })), h = 6 + Math.max(1, ...cel.map(c => c.l.length)) * ALTO;
+        cel.forEach((c, j) => { const cx = X + j * ANCHO / 3; doc.rect(cx, y, ANCHO / 3, h); letra(false, 7.3, '#64748b'); doc.text(c.k, cx + 2.5, y + 3.6); pintar(c.l, cx + 2.5, y + 7.6, 9, '#1e293b'); });
+        y += h;
+    }
+    y += 5;
+    // Secciones: título y filas etiqueta | contenido, que se reparten entre hojas sin cortar líneas
+    d.secciones.forEach(s => {
+        const n1 = lineasDe(s.filas[0].p, ANCHO - ETI - 6, TAM).length;
+        if (y + 7.4 + Math.max(s.clase ? 48 : 22, 6 + (n1 <= 6 ? n1 : 3) * (ALTO + 0.9)) > FONDO && !(s.filas.length === 1 && y + 20 < FONDO)) nueva();
+        barra(s, false);
+        s.filas.forEach(f => {
+            let L = lineasDe(f.p, ANCHO - ETI - 6, TAM), primera = true;
+            const E = lineasDe([{ r: [{ t: f.k }] }], ETI - 5, 8.5, true);
+            while (L.length) {
+                const libre = FONDO - y - 4.4; let n = 0, h = 0;
+                while (n < L.length && h + ALTO + (n ? L[n].extra : 0) <= libre) { h += ALTO + (n ? L[n].extra : 0); n++; }
+                // Evita dejar una o dos líneas solas al pie o al comienzo de la hoja
+                if (n < L.length) { if (L.length - n < 2) n--; if (n < 2 || (primera && L.length <= 6)) n = 0; }
+                if (!n) { nueva(); barra(s, true); continue; }
+                const parte = L.slice(0, n); L = L.slice(n);
+                const alto = Math.max(altoDe(parte), altoDe(E)) + 3.6;
+                doc.setDrawColor('#CBD5E1'); doc.setLineWidth(0.2);
+                doc.setFillColor(COLORES_DOC[f.tono][0]); doc.rect(X, y, ETI, alto, 'FD');
+                doc.setFillColor(COLORES_DOC[f.tono][1]); doc.rect(X + ETI, y, ANCHO - ETI, alto, 'FD');
+                pintar(E, X + 2.5, y + 4.7, 8.5, '#16255A'); pintar(parte, X + ETI + 3, y + 4.7, TAM, '#1e293b');
+                y += alto; primera = false;
+                if (L.length) { nueva(); barra(s, true); }
+            }
+        });
+        y += 5;
+    });
+    // Firmas
+    if (y + 20 > FONDO) nueva();
+    y += Math.min(24, FONDO - y - 9.5); doc.setDrawColor('#475569'); doc.setLineWidth(0.3);
+    [[X + 47, d.docente, 'Docente responsable'], [X + ANCHO - 47, d.visado, d.visado ? 'Visado por' : 'Pendiente de visación']].forEach(([cx, n, c]) => {
+        doc.line(cx - 34, y, cx + 34, y); letra(true, 9); if (n) doc.text(cambiar(n), cx, y + 4.5, { align: 'center' }); letra(false, 8, '#475569'); doc.text(c, cx, y + 8.7, { align: 'center' });
+    });
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) { doc.setPage(i); letra(false, 7.3, '#64748b'); doc.text(cambiar(limpiarDoc(d.pie)).slice(0, 120), X, 279.4 - 9); doc.text(`Página ${i} de ${total}`, X + ANCHO, 279.4 - 9, { align: 'right' }); }
+    doc.setProperties({ title: `${d.titulo} · ${d.subtitulo}`, author: 'Colegio Marina de Chile' });
+    return doc;
+};
+
 const PlanificacionModule = ({ context, dbData, setDbData, readOnly, currentUser, ownerUser, setNotification, unidadInicial = null, onUnidadActiva = null }) => {
     const [unidadSel, setUnidadSel] = useState((unidadInicial && unidadInicial.n) || 1);
 
@@ -5919,6 +6198,7 @@ const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showImportModal, setShowImportModal] = useState(false);
     const [nuevoOAPlan, setNuevoOAPlan] = useState('');
     const [dialogoObj, setDialogoObj] = useState(null); // NUEVO: confirmación para regenerar objetivos
+    const [haciendoPdf, setHaciendoPdf] = useState(null); // 'unidad' o el índice de la clase
 
         // Identifica al docente dueño de una planificación a partir de las asignaciones
     const getDocenteDePlan = (p) => {
@@ -5982,7 +6262,7 @@ const [showDeleteModal, setShowDeleteModal] = useState(false);
         } 
         else if (act.includes("grupo") || act.includes("equipo") || act.includes("colabora") || act.includes("pareja")) {
             p1 = `Para el trabajo grupal sobre "${cont}", entregue las instrucciones por escrito (una tarjeta por mesa) y explíquelas oralmente con apoyo visual en la pizarra, para asegurar que todos retengan la secuencia de pasos.`;
-            p2 = `Defina roles claros dentro del equipo (ej: Lider, Secretario, Materiales) ajustados a las fortalezas individuales. Si un estudiante tiene dificultades verbales, puede asumir un rol de registro o gestión de recursos.`;
+            p2 = `Defina roles claros dentro del equipo (ej.: Líder, Secretario, Materiales) ajustados a las fortalezas individuales. Si un estudiante tiene dificultades verbales, puede asumir un rol de registro o gestión de recursos.`;
             p3 = `Fomente la colaboración creando un clima seguro. Si un estudiante presenta ansiedad social severa ante el grupo, permita que inicie trabajando con un solo compañero de su confianza antes de integrarse al equipo completo.`;
         } 
         else if (act.includes("diserta") || act.includes("presenta") || act.includes("expone")) {
@@ -6352,18 +6632,16 @@ userHasEditedRef.current = false;
         if (expandedSession === idx) { setExpandedSession(null); setEditingSession(null); } else { setExpandedSession(idx); }
     };
     
-    const printSingleClass = (idx, sessionNumber) => {
-        const originalElement = document.getElementById('printable-planificacion');
-        if (!originalElement) return;
-        const clone = originalElement.cloneNode(true);
-        const cards = clone.querySelectorAll('.pdf-session-card');
-        cards.forEach((card, i) => {
-            if (i !== idx) card.parentNode.removeChild(card);
-            else { const body = card.querySelector('.pdf-session-body'); if(body) { body.classList.remove('hidden'); body.style.display = 'block'; } }
-        });
-        const noPrintElements = clone.querySelectorAll('.no-print, .no-print-pdf');
-        noPrintElements.forEach(el => el.parentNode?.removeChild(el));
-        printDocument(clone.innerHTML, `Planificacion_Clase_${sessionNumber}_${context.nivel}`, true);
+    // Documento con todo lo de la unidad (o de una clase), incluidas las sugerencias DUA y PIE
+    const docDelPlan = (soloClase = null) => armarDocPlan({
+        plan: planData, context, unidad: unidadSel, nombreUnidad: ((cronogramaNivel?.unidades || []).find(u => u.numero == unidadSel) || {}).nombre || '',
+        docente: docenteResponsable, cursos: cursosPlan, sugerenciasDUA: getDUAContext, logo: dbData.config?.schoolLogo || '', soloClase
+    });
+    const descargarPlanPDF = async (soloClase = null) => {
+        setHaciendoPdf(soloClase === null ? 'unidad' : soloClase);
+        try { const d = docDelPlan(soloClase); (await crearPDFPlan(d)).save(d.archivo + '.pdf'); }
+        catch (e) { console.error(e); alert('No se pudo crear el PDF. Revise la conexión o use «Imprimir» y elija «Guardar como PDF».'); }
+        finally { setHaciendoPdf(null); }
     };
 
     const CAPACIDADES_POR_NIVEL = {
@@ -6844,7 +7122,7 @@ userHasEditedRef.current = false;
                     <div style="background-color: #fff7ed; padding: 12px; border-radius: 8px; border-left: 4px solid #ea580c;">
                         <strong style="color: #9a3412; font-size: 12px; display: block; margin-bottom: 4px;">🏛️ SELLO INSTITUCIONAL: ${selloSeleccionado.toUpperCase()}</strong>
                         <p style="margin: 0; color: #7c2d12; font-size: 11px; text-align: justify; line-height: 1.5;">
-                            <strong>Propósito:</strong> ${selloInfo ? selloInfo.desc : 'Integrar estructuralmente este valor en las dinámicas de aula diaria.'} <br/><br/>
+                            <strong>Propósito:</strong> ${selloInfo && selloInfo.desc ? selloInfo.desc : 'Integrar estructuralmente este valor en las dinámicas de aula diaria.'} <br/><br/>
                             <strong>Evidencia en el aula:</strong> Los estudiantes reflejarán la apropiación de este sello institucional al aplicar de forma concreta las actitudes correspondientes durante las etapas prácticas de cada sesión, demostrando un alto nivel de compromiso, empatía y responsabilidad hacia su entorno y compañeros.
                         </p>
                     </div>` : ''}
@@ -7705,9 +7983,12 @@ userHasEditedRef.current = false;
                         </button>
                     )}
                     
-                    <button onClick={() => printDocument('printable-planificacion', `Planificacion_U${unidadSel}`)} className="bg-slate-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 hover:bg-slate-900 shadow-md transition">
-                        <LucideIcon iconName="Printer" size={14}/> Imprimir
-                    </button>
+                <button onClick={() => imprimirDocPlan(docDelPlan())} title="Imprime la unidad completa, con las sugerencias DUA de cada clase" className="bg-slate-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 hover:bg-slate-900 shadow-md transition">
+                    <LucideIcon iconName="Printer" size={14}/> Imprimir unidad
+                </button>
+                <button onClick={() => descargarPlanPDF()} disabled={haciendoPdf !== null} title="Descarga la unidad completa en PDF, con las sugerencias DUA de cada clase" className="bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 hover:bg-emerald-800 shadow-md transition disabled:opacity-60">
+                    <LucideIcon iconName="FileDown" size={14}/> {haciendoPdf === 'unidad' ? 'Creando PDF…' : 'Descargar PDF'}
+                </button>
                 </div>
             </div>
 
@@ -8046,7 +8327,8 @@ userHasEditedRef.current = false;
                                     ) : (
                                         <div className="p-6 flex flex-col h-full bg-white" style={{ padding: '24px' }}>
                                             <div className="flex justify-end mb-4 no-print-pdf gap-2">
-                                                <button onClick={() => printSingleClass(idx, s.n)} className="text-[10px] font-bold bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-600 hover:text-white transition-colors flex items-center gap-1 shadow-sm"><LucideIcon iconName="Printer" size={12}/> IMPRIMIR</button>
+                                                <button onClick={() => imprimirDocPlan(docDelPlan(idx))} className="text-[10px] font-bold bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-600 hover:text-white transition-colors flex items-center gap-1 shadow-sm"><LucideIcon iconName="Printer" size={12}/> IMPRIMIR</button>
+                                                <button onClick={() => descargarPlanPDF(idx)} disabled={haciendoPdf !== null} className="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 hover:bg-emerald-700 hover:text-white transition-colors flex items-center gap-1 shadow-sm disabled:opacity-60"><LucideIcon iconName="FileDown" size={12}/> {haciendoPdf === idx ? 'CREANDO…' : 'PDF'}</button>
                                                 {!readOnly && !isPIE && !isEval && (
                                                     <button onClick={() => regenerarObjetivos(idx)} className="text-[10px] font-bold bg-orange-50 text-orange-700 px-3 py-1.5 rounded-lg border border-orange-200 hover:bg-orange-600 hover:text-white transition-colors flex items-center gap-1 shadow-sm" title="Vuelve a redactar solo el objetivo de esta clase">
                                                         <LucideIcon iconName="RefreshCw" size={12}/> NUEVO OBJETIVO
@@ -18134,7 +18416,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 27 de diciembre de 2026 · 33</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 28 de diciembre de 2026 · 34</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -23443,6 +23725,9 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                        <LucideIcon iconName="Repeat" size={18}/> <span>Cambiar de función</span>
                                    </button>
                                )}
+                                <a className="nav-item" href="manual-funcionarios.pdf" target="_blank" rel="noopener" title="Manual de uso para funcionarios (PDF)">
+                                    <LucideIcon iconName="BookOpen" size={18}/> <span>Manual de uso (PDF)</span>
+                                </a>
                                <button type="button" className="nav-item" onClick={() => { setShowPasswordModal(true); setMenuAbierto(false); }}>
                                    <LucideIcon iconName="KeyRound" size={18}/> <span>Cambiar mi clave</span>
                                </button>
