@@ -18489,7 +18489,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de diciembre de 2026 · 35</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de diciembre de 2026 · 36</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -22824,6 +22824,29 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     const librosParaRevisor = (dbData, u, anio) => [...new Set((dbData.asignaciones || []).map(a => a.docenteId).filter(Boolean))]
         .flatMap(uid => librosDeDocente(dbData, uid, anio))
         .filter(f => u.role !== ROLES.COORDINADOR || (f.docenteId !== u.uid && f.depto === u.depto));
+    // Orden de las asignaturas: el mismo de los «Informes de Calificaciones» que se suben con las notas.
+    // Lo que no aparece en esos informes (Taller STEM, Pensamiento Computacional, etc.) va al final, por nombre.
+    const CLAVES_ASIGNATURA = [
+        ['religion', /^religion/], ['orientacion', /^orientacion/], ['recreativa', /^matematicas? recreativa/], ['edfisica', /^(ed\.?|educacion) fisica/],
+        ['lenguaje', /^(lenguaje|lengua y literatura|lengua castellana)/], ['ingles', /(^|: ?)ingles/], ['geometria', /^geometria/], ['matematica', /^(educacion )?matematicas?$/],
+        ['ciudadana', /^educacion ciudadana/], ['filosofia', /^filosofia$/], ['cpc', /^ciencias para la ciudadania/], ['naturales', /^(ciencias|(ciencias|cs\.?) naturales)$/],
+        ['historia', /^historia/], ['biologia', /^(eje )?biologia$/], ['fisica', /^(eje )?fisica$/], ['quimica', /^(eje )?quimica$/],
+        ['tecnologia', /^(educacion )?tecnolog/], ['musica', /^(musica|educacion musical)$/], ['artes', /^artes( visuales)?$/],
+        ['diferenciado', /^(lectura y escritura|taller de literatura|participacion y arg|probabilidad|limites|pensamiento comp.* y prog|biologia |ciencias de|artes visuales,|creacion|interpretacion|danza|teatro|diseno y arq|expresion corporal|promocion|economia|estetica|comprension hist|geografia,|mundo global|filosofia politica|seminario)/]
+    ];
+    const ORDEN_NOTAS = {
+        basica: ['lenguaje', 'ingles', 'matematica', 'geometria', 'naturales', 'historia', 'musica', 'tecnologia', 'artes', 'edfisica', 'orientacion', 'religion'],
+        media: ['lenguaje', 'ingles', 'matematica', 'geometria', 'historia', 'naturales', 'biologia', 'fisica', 'quimica', 'tecnologia', 'musica', 'artes', 'edfisica', 'orientacion', 'religion', 'recreativa'],
+        superior: ['lenguaje', 'matematica', 'ciudadana', 'filosofia', 'ingles', 'cpc', 'naturales', 'historia', 'biologia', 'fisica', 'quimica', 'artes', 'musica', 'edfisica', 'diferenciado', 'orientacion', 'religion']
+    };
+    const lugarAsignatura = (nombre, nivel) => {
+        const n = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.]*\d?\s*°?[\s.]*$/, '');
+        const clave = (CLAVES_ASIGNATURA.find(c => c[1].test(n)) || [])[0], v = String(nivel || '');
+        const orden = /^[34]\D*medio/i.test(v) ? ORDEN_NOTAS.superior : /^[1-6]\D*b[aá]sico/i.test(v) ? ORDEN_NOTAS.basica : ORDEN_NOTAS.media;
+        const i = orden.indexOf(clave); return i >= 0 ? i : 99;
+    };
+    /** En un curso se usa el orden de su nivel; en la lista de un docente, uno común para no separar una misma asignatura. */
+    const ordenAsignaturaLibro = (a, b, porCurso) => lugarAsignatura(a.asignaturaNombre, porCurso ? a.nivel : '') - lugarAsignatura(b.asignaturaNombre, porCurso ? b.nivel : '') || a.asignaturaNombre.localeCompare(b.asignaturaNombre);
     const mapaLibros = (dbData) => new Map((dbData.libros || []).map(r => [r.id, r]));
     const ordenCursoLibro = (a, b) => (a.esElectivo ? 1 : 0) - (b.esElectivo ? 1 : 0) || ordenNivel(a.nivel) - ordenNivel(b.nivel) || a.curso.localeCompare(b.curso);
     const cantidadDe = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -22842,7 +22865,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     /** Todo lo pendiente de un docente, en todas sus asignaturas y cursos. */
     const docLibrosDocente = (dbData, filas, anio) => {
         const M = mapaLibros(dbData), nombre = (filas[0] || {}).docenteNombre || '';
-        const orden = filas.slice().sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b));
+        const orden = filas.slice().sort((a, b) => ordenAsignaturaLibro(a, b) || ordenCursoLibro(a, b));
         const con = orden.filter(f => pendientesLibro(M.get(f.id)).length), total = con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0);
         const secciones = [];
         if (con.length) secciones.push({ titulo: 'Resumen de pendientes', filas: [...new Set(con.map(f => f.asignaturaNombre))].map(as => ({ k: as, tono: 'normal',
@@ -22879,7 +22902,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         return docLibroBase(dbData, { titulo: 'Reporte de revisión de libros', subtitulo: 'Docentes con pendientes', archivo: nombreArchivoLibro('general', anio),
             datos: [['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Docentes con pendientes', docentes.length], ['Pendientes', con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0)], ['Libros con pendientes', `${con.length} de ${filas.length}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
             secciones: docentes.length ? docentes.map(([uid, nombre]) => {
-                const suyas = con.filter(f => f.docenteId === uid).sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b));
+                const suyas = con.filter(f => f.docenteId === uid).sort((a, b) => ordenAsignaturaLibro(a, b) || ordenCursoLibro(a, b));
                 return { titulo: nombre, etiquetas: cantidadDe(suyas.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0), 'pendiente', 'pendientes'), filas: suyas.map(f => ({ k: `${f.asignaturaNombre} · ${f.curso}`, tono: 'aviso',
                     p: pendientesLibro(M.get(f.id)).map(i => ({ v: true, r: [{ t: i.nombre, b: true }, { t: itemLibro(M.get(f.id), i.id).obs ? ': ' + itemLibro(M.get(f.id), i.id).obs.replace(/\s+/g, ' ') : '' }] })) })) };
             }) : [{ titulo: 'Pendientes', filas: [{ k: 'Resultado', tono: 'logro', p: parrafosLibro('No hay pendientes registrados.') }] }] });
@@ -22991,7 +23014,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
             <div className="space-y-5 animate-fade-in"><h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
                 <p className="panel text-sm text-slate-600">No hay cursos asignados en {anio}. Revise el año de trabajo, arriba, o la carga académica.</p></div>
         );
-        const filasSel = sel ? sel.filas.slice().sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b) || a.docenteNombre.localeCompare(b.docenteNombre)) : [];
+        const filasSel = sel ? sel.filas.slice().sort((a, b) => ordenAsignaturaLibro(a, b, modo === 'curso') || ordenCursoLibro(a, b) || a.docenteNombre.localeCompare(b.docenteNombre)) : [];
         return (
             <div className="space-y-5 animate-fade-in">
                 <div className="libros__titulo">
@@ -23046,7 +23069,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     const totalPendientesLibro = (dbData, uid, anio) => { const M = mapaLibros(dbData); return librosDeDocente(dbData, uid, anio).reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0); };
     const LibrosDocente = ({ user, dbData, setNotification }) => {
         const anio = Number(window.ANIO_TRABAJO), M = mapaLibros(dbData);
-        const filas = librosDeDocente(dbData, user.uid, anio).sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b));
+        const filas = librosDeDocente(dbData, user.uid, anio).sort((a, b) => ordenAsignaturaLibro(a, b) || ordenCursoLibro(a, b));
         const con = filas.filter(f => estadoLibro(M.get(f.id)) === 'pendiente'), otros = filas.filter(f => !con.includes(f));
         const total = con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0);
         return (
