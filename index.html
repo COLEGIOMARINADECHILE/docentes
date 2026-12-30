@@ -2176,6 +2176,74 @@ button:disabled { cursor: not-allowed; }
 .claves-ia__resultado[data-ok="no"]{color:#991b1b}
 .claves-ia__campo{-webkit-text-security:disc;resize:vertical}
 
+/* ---------- Revisión de libros de clases ---------- */
+.libros__titulo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.libros__titulo > div { flex: 1 1 22rem; min-width: 0; }
+.libros__titulo h3 { font: 800 var(--text-xl)/1.25 var(--font-display); color: var(--color-ink); margin: 0; }
+.libros { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
+.libros__lista { position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; display: grid; gap: 2px; padding: 8px; background: var(--color-sheet); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.libros__lista button { display: grid; gap: 2px; text-align: left; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--color-ink); cursor: pointer; }
+.libros__lista button:hover { background: var(--color-paper-2); }
+.libros__lista button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.libros__lista button[aria-current="true"] { background: var(--a-100); }
+.libros__nombre { font: 700 var(--text-sm)/1.3 var(--font-body); }
+.libros__lista small { font-size: var(--text-xs); color: var(--n-600); }
+.libros__lista small b { color: var(--r-700); }
+.libros .libros__select { display: none; }
+.libros__detalle { display: grid; gap: 14px; min-width: 0; }
+.libro { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 14px; padding: 14px 16px; }
+.libro[data-estado="pendiente"] { border-color: var(--r-300); }
+.libro[data-estado="ok"] { border-color: var(--g-300, var(--color-ok)); }
+.libro__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.libro__cabeza > div { flex: 1 1 14rem; }
+.libro__cabeza h4 { font: 800 var(--text-base)/1.3 var(--font-body); color: var(--color-ink); margin: 0; }
+.libro__cabeza p { margin: 2px 0 0; font-size: var(--text-xs); color: var(--n-600); }
+.libro__sin-guardar { font-size: var(--text-xs); font-weight: 700; color: var(--w-900); }
+.libro__item { display: grid; grid-template-columns: 8.5rem auto minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-rule); }
+.libro__item--general { grid-template-columns: 8.5rem minmax(0, 1fr); }
+.libro__nombre { font: 700 var(--text-sm)/1.3 var(--font-body); color: var(--color-ink); }
+.libro__item textarea { width: 100%; min-height: 40px; field-sizing: content; resize: vertical; border: 1.5px solid var(--n-300); border-radius: 10px; padding: 8px 11px; background: var(--color-sheet); color: var(--color-ink); font: 500 var(--text-sm)/1.45 var(--font-body); }
+.libro__item textarea::placeholder { color: var(--n-500); }
+.libro__item textarea:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.libro__marcas { display: inline-flex; gap: 6px; }
+.libro__marcas button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 7px 12px; border-radius: 10px; border: 1.5px solid var(--n-300); background: var(--color-sheet); color: var(--color-ink-2); font: 700 var(--text-sm)/1.2 var(--font-body); cursor: pointer; }
+.libro__marcas button:hover { border-color: var(--color-accent); }
+.libro__marcas button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.libro__marcas button[data-valor="ok"][aria-pressed="true"] { background: var(--g-700); border-color: var(--g-700); color: #fff; }
+.libro__marcas button[data-valor="pendiente"][aria-pressed="true"] { background: var(--r-600); border-color: var(--r-600); color: #fff; }
+.libro__historial { font-size: var(--text-xs); color: var(--color-ink-2); padding-top: 8px; border-top: 1px solid var(--color-rule); }
+.libro__historial summary { cursor: pointer; font-weight: 700; }
+.libro__historial ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 4px; }
+.libros__guardar { position: sticky; bottom: 14px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--color-nav); color: #fff; box-shadow: var(--shadow-lift); }
+.libros__guardar > span { margin-right: auto; font: 700 var(--text-sm)/1.3 var(--font-body); }
+.libro__lectura { margin: 0; }
+.libro__lectura > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); }
+.libro__lectura dt { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--color-ink); }
+.libro__lectura dt svg { flex: none; color: var(--g-700); }
+.libro__lectura [data-estado="pendiente"] dt, .libro__lectura [data-estado="pendiente"] dt svg { color: var(--r-700); }
+.libro__lectura dd { margin: 0; color: var(--color-ink-2); white-space: pre-line; overflow-wrap: anywhere; }
+.libros__subtitulo { font: 800 var(--text-base)/1.3 var(--font-body); color: var(--color-ink); margin: 0 0 6px; }
+.libros__otros { list-style: none; margin: 0; padding: 0; }
+.libros__otros li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--n-600); }
+.libros__otros b { color: var(--color-ink); }
+.libros__otros small { display: block; }
+.libros__otros [data-estado] { flex: none; }
+.libros__otros [data-estado="ok"] { color: var(--g-700); font-weight: 700; }
+@media (max-width: 75rem) {
+  .libro__item { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .libro__item > textarea { grid-column: 1 / -1; }
+  .libro__item--general > textarea { grid-column: auto; }
+}
+@media (max-width: 60rem) {
+  .libros { grid-template-columns: minmax(0, 1fr); }
+  .libros__lista { display: none; }
+  .libros .libros__select { display: flex; }
+}
+@media (max-width: 40rem) {
+  .libro__item, .libro__lectura > div { grid-template-columns: minmax(0, 1fr); }
+  .libro__marcas button { flex: 1; justify-content: center; }
+  .libro__marcas { display: flex; }
+}
 </style>
 </head>
 <body>
@@ -2433,6 +2501,7 @@ button:disabled { cursor: not-allowed; }
         planificaciones: (x) => anioDeClave(x.cronogramaKey) || anioDeClave(x.key),
         evaluaciones: (x) => Number(x.anio || x.year) || anioDeFecha(x.fecha),
         materiales: (x) => Number(x.anio) || null,
+        libros: (x) => Number(x.anio) || null,
         calendarioEscolar: (x) => anioDeFecha(x.fecha)
     };
     let cacheAnio = { estado: null, anio: null, vista: null };
@@ -6128,9 +6197,10 @@ const crearPDFPlan = async (d) => {
         y += 5;
     });
     // Firmas
-    if (y + 20 > FONDO) nueva();
-    y += Math.min(24, FONDO - y - 9.5); doc.setDrawColor('#475569'); doc.setLineWidth(0.3);
-    [[X + 47, d.docente, 'Docente responsable'], [X + ANCHO - 47, d.visado, d.visado ? 'Visado por' : 'Pendiente de visación']].forEach(([cx, n, c]) => {
+    const firmas = d.firmas || [[d.docente, 'Docente responsable'], [d.visado, d.visado ? 'Visado por' : 'Pendiente de visación']];
+    if (firmas.length) { if (y + 20 > FONDO) nueva(); y += Math.min(24, FONDO - y - 9.5); }
+    doc.setDrawColor('#475569'); doc.setLineWidth(0.3);
+    firmas.map(([n, c], i) => [i ? X + ANCHO - 47 : X + 47, n, c]).forEach(([cx, n, c]) => {
         doc.line(cx - 34, y, cx + 34, y); letra(true, 9); if (n) doc.text(cambiar(n), cx, y + 4.5, { align: 'center' }); letra(false, 8, '#475569'); doc.text(c, cx, y + 8.7, { align: 'center' });
     });
     const total = doc.getNumberOfPages();
@@ -17424,6 +17494,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
             { titulo: 'Ver los OA que he cubierto', desc: 'Cobertura curricular del curso', icono: 'CheckCircle', color: 'azul', ir: { view: 'home', coordMode: 'personal', docTab: 'cobertura' }, claves: 'cobertura oa objetivos curriculo' },
             { titulo: 'Ver estadísticas de mis cursos', desc: 'Gráficos de resultados', icono: 'PieChart', color: 'verde', ir: { view: 'home', coordMode: 'personal', docTab: 'estadisticas' }, claves: 'estadisticas graficos' },
             { titulo: 'Ver la revisión de UTP', desc: 'Comentarios y estado de mis documentos', icono: 'ListChecks', color: 'naranjo', ir: { view: 'home', coordMode: 'personal', docTab: 'monitoreo' }, claves: 'revision utp comentarios aprobado' },
+            { titulo: 'Ver los pendientes de mis libros', desc: 'Notas, contenidos y cuadro resumen', icono: 'BookOpenCheck', color: 'naranjo', ir: { view: 'mislibros' }, claves: 'libro de clases libros pendientes notas contenidos cuadro resumen revision' },
             { titulo: 'Pedir fotocopias', desc: 'Solicitudes al centro de copiado', icono: 'Layers', color: 'naranjo', ir: { view: 'home', coordMode: 'personal', docTab: 'materiales' }, claves: 'fotocopias copias impresion materiales' },
             { titulo: 'Mi portafolio', desc: 'Evidencias de mi trabajo', icono: 'Briefcase', color: 'naranjo', ir: { view: 'home', coordMode: 'personal', docTab: 'portafolio' }, claves: 'portafolio evidencias' },
             { titulo: 'Calendario escolar', desc: 'Fechas importantes del colegio', icono: 'CalendarDays', color: 'uva', ir: { view: 'home', coordMode: 'personal', docTab: 'calendario' }, claves: 'calendario escolar feriados fechas' },
@@ -17433,6 +17504,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         gestion: [
             { titulo: 'Aprobar evaluaciones', desc: 'Revisar y aprobar lo que suben los docentes', icono: 'CheckSquare', color: 'naranjo', ir: { view: 'home', tab: 'gestion', gestionTab: 'aprobaciones' }, claves: 'aprobar evaluaciones revisar' },
             { titulo: 'Revisar el trabajo de un docente', desc: 'Planificaciones, cronogramas y avance', icono: 'ListChecks', color: 'turquesa', ir: { view: 'home', tab: 'monitoreo' }, claves: 'monitoreo revisar docente planificaciones seguimiento' },
+            { titulo: 'Revisar libros de clases', desc: 'Notas, contenidos y cuadro resumen por curso', icono: 'BookOpenCheck', color: 'turquesa', ir: { view: 'libros' }, claves: 'libro de clases libros revisar pendientes notas contenidos cuadro resumen reporte pdf' },
             { titulo: 'Asignar la carga académica', desc: 'Qué docente hace cada curso', icono: 'UserCheck', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'carga' }, claves: 'carga academica asignar cursos docentes' },
             { titulo: 'Pasar la carga al año siguiente', desc: 'Años de trabajo y traspaso', icono: 'CalendarRange', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'anios' }, claves: 'año siguiente traspaso años de trabajo' },
             { titulo: 'Crear usuarios, cursos o asignaturas', desc: 'Fichas del personal y estructura', icono: 'Users', color: 'azul', ir: { view: 'home', tab: 'gestion', gestionTab: 'crear' }, claves: 'usuarios cursos asignaturas crear claves' },
@@ -17456,8 +17528,9 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
         const esGestion = [ROLES.UTP, ROLES.DIRECTOR, ROLES.ADMIN].includes(user.role);
         const esCoord = user.role === ROLES.COORDINADOR;
         const tareas = [
-            ...(esGestion ? TAREAS_GUIA.gestion.filter(t => !['acceso', 'portada', 'respaldo'].includes(t.ir.view) || [ROLES.UTP, ROLES.DIRECTOR, ROLES.ADMIN].includes(user.role)) : []),
-            ...(!esGestion ? TAREAS_GUIA.docente : []),
+            ...(esCoord && puedeRevisarLibros(user) ? TAREAS_GUIA.gestion.filter(t => t.ir.view === 'libros') : []),
+            ...(esGestion ? TAREAS_GUIA.gestion.filter(t => t.ir.view !== 'libros' || puedeRevisarLibros(user)).filter(t => !['acceso', 'portada', 'respaldo'].includes(t.ir.view) || [ROLES.UTP, ROLES.DIRECTOR, ROLES.ADMIN].includes(user.role)) : []),
+            ...(!esGestion ? TAREAS_GUIA.docente.filter(t => t.ir.view !== 'mislibros' || esCoord || user.role === ROLES.DOCENTE) : []),
             ...(esCoord ? [{ titulo: 'Gestión del departamento', desc: 'Seguimiento de mi departamento', icono: 'BarChart2', color: 'turquesa', ir: { view: 'home', coordMode: 'gestion' }, claves: 'departamento gestion coordinacion' }] : [])
         ];
         const [q, setQ] = useState('');
@@ -18416,7 +18489,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 28 de diciembre de 2026 · 34</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de diciembre de 2026 · 35</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -22492,7 +22565,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     // ==========================================
     const COLECCIONES_BITACORA = {
         materiales: 'Materiales', planificaciones: 'Planificaciones', evaluaciones: 'Evaluaciones', resultados: 'Resultados',
-        cronogramas: 'Cronogramas', fichasDocentes: 'Fichas docentes', config: 'Configuración'
+        cronogramas: 'Cronogramas', fichasDocentes: 'Fichas docentes', libros: 'Revisión de libros', config: 'Configuración'
     };
     const ACCIONES_BITACORA = {
         crear: { texto: 'Creó o subió', icono: 'PlusCircle' },
@@ -22562,7 +22635,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     /** Compara el estado antes y después de guardar y devuelve las líneas de bitácora. */
     const entradasBitacora = (prev, next) => {
         const out = [];
-        const llaves = { materiales: 'id', planificaciones: 'key', evaluaciones: 'id', resultados: 'key', cronogramas: 'key', fichasDocentes: 'id' };
+        const llaves = { materiales: 'id', planificaciones: 'key', evaluaciones: 'id', resultados: 'key', cronogramas: 'key', fichasDocentes: 'id', libros: 'id' };
         Object.entries(llaves).forEach(([col, kf]) => {
             const a = prev[col] || [], b = next[col] || [];
             if (a === b || JSON.stringify(a) === JSON.stringify(b)) return;
@@ -22572,7 +22645,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 const k = String(item[kf]); if (!item[kf]) return;
                 const antes = mapaA.get(k);
                 if (antes && JSON.stringify(antes) === JSON.stringify(item)) return;
-                const ev = col === 'materiales' ? eventosMaterial(antes, item) : eventosGenericos(col, antes, item, next);
+                const ev = col === 'materiales' ? eventosMaterial(antes, item) : col === 'libros' ? eventosLibro(antes, item) : eventosGenericos(col, antes, item, next);
                 ev.forEach(e => out.push({ ...e, coleccion: col, clave: k, docenteId: item.docenteId || item.uid || item.docenteUid || '' }));
             });
             const borrados = a.filter(x => x[kf] && !idsB.has(String(x[kf])));
@@ -22717,6 +22790,294 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 ))}
                 {lista.length > limite && <button type="button" className="boton-suave bitacora__mas" onClick={() => setLimite(l => l + 300)}>Ver más ({lista.length - limite} restantes)</button>}
             </section>
+        );
+    };
+
+    // ==========================================
+    // REVISIÓN DE LIBROS DE CLASES
+    // El equipo (UTP, Dirección y coordinación de departamento) marca Notas, Contenidos y Cuadro resumen,
+    // curso a curso. El docente solo ve lo suyo. Un registro por docente, asignatura y curso (data_libros).
+    // ==========================================
+    const ITEMS_LIBRO = [
+        { id: 'notas', nombre: 'Notas' },
+        { id: 'contenidos', nombre: 'Contenidos' },
+        { id: 'cuadro', nombre: 'Cuadro resumen' }
+    ];
+    const puedeRevisarLibros = (u) => !!u && ([ROLES.UTP, ROLES.DIRECTOR].includes(u.role) || (u.role === ROLES.COORDINADOR && u.depto !== 'PIE'));
+    const itemLibro = (reg, id) => ((reg && reg.items) || {})[id] || {};
+    const pendientesLibro = (reg) => ITEMS_LIBRO.filter(i => itemLibro(reg, i.id).estado === 'pendiente');
+    const estadoLibro = (reg) => {
+        const e = ITEMS_LIBRO.map(i => itemLibro(reg, i.id).estado || '');
+        return e.includes('pendiente') ? 'pendiente' : e.every(x => x === 'ok') ? 'ok' : e.some(Boolean) ? 'parcial' : 'sin';
+    };
+    const TEXTO_ESTADO_LIBRO = { pendiente: 'Con pendientes', ok: 'Al día', parcial: 'Revisión incompleta', sin: 'Sin revisar' };
+    /** Libros de un docente: una fila por asignatura y curso de su carga del año. */
+    const librosDeDocente = (dbData, uid, anio) => {
+        const u = (dbData.users || []).find(x => x.uid === uid) || {}, vistos = new Set();
+        return agruparAsignaciones(dbData, uid, anio).map(a => {
+            const curso = textoCurso(a);
+            return { id: [anio, uid, a.asignaturaId, curso].join('|').replace(/\//g, '-'), anio, docenteId: uid, docenteNombre: u.name || 'Docente sin ficha', depto: u.depto || '',
+                asignaturaId: a.asignaturaId, asignaturaNombre: nombreAsignatura(dbData, a.asignaturaId), curso, nivel: a.nivel || '', letra: a.letra || '', esElectivo: !!a.esElectivo };
+        }).filter(f => !vistos.has(f.id) && vistos.add(f.id));
+    };
+    /** UTP y Dirección ven todos los libros; cada coordinación, los de su departamento (sin los propios). */
+    const librosParaRevisor = (dbData, u, anio) => [...new Set((dbData.asignaciones || []).map(a => a.docenteId).filter(Boolean))]
+        .flatMap(uid => librosDeDocente(dbData, uid, anio))
+        .filter(f => u.role !== ROLES.COORDINADOR || (f.docenteId !== u.uid && f.depto === u.depto));
+    const mapaLibros = (dbData) => new Map((dbData.libros || []).map(r => [r.id, r]));
+    const ordenCursoLibro = (a, b) => (a.esElectivo ? 1 : 0) - (b.esElectivo ? 1 : 0) || ordenNivel(a.nivel) - ordenNivel(b.nivel) || a.curso.localeCompare(b.curso);
+    const cantidadDe = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    const eventosLibro = (antes, r) => {
+        const libro = `el libro de ${r.asignaturaNombre} · ${r.curso} (${r.docenteNombre})`;
+        if (antes && antes.fecha === r.fecha) return [];
+        const p = pendientesLibro(r);
+        return [{ accion: 'revisar', descripcion: `Revisó ${libro}: ${p.length ? 'pendiente ' + p.map(i => i.nombre).join(', ') : TEXTO_ESTADO_LIBRO[estadoLibro(r)].toLowerCase()}` }];
+    };
+
+    // ---------- Reportes en PDF ----------
+    const parrafosLibro = (t, vineta) => String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => ({ v: !!vineta, r: [{ t: l }] }));
+    const revisadoLibro = (r) => r && r.fecha ? `${fechaHora(r.fecha)} · ${r.por || ''}` : 'Sin revisión registrada';
+    const nombreArchivoLibro = (...p) => ['Revision_libros', ...p].join('_').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '_').replace(/_+$/, '');
+    const docLibroBase = (dbData, d) => ({ logo: (dbData.config || {}).schoolLogo, pie: `Revisión de libros · ${d.subtitulo}`, firmas: [], ...d });
+    /** Todo lo pendiente de un docente, en todas sus asignaturas y cursos. */
+    const docLibrosDocente = (dbData, filas, anio) => {
+        const M = mapaLibros(dbData), nombre = (filas[0] || {}).docenteNombre || '';
+        const orden = filas.slice().sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b));
+        const con = orden.filter(f => pendientesLibro(M.get(f.id)).length), total = con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0);
+        const secciones = [];
+        if (con.length) secciones.push({ titulo: 'Resumen de pendientes', filas: [...new Set(con.map(f => f.asignaturaNombre))].map(as => ({ k: as, tono: 'normal',
+            p: con.filter(f => f.asignaturaNombre === as).map(f => ({ v: true, r: [{ t: f.curso + ': ', b: true }, { t: pendientesLibro(M.get(f.id)).map(i => i.nombre).join(', ') }] })) })) });
+        else secciones.push({ titulo: 'Pendientes', filas: [{ k: 'Resultado', tono: 'logro', p: parrafosLibro('No tiene pendientes registrados en el libro de clases.') }] });
+        orden.forEach(f => {
+            const r = M.get(f.id), p = pendientesLibro(r); if (!p.length && !(r && r.general)) return;
+            secciones.push({ titulo: `${f.asignaturaNombre} · ${f.curso}`, etiquetas: p.length ? cantidadDe(p.length, 'pendiente', 'pendientes') : 'Sin pendientes', filas: [
+                ...p.map(i => ({ k: i.nombre, tono: 'aviso', p: parrafosLibro(itemLibro(r, i.id).obs || 'Pendiente de completar.') })),
+                r.general && { k: 'Observación general', tono: 'normal', p: parrafosLibro(r.general) },
+                { k: 'Revisado', tono: 'normal', p: parrafosLibro(revisadoLibro(r)) }].filter(Boolean) });
+        });
+        return docLibroBase(dbData, { titulo: 'Pendientes del libro de clases', subtitulo: nombre, archivo: nombreArchivoLibro(nombre, anio),
+            datos: [['Docente', nombre], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Pendientes', total], ['Libros con pendientes', `${con.length} de ${filas.length}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
+            secciones, firmas: [[nombre, 'Docente'], ['', 'Equipo que revisa']] });
+    };
+    /** Lista de chequeo completa de un curso. */
+    const docLibrosCurso = (dbData, filas, anio, curso) => {
+        const M = mapaLibros(dbData);
+        return docLibroBase(dbData, { titulo: 'Revisión de libro de clases', subtitulo: curso, archivo: nombreArchivoLibro(curso, anio),
+            datos: [['Curso', curso], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Asignaturas', filas.length], ['Con pendientes', filas.filter(f => estadoLibro(M.get(f.id)) === 'pendiente').length], ['Sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
+            secciones: filas.map(f => {
+                const r = M.get(f.id);
+                return { titulo: `${f.asignaturaNombre} · ${f.docenteNombre}`, etiquetas: TEXTO_ESTADO_LIBRO[estadoLibro(r)], filas: [
+                    ...ITEMS_LIBRO.map(i => { const x = itemLibro(r, i.id); return { k: i.nombre, tono: x.estado === 'ok' ? 'logro' : x.estado ? 'aviso' : 'normal', p: [{ v: false, r: [{ t: x.estado === 'ok' ? 'Al día' : x.estado ? 'Pendiente' : 'Sin revisar', b: true }, ...(x.obs ? [{ t: ': ' + x.obs.replace(/\s+/g, ' ') }] : [])] }] }; }),
+                    r && r.general && { k: 'Observación general', tono: 'normal', p: parrafosLibro(r.general) },
+                    r && r.fecha && { k: 'Revisado', tono: 'normal', p: parrafosLibro(revisadoLibro(r)) }].filter(Boolean) };
+            }) });
+    };
+    /** Todos los docentes con pendientes. */
+    const docLibrosGeneral = (dbData, filas, anio) => {
+        const M = mapaLibros(dbData), con = filas.filter(f => pendientesLibro(M.get(f.id)).length);
+        const docentes = [...new Map(con.map(f => [f.docenteId, f.docenteNombre]))].sort((a, b) => a[1].localeCompare(b[1]));
+        return docLibroBase(dbData, { titulo: 'Reporte de revisión de libros', subtitulo: 'Docentes con pendientes', archivo: nombreArchivoLibro('general', anio),
+            datos: [['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Docentes con pendientes', docentes.length], ['Pendientes', con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0)], ['Libros con pendientes', `${con.length} de ${filas.length}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
+            secciones: docentes.length ? docentes.map(([uid, nombre]) => {
+                const suyas = con.filter(f => f.docenteId === uid).sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b));
+                return { titulo: nombre, etiquetas: cantidadDe(suyas.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0), 'pendiente', 'pendientes'), filas: suyas.map(f => ({ k: `${f.asignaturaNombre} · ${f.curso}`, tono: 'aviso',
+                    p: pendientesLibro(M.get(f.id)).map(i => ({ v: true, r: [{ t: i.nombre, b: true }, { t: itemLibro(M.get(f.id), i.id).obs ? ': ' + itemLibro(M.get(f.id), i.id).obs.replace(/\s+/g, ' ') : '' }] })) })) };
+            }) : [{ titulo: 'Pendientes', filas: [{ k: 'Resultado', tono: 'logro', p: parrafosLibro('No hay pendientes registrados.') }] }] });
+    };
+    const BotonPDFLibro = ({ armar, texto, setNotification, primario }) => {
+        const [haciendo, setHaciendo] = useState(false);
+        const bajar = async () => {
+            if (haciendo) return;
+            if (!primario && Object.keys(borradorLibros.d).length) { setNotification({ message: 'Guarde la revisión antes de descargar el PDF, para que incluya los últimos cambios.', type: 'error' }); return; }
+            setHaciendo(true);
+            try { const d = armar(); (await crearPDFPlan(d)).save(d.archivo + '.pdf'); }
+            catch (e) { console.error(e); setNotification({ message: 'No se pudo crear el PDF. Revise su conexión e intente otra vez.', type: 'error' }); }
+            finally { setHaciendo(false); }
+        };
+        return <button type="button" className={primario ? 'boton-primario' : 'boton-suave'} onClick={bajar} disabled={haciendo}><LucideIcon iconName="FileDown" size={16}/> {haciendo ? 'Creando PDF…' : texto}</button>;
+    };
+
+    // ---------- Vista del equipo ----------
+    // Lo marcado y no guardado se conserva al cambiar de curso o de sección (solo en esta ventana)
+    const borradorLibros = { uid: '', d: {} };
+    const conBorrador = (reg, b) => {
+        if (!b) return reg || {};
+        const items = {}; ITEMS_LIBRO.forEach(i => { items[i.id] = { estado: '', obs: '', ...itemLibro(reg, i.id), ...((b.items || {})[i.id] || {}) }; });
+        return { ...(reg || {}), items, general: b.general !== undefined ? b.general : ((reg || {}).general || '') };
+    };
+    const TarjetaLibro = ({ fila, titulo, detalle, reg, borrador, onItem, onGeneral, onTodo }) => {
+        const v = conBorrador(reg, borrador), historial = ((reg || {}).historial || []).slice().reverse();
+        return (
+            <article className="libro" data-estado={estadoLibro(v)}>
+                <header className="libro__cabeza">
+                    <div className="min-w-0">
+                        <h4>{titulo}</h4>
+                        <p>{detalle}{reg && reg.fecha ? ` · Revisado: ${fechaHora(reg.fecha)}, ${reg.por}` : ''}</p>
+                    </div>
+                    {borrador && <span className="libro__sin-guardar">Sin guardar</span>}
+                    <button type="button" className="boton-suave" onClick={() => onTodo(fila)}><LucideIcon iconName="CheckCheck" size={16}/> Todo al día</button>
+                </header>
+                {ITEMS_LIBRO.map(i => {
+                    const x = itemLibro(v, i.id);
+                    return (
+                        <div key={i.id} className="libro__item">
+                            <span className="libro__nombre">{i.nombre}</span>
+                            <div className="libro__marcas" role="group" aria-label={`${i.nombre}, ${titulo}`}>
+                                <button type="button" data-valor="ok" aria-pressed={x.estado === 'ok'} onClick={() => onItem(fila, i.id, x.estado === 'ok' ? { estado: '' } : { estado: 'ok', obs: '' })}><LucideIcon iconName="Check" size={15}/> Al día</button>
+                                <button type="button" data-valor="pendiente" aria-pressed={x.estado === 'pendiente'} onClick={() => onItem(fila, i.id, { estado: x.estado === 'pendiente' ? '' : 'pendiente' })}><LucideIcon iconName="CircleAlert" size={15}/> Pendiente</button>
+                            </div>
+                            <textarea rows={x.obs && x.obs.length > 70 ? 2 : 1} value={x.obs || ''} placeholder={x.estado === 'ok' ? 'Observación (opcional)' : '¿Qué falta?'} aria-label={`Observación de ${i.nombre}, ${titulo}`}
+                                onChange={e => onItem(fila, i.id, { obs: e.target.value, ...(!x.estado && e.target.value.trim() ? { estado: 'pendiente' } : {}) })}/>
+                        </div>
+                    );
+                })}
+                <label className="libro__item libro__item--general">
+                    <span className="libro__nombre">Observación general</span>
+                    <textarea rows={v.general && v.general.length > 90 ? 2 : 1} value={v.general || ''} placeholder="Opcional" onChange={e => onGeneral(fila, e.target.value)}/>
+                </label>
+                {historial.length > 1 && (
+                    <details className="libro__historial">
+                        <summary>Revisiones anteriores ({historial.length - 1})</summary>
+                        <ul>{historial.slice(1).map((h, n) => <li key={n}><b>{fechaHora(h.fecha)}</b>, {h.por}: {ITEMS_LIBRO.filter(i => itemLibro(h, i.id).estado === 'pendiente').map(i => i.nombre + (itemLibro(h, i.id).obs ? ` (${itemLibro(h, i.id).obs})` : '')).join('; ') || TEXTO_ESTADO_LIBRO[estadoLibro(h)].toLowerCase()}</li>)}</ul>
+                    </details>
+                )}
+            </article>
+        );
+    };
+    const RevisionLibros = ({ user, dbData, setDbData, setNotification }) => {
+        const anio = Number(window.ANIO_TRABAJO);
+        const [modo, setModo] = useState('curso');
+        const [cursoSel, setCursoSel] = useState('');
+        const [docenteSel, setDocenteSel] = useState('');
+        const [busca, setBusca] = useState('');
+        const [, repintar] = useState(0);
+        if (borradorLibros.uid !== user.uid) { borradorLibros.uid = user.uid; borradorLibros.d = {}; }
+        const B = borradorLibros.d, sinGuardar = Object.keys(B).length;
+        const filas = React.useMemo(() => librosParaRevisor(dbData, user, anio), [dbData.asignaciones, dbData.users, dbData.asignaturas, user.uid, anio]);
+        const M = mapaLibros(dbData);
+        useEffect(() => {
+            const avisar = (e) => { if (Object.keys(borradorLibros.d).length) { e.preventDefault(); e.returnValue = ''; } };
+            window.addEventListener('beforeunload', avisar); return () => window.removeEventListener('beforeunload', avisar);
+        }, []);
+        const agrupar = (clave, nombre) => { const g = new Map(); filas.forEach(f => { if (!g.has(f[clave])) g.set(f[clave], { id: f[clave], nombre: f[nombre], filas: [] }); g.get(f[clave]).filas.push(f); }); return [...g.values()]; };
+        const cursos = agrupar('curso', 'curso').sort((a, b) => ordenCursoLibro(a.filas[0], b.filas[0]));
+        const q = normalizarTexto(busca);
+        const docentes = agrupar('docenteId', 'docenteNombre').sort((a, b) => a.nombre.localeCompare(b.nombre)).filter(d => !q || normalizarTexto(d.nombre + ' ' + d.filas.map(f => f.asignaturaNombre).join(' ')).includes(q));
+        const lista = modo === 'curso' ? cursos : docentes;
+        const sel = lista.find(x => x.id === (modo === 'curso' ? cursoSel : docenteSel)) || lista[0];
+        const elegir = modo === 'curso' ? setCursoSel : setDocenteSel;
+        const resumen = (g) => ({ pend: g.filas.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0), rev: g.filas.filter(f => ['ok', 'pendiente'].includes(estadoLibro(M.get(f.id)))).length });
+        const tocar = (fila, cambio) => { const b = B[fila.id] || { fila, items: {} }; B[fila.id] = cambio({ ...b, items: { ...b.items } }); repintar(n => n + 1); };
+        const onItem = (fila, id, c) => tocar(fila, b => { b.items[id] = { ...(b.items[id] || {}), ...c }; return b; });
+        const onGeneral = (fila, t) => tocar(fila, b => ({ ...b, general: t }));
+        const onTodo = (fila) => tocar(fila, b => { ITEMS_LIBRO.forEach(i => { b.items[i.id] = { estado: 'ok', obs: '' }; }); return b; });
+        const guardar = () => {
+            const cambios = Object.values(borradorLibros.d), fecha = new Date().toISOString(); if (!cambios.length) return;
+            setDbData(prev => {
+                const mapa = new Map((prev.libros || []).map(r => [r.id, r]));
+                cambios.forEach(b => {
+                    const antes = mapa.get(b.fila.id), v = conBorrador(antes, b), items = {};
+                    ITEMS_LIBRO.forEach(i => { items[i.id] = { estado: v.items[i.id].estado, obs: v.items[i.id].obs.trim() }; });
+                    const general = v.general.trim(), marca = { fecha, por: user.name || '', items, general };
+                    mapa.set(b.fila.id, { ...(antes || {}), ...b.fila, ...marca, porUid: user.uid, historial: [...((antes || {}).historial || []), marca].slice(-15) });
+                });
+                return { ...prev, libros: [...mapa.values()] };
+            });
+            borradorLibros.d = {}; repintar(n => n + 1);
+            setNotification({ message: cambios.length === 1 ? 'Revisión guardada. El docente ya puede verla.' : `${cambios.length} revisiones guardadas. Los docentes ya pueden verlas.`, type: 'success' });
+        };
+        const descartar = () => { borradorLibros.d = {}; repintar(n => n + 1); };
+        if (!filas.length) return (
+            <div className="space-y-5 animate-fade-in"><h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
+                <p className="panel text-sm text-slate-600">No hay cursos asignados en {anio}. Revise el año de trabajo, arriba, o la carga académica.</p></div>
+        );
+        const filasSel = sel ? sel.filas.slice().sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b) || a.docenteNombre.localeCompare(b.docenteNombre)) : [];
+        return (
+            <div className="space-y-5 animate-fade-in">
+                <div className="libros__titulo">
+                    <div>
+                        <h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
+                        <p className="text-slate-600 mt-1">Marque notas, contenidos y cuadro resumen de cada asignatura. El docente verá lo pendiente al guardar.{user.role === ROLES.COORDINADOR ? ` Aparecen los docentes de ${user.depto || 'su departamento'}.` : ''}</p>
+                    </div>
+                    <BotonPDFLibro armar={() => docLibrosGeneral(dbData, filas, anio)} texto="Reporte general (PDF)" setNotification={setNotification}/>
+                </div>
+                <div className="bandeja__filtros">
+                    <button type="button" className="bandeja__filtro" aria-pressed={modo === 'curso'} onClick={() => setModo('curso')}>Por curso</button>
+                    <button type="button" className="bandeja__filtro" aria-pressed={modo === 'docente'} onClick={() => setModo('docente')}>Por docente</button>
+                    {modo === 'docente' && <input className="bandeja__buscar" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar docente o asignatura…" aria-label="Buscar docente o asignatura"/>}
+                </div>
+                <div className="libros">
+                    <nav className="libros__lista" aria-label={modo === 'curso' ? 'Cursos' : 'Docentes'}>
+                        {lista.map(g => { const r = resumen(g); return (
+                            <button key={g.id} type="button" aria-current={sel && sel.id === g.id ? 'true' : undefined} onClick={() => elegir(g.id)}>
+                                <span className="libros__nombre">{g.nombre}</span>
+                                <small>{r.pend ? <b>{cantidadDe(r.pend, 'pendiente', 'pendientes')}</b> : r.rev === g.filas.length ? 'Todo revisado' : `${r.rev} de ${g.filas.length} revisados`}</small>
+                            </button>
+                        ); })}
+                        {!lista.length && <p className="text-sm text-slate-600 p-3">No hay docentes con ese nombre.</p>}
+                    </nav>
+                    <label className="campo libros__select"><span>{modo === 'curso' ? 'Curso' : 'Docente'}</span>
+                        <select value={sel ? sel.id : ''} onChange={e => elegir(e.target.value)}>{lista.map(g => { const r = resumen(g); return <option key={g.id} value={g.id}>{g.nombre}{r.pend ? ` (${cantidadDe(r.pend, 'pendiente', 'pendientes')})` : ''}</option>; })}</select>
+                    </label>
+                    {sel && (
+                        <section className="libros__detalle" aria-label={sel.nombre}>
+                            <div className="libros__titulo">
+                                <h3>{sel.nombre}</h3>
+                                {modo === 'curso'
+                                    ? <BotonPDFLibro key="c" armar={() => docLibrosCurso(dbData, filasSel, anio, sel.nombre)} texto="PDF del curso" setNotification={setNotification}/>
+                                    : <BotonPDFLibro key="d" armar={() => docLibrosDocente(dbData, filasSel, anio)} texto="PDF de sus pendientes" setNotification={setNotification}/>}
+                            </div>
+                            {filasSel.map(f => <TarjetaLibro key={f.id} fila={f} titulo={modo === 'curso' ? f.asignaturaNombre : `${f.asignaturaNombre} · ${f.curso}`} detalle={modo === 'curso' ? f.docenteNombre : TEXTO_ESTADO_LIBRO[estadoLibro(M.get(f.id))]} reg={M.get(f.id)} borrador={B[f.id]} onItem={onItem} onGeneral={onGeneral} onTodo={onTodo}/>)}
+                        </section>
+                    )}
+                </div>
+                {sinGuardar > 0 && (
+                    <div className="libros__guardar" role="status">
+                        <span>{sinGuardar === 1 ? '1 libro sin guardar' : `${sinGuardar} libros sin guardar`}</span>
+                        <button type="button" className="boton-suave" onClick={descartar}>Descartar</button>
+                        <button type="button" className="boton-primario" onClick={guardar}><LucideIcon iconName="Save" size={16}/> Guardar revisión</button>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    // ---------- Vista del docente: solo lectura ----------
+    const totalPendientesLibro = (dbData, uid, anio) => { const M = mapaLibros(dbData); return librosDeDocente(dbData, uid, anio).reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0); };
+    const LibrosDocente = ({ user, dbData, setNotification }) => {
+        const anio = Number(window.ANIO_TRABAJO), M = mapaLibros(dbData);
+        const filas = librosDeDocente(dbData, user.uid, anio).sort((a, b) => a.asignaturaNombre.localeCompare(b.asignaturaNombre) || ordenCursoLibro(a, b));
+        const con = filas.filter(f => estadoLibro(M.get(f.id)) === 'pendiente'), otros = filas.filter(f => !con.includes(f));
+        const total = con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0);
+        return (
+            <div className="space-y-5 animate-fade-in">
+                <div className="libros__titulo">
+                    <div>
+                        <h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
+                        <p className="text-slate-600 mt-1">{total ? `Tiene ${cantidadDe(total, 'pendiente', 'pendientes')} en ${cantidadDe(con.length, 'libro', 'libros')}. Cuando los complete, avise a quien revisa para que los marque al día.` : filas.some(f => estadoLibro(M.get(f.id)) !== 'sin') ? 'No tiene pendientes en los libros revisados.' : 'Aún no hay revisiones de sus libros.'}</p>
+                    </div>
+                    {filas.length > 0 && <BotonPDFLibro primario armar={() => docLibrosDocente(dbData, filas, anio)} texto="Descargar mis pendientes (PDF)" setNotification={setNotification}/>}
+                </div>
+                {con.map(f => { const r = M.get(f.id); return (
+                    <article key={f.id} className="libro" data-estado="pendiente">
+                        <header className="libro__cabeza"><div className="min-w-0"><h4>{f.asignaturaNombre} · {f.curso}</h4><p>Revisado: {fechaHora(r.fecha)}, {r.por}</p></div></header>
+                        <dl className="libro__lectura">
+                            {pendientesLibro(r).map(i => <div key={i.id} data-estado="pendiente"><dt><LucideIcon iconName="CircleAlert" size={16}/> {i.nombre}</dt><dd>{itemLibro(r, i.id).obs || 'Pendiente de completar.'}</dd></div>)}
+                            {ITEMS_LIBRO.filter(i => itemLibro(r, i.id).estado === 'ok').map(i => <div key={i.id}><dt><LucideIcon iconName="Check" size={16}/> {i.nombre}</dt><dd>Al día{itemLibro(r, i.id).obs ? `. ${itemLibro(r, i.id).obs}` : ''}</dd></div>)}
+                            {r.general && <div><dt>Observación general</dt><dd>{r.general}</dd></div>}
+                        </dl>
+                    </article>
+                ); })}
+                {otros.length > 0 && (
+                    <section className="panel">
+                        <h3 className="libros__subtitulo">{con.length ? 'Otros libros' : 'Sus libros'}</h3>
+                        <ul className="libros__otros">{otros.map(f => { const r = M.get(f.id); return (
+                            <li key={f.id}><span><b>{f.asignaturaNombre} · {f.curso}</b>{r && r.general ? <small>{r.general}</small> : null}{r && ITEMS_LIBRO.filter(i => itemLibro(r, i.id).obs).map(i => <small key={i.id}>{i.nombre}: {itemLibro(r, i.id).obs}</small>)}</span><span data-estado={estadoLibro(r)}>{TEXTO_ESTADO_LIBRO[estadoLibro(r)]}</span></li>
+                        ); })}</ul>
+                    </section>
+                )}
+                {!filas.length && <p className="panel text-sm text-slate-600">No tiene cursos asignados en {anio}. Revise el año de trabajo, arriba.</p>}
+            </div>
         );
     };
 
@@ -23438,6 +23799,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                         setupListener('data_materiales', 'materiales'); // materiales de los docentes y su revisión
                         setupListener('data_bitacora', 'bitacora'); // quién hizo qué y cuándo
                         setupListener('data_banco', 'banco'); // banco de preguntas y material creado
+                        setupListener('data_libros', 'libros'); // revisión de libros de clases
 
                         // Ya no necesitamos esperar a que cargue todo de golpe
                         // La pantalla principal ya tiene los datos base
@@ -23470,7 +23832,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     delete coreData.cronogramas;
                     delete coreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
                     delete coreData.portada; // las fotos viven en su propia colección
-                    delete coreData.ingresos; delete coreData.dia; delete coreData.materiales; delete coreData.bitacora; delete coreData.banco;
+                    delete coreData.ingresos; delete coreData.dia; delete coreData.materiales; delete coreData.bitacora; delete coreData.banco; delete coreData.libros;
 
                     const oldCoreData = { ...prevState };
                     delete oldCoreData.planificaciones;
@@ -23478,7 +23840,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     delete oldCoreData.resultados;
                     delete oldCoreData.cronogramas;
                     delete oldCoreData.fichasDocentes; // <-- NUEVA LÍNEA AÑADIDA
-                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia; delete oldCoreData.materiales; delete oldCoreData.bitacora; delete oldCoreData.banco;
+                    delete oldCoreData.portada; delete oldCoreData.ingresos; delete oldCoreData.dia; delete oldCoreData.materiales; delete oldCoreData.bitacora; delete oldCoreData.banco; delete oldCoreData.libros;
 
                     // SOLUCIÓN CONCURRENCIA: SOLO GUARDAMOS MAIN SI HUBO CAMBIOS REALES
                     // Evita que 40 docentes sobreescriban la configuración del colegio al mismo tiempo
@@ -23546,6 +23908,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     saveItemsIfChanged(newState.fichasDocentes, prevState.fichasDocentes, 'data_fichas', 'id'); // <-- NUEVA LÍNEA AÑADIDA
                     saveItemsIfChanged(newState.materiales, prevState.materiales, 'data_materiales', 'id');
                     saveItemsIfChanged(newState.banco, prevState.banco, 'data_banco', 'id');
+                    saveItemsIfChanged(newState.libros, prevState.libros, 'data_libros', 'id');
 
                     // Bitácora: se anota lo que cambió y quién lo hizo
                     try {
@@ -23596,6 +23959,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
         const materialesPorRevisar = puedeRevisarMateriales(user) ? materialesParaRevisor(dbVista, user).filter(m => m.estado === 'pendiente' || porEnviarAImprimir(m)).length : 0;
         const materialesPorImprimir = user && user.role === ROLES.MULTICOPIADO ? (dbVista.materiales || []).filter(m => vigente(m) && m.impresion && m.impresion.estado === 'enviado').length : 0;
         const esEquipoPIE = !!user && (user.role === ROLES.PIE || (user.role === ROLES.COORDINADOR && user.depto === 'PIE'));
+        const pendientesDeLibro = tieneCursos ? totalPendientesLibro(dbVista, user.uid, Number(anioTrabajo)) : 0;
         const materialesPorAdaptar = esEquipoPIE ? materialesParaPIE(dbVista, user).filter(m => m.estado === 'esperaPie').length : 0;
 
         // Menú: un destino por función, sin entradas repetidas
@@ -23611,6 +23975,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 tieneCursos && { id: 'mismateriales', texto: 'Mis materiales', icono: 'FolderUp', ir: () => setView('mismateriales'), activo: view === 'mismateriales', contador: materialesConCambios, alerta: materialesConCambios > 0, tituloContador: 'materiales que requieren cambios o adaptación PIE' },
                 esEquipoPIE && { id: 'adaptaciones', texto: 'Materiales por adaptar', icono: 'HeartHandshake', ir: () => setView('adaptaciones'), activo: view === 'adaptaciones', contador: materialesPorAdaptar, alerta: materialesPorAdaptar > 0, tituloContador: 'materiales esperando adaptación PIE' },
                 puedeRevisarMateriales(user) && { id: 'revision', texto: 'Revisión de materiales', icono: 'Inbox', ir: () => setView('revision'), activo: view === 'revision', contador: materialesPorRevisar, alerta: materialesPorRevisar > 0, tituloContador: 'materiales por revisar o por enviar a imprimir' },
+                puedeRevisarLibros(user) && { id: 'libros', texto: 'Revisión de libros', icono: 'BookOpenCheck', ir: () => setView('libros'), activo: view === 'libros' },
+                tieneCursos && { id: 'mislibros', texto: user.role === ROLES.COORDINADOR ? 'Revisión de mis libros' : 'Revisión de libros', icono: user.role === ROLES.COORDINADOR ? 'BookMarked' : 'BookOpenCheck', ir: () => setView('mislibros'), activo: view === 'mislibros', contador: pendientesDeLibro, alerta: pendientesDeLibro > 0, tituloContador: 'pendientes en el libro de clases' },
                 puedeCrearMaterial(user) && { id: 'crear', texto: 'Crear material', icono: 'Sparkles', ir: () => setView('crear'), activo: view === 'crear' }
             ].filter(Boolean) },
             { grupo: 'Colegio', items: [
@@ -23768,11 +24134,16 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                                 : view === 'mismateriales' && tieneCursos ? <MisMateriales user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'revision' && puedeRevisarMateriales(user) ? <RevisionMateriales user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'crear' && puedeCrearMaterial(user) ? <CrearMaterial user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'libros' && puedeRevisarLibros(user) ? <RevisionLibros user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
+                                : view === 'mislibros' && tieneCursos ? <LibrosDocente user={user} dbData={dbVista} setNotification={setNotification} />
                                 : view === 'adaptaciones' && esEquipoPIE ? <MaterialesPIE user={user} dbData={dbVista} setDbData={setDbData} setNotification={setNotification} />
                                 : view === 'portada' && puedeRespaldar ? <PortadaPanel dbData={dbDataState} setNotification={setNotification} /> : view === 'acceso' && puedeRespaldar ? <AccesoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} /> : view === 'respaldo' && puedeRespaldar ? (
                                    <RespaldoPanel dbData={dbDataState} setDbData={setDbData} setNotification={setNotification} />
                                ) : (
                                    <>
+                                       {pendientesDeLibro > 0 && (user.role === ROLES.DOCENTE || coordMode === 'personal') && (
+                                           <div className="aviso-guia"><LucideIcon iconName="BookOpenCheck" size={18}/><span>Tiene {cantidadDe(pendientesDeLibro, 'pendiente', 'pendientes')} en el libro de clases.</span><button type="button" className="boton-suave ml-auto" onClick={() => setView('mislibros')}>Ver pendientes</button></div>
+                                       )}
                                        {user.role === ROLES.DOCENTE && <DocenteDashboard user={user} dbData={dbVista} setDbData={setDbData} />}
 
                                        {/* UTP y Dirección: un solo panel de gestión */}
@@ -23905,7 +24276,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                 return r;
             };
             const base = { ...dbData };
-            ['planificaciones', 'evaluaciones', 'resultados', 'cronogramas', 'fichasDocentes', 'portada', 'materiales', 'banco'].forEach(k => delete base[k]);
+            ['planificaciones', 'evaluaciones', 'resultados', 'cronogramas', 'fichasDocentes', 'portada', 'materiales', 'banco', 'libros'].forEach(k => delete base[k]);
             return {
                 formato: 'gestion-escolar-marina', version: 1, fecha: new Date().toISOString(), origen: 'plataforma',
                 colecciones: {
@@ -23918,6 +24289,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
                     data_portada: porClave(dbData.portada, 'id'),
                     data_materiales: porClave(dbData.materiales, 'id'),
                     data_banco: porClave(dbData.banco, 'id'),
+                    data_libros: porClave(dbData.libros, 'id'),
                     data_bitacora: porClave(dbData.bitacora, 'id')
                 }
             };
@@ -23931,7 +24303,8 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
             ['Resultados', (dbData.resultados || []).length],
             ['Portafolios docentes', (dbData.fichasDocentes || []).length],
             ['Solicitudes de copias', (dbData.config?.materialesUso || []).length],
-            ['Materiales de docentes', (dbData.materiales || []).length]
+            ['Materiales de docentes', (dbData.materiales || []).length],
+            ['Revisiones de libros', (dbData.libros || []).length]
         ];
 
         const descargar = (datos, nombre) => {
