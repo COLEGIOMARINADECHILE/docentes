@@ -2179,6 +2179,9 @@ button:disabled { cursor: not-allowed; }
 /* ---------- Revisión de libros de clases ---------- */
 .libros__titulo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
 .libros__titulo > div { flex: 1 1 22rem; min-width: 0; }
+.libros__titulo > .libros__acciones { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; }
+.libros__acciones label { cursor: pointer; }
+.libros__acciones label:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .libros__titulo h3 { font: 800 var(--text-xl)/1.25 var(--font-display); color: var(--color-ink); margin: 0; }
 .libros { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
 .libros__lista { position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; display: grid; gap: 2px; padding: 8px; background: var(--color-sheet); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -18489,7 +18492,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de diciembre de 2026 · 36</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de diciembre de 2026 · 39</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -22821,13 +22824,28 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         }).filter(f => !vistos.has(f.id) && vistos.add(f.id));
     };
     /** UTP y Dirección ven todos los libros; cada coordinación, los de su departamento (sin los propios). */
-    const librosParaRevisor = (dbData, u, anio) => [...new Set((dbData.asignaciones || []).map(a => a.docenteId).filter(Boolean))]
-        .flatMap(uid => librosDeDocente(dbData, uid, anio))
+    const librosParaRevisor = (dbData, u, anio) => conObligatorias(dbData, anio, [...new Set((dbData.asignaciones || []).map(a => a.docenteId).filter(Boolean))]
+        .flatMap(uid => librosDeDocente(dbData, uid, anio)))
         .filter(f => u.role !== ROLES.COORDINADOR || (f.docenteId !== u.uid && f.depto === u.depto));
+    // Orientación y Religión son obligatorias de 1° básico a 2° medio: si nadie las tiene asignadas en un curso,
+    // el libro aparece igual, con «Docente por asignar».
+    const OBLIGATORIAS_LIBRO = [['orientacion', 'Orientación'], ['religion', 'Religión']];
+    const SIN_DOCENTE = 'sin-docente';
+    const idObligatoria = (anio, clave, curso) => [anio, SIN_DOCENTE, clave, curso].join('|').replace(/\//g, '-');
+    const conObligatorias = (dbData, anio, filas) => {
+        const cursos = new Map();
+        filas.forEach(f => { if (f.esElectivo || !/^([1-8]\D*b[aá]sico|[12]\D*medio)/i.test(f.nivel)) return; if (!cursos.has(f.curso)) cursos.set(f.curso, { f, claves: new Set() }); cursos.get(f.curso).claves.add(claveAsignatura(f.asignaturaNombre)); });
+        const faltan = [];
+        cursos.forEach(({ f, claves }, curso) => OBLIGATORIAS_LIBRO.forEach(([clave, nombre]) => {
+            if (!claves.has(clave)) faltan.push({ id: idObligatoria(anio, clave, curso), anio, docenteId: SIN_DOCENTE, docenteNombre: 'Docente por asignar', depto: '', asignaturaId: clave, asignaturaNombre: nombre, curso, nivel: f.nivel, letra: f.letra, esElectivo: false });
+        }));
+        return [...filas, ...faltan];
+    };
     // Orden de las asignaturas: el mismo de los «Informes de Calificaciones» que se suben con las notas.
     // Lo que no aparece en esos informes (Taller STEM, Pensamiento Computacional, etc.) va al final, por nombre.
     const CLAVES_ASIGNATURA = [
-        ['religion', /^religion/], ['orientacion', /^orientacion/], ['recreativa', /^matematicas? recreativa/], ['edfisica', /^(ed\.?|educacion) fisica/],
+        ['religion', /religi[oó]n|religios|^(formacion )?(valorica|cristiana|catolica|evangelica)/], ['orientacion', /orientacion|(consejo|jefatura) de curso/], ['recreativa', /^matematicas? recreativa/],
+        ['edfisica', /\b(ed|edu|educ|educacion)\b\.? ?fisica|^(ef|efi|e\. ?f\.?|deportes?|actividad fisica)\b/],
         ['lenguaje', /^(lenguaje|lengua y literatura|lengua castellana)/], ['ingles', /(^|: ?)ingles/], ['geometria', /^geometria/], ['matematica', /^(educacion )?matematicas?$/],
         ['ciudadana', /^educacion ciudadana/], ['filosofia', /^filosofia$/], ['cpc', /^ciencias para la ciudadania/], ['naturales', /^(ciencias|(ciencias|cs\.?) naturales)$/],
         ['historia', /^historia/], ['biologia', /^(eje )?biologia$/], ['fisica', /^(eje )?fisica$/], ['quimica', /^(eje )?quimica$/],
@@ -22837,17 +22855,29 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     const ORDEN_NOTAS = {
         basica: ['lenguaje', 'ingles', 'matematica', 'geometria', 'naturales', 'historia', 'musica', 'tecnologia', 'artes', 'edfisica', 'orientacion', 'religion'],
         media: ['lenguaje', 'ingles', 'matematica', 'geometria', 'historia', 'naturales', 'biologia', 'fisica', 'quimica', 'tecnologia', 'musica', 'artes', 'edfisica', 'orientacion', 'religion', 'recreativa'],
-        superior: ['lenguaje', 'matematica', 'ciudadana', 'filosofia', 'ingles', 'cpc', 'naturales', 'historia', 'biologia', 'fisica', 'quimica', 'artes', 'musica', 'edfisica', 'diferenciado', 'orientacion', 'religion']
+        superior: ['lenguaje', 'matematica', 'ciudadana', 'filosofia', 'ingles', 'cpc', 'naturales', 'biologia', 'fisica', 'quimica', 'artes', 'musica', 'diferenciado', 'historia', 'orientacion', 'edfisica', 'religion']
+    };
+    const claveAsignatura = (nombre) => {
+        const n = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.]*\d?\s*°?[\s.]*$/, '');
+        return (CLAVES_ASIGNATURA.find(c => c[1].test(n)) || [])[0];
     };
     const lugarAsignatura = (nombre, nivel) => {
-        const n = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.]*\d?\s*°?[\s.]*$/, '');
-        const clave = (CLAVES_ASIGNATURA.find(c => c[1].test(n)) || [])[0], v = String(nivel || '');
+        const clave = claveAsignatura(nombre), v = String(nivel || '');
         const orden = /^[34]\D*medio/i.test(v) ? ORDEN_NOTAS.superior : /^[1-6]\D*b[aá]sico/i.test(v) ? ORDEN_NOTAS.basica : ORDEN_NOTAS.media;
         const i = orden.indexOf(clave); return i >= 0 ? i : 99;
     };
     /** En un curso se usa el orden de su nivel; en la lista de un docente, uno común para no separar una misma asignatura. */
     const ordenAsignaturaLibro = (a, b, porCurso) => lugarAsignatura(a.asignaturaNombre, porCurso ? a.nivel : '') - lugarAsignatura(b.asignaturaNombre, porCurso ? b.nivel : '') || a.asignaturaNombre.localeCompare(b.asignaturaNombre);
-    const mapaLibros = (dbData) => new Map((dbData.libros || []).map(r => [r.id, r]));
+    /** Revisiones por libro. Lo revisado «por asignar» pasa al docente cuando se le asigna la asignatura. */
+    const mapaLibros = (dbData) => {
+        const M = new Map((dbData.libros || []).map(r => [r.id, r]));
+        if ((dbData.libros || []).some(r => r.docenteId === SIN_DOCENTE)) (dbData.asignaciones || []).forEach(a => {
+            const clave = !a.esElectivo && claveAsignatura(nombreAsignatura(dbData, a.asignaturaId)); if (!clave) return;
+            const anio = a.year || 2025, r = M.get(idObligatoria(anio, clave, textoCurso(a))), id = [anio, a.docenteId, a.asignaturaId, textoCurso(a)].join('|').replace(/\//g, '-');
+            if (r && !M.has(id)) M.set(id, { ...r, id });
+        });
+        return M;
+    };
     const ordenCursoLibro = (a, b) => (a.esElectivo ? 1 : 0) - (b.esElectivo ? 1 : 0) || ordenNivel(a.nivel) - ordenNivel(b.nivel) || a.curso.localeCompare(b.curso);
     const cantidadDe = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
     const eventosLibro = (antes, r) => {
@@ -22907,13 +22937,72 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     p: pendientesLibro(M.get(f.id)).map(i => ({ v: true, r: [{ t: i.nombre, b: true }, { t: itemLibro(M.get(f.id), i.id).obs ? ': ' + itemLibro(M.get(f.id), i.id).obs.replace(/\s+/g, ' ') : '' }] })) })) };
             }) : [{ titulo: 'Pendientes', filas: [{ k: 'Resultado', tono: 'logro', p: parrafosLibro('No hay pendientes registrados.') }] }] });
     };
+    // ---------- PDF editable: se completa fuera de la página y después se carga ----------
+    const codigoLibro = (id) => btoa(unescape(encodeURIComponent(id))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const idDeCodigo = (c) => { try { return decodeURIComponent(escape(atob(c.replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return ''; } };
+    const crearPDFLibroEditable = async (dbData, filas, anio, curso) => {
+        await cargarJsPDF();
+        const J = window.jspdf, doc = new J.jsPDF({ unit: 'mm', format: 'letter', compress: false }), M = mapaLibros(dbData); // comprimido, los campos dejan de ser editables
+        const X = 14, ANCHO = 187.9, FONDO = 263, ALTO = 9.4; let y = 15;
+        const letra = (b, t, c) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(t); doc.setTextColor(c || '#1e293b'); };
+        const corta = (t, w) => { let r = String(t || ''); if (doc.getTextWidth(r) <= w) return r; while (r && doc.getTextWidth(r + '…') > w) r = r.slice(0, -1); return r + '…'; };
+        const campo = (nombre, x, yy, w, h, valor, varias, ayuda) => {
+            doc.setDrawColor('#94A3B8'); doc.setLineWidth(0.25); doc.setFillColor('#F8FAFC'); doc.rect(x, yy, w, h, 'FD');
+            const c = new J.AcroFormTextField(); c.fieldName = nombre; c.Rect = [x + 0.4, yy + 0.4, w - 0.8, h - 0.8]; c.fontSize = 8; c.multiline = !!varias; c.TU = ayuda; if (valor) c.value = valor;
+            try { Object.defineProperty(c, 'DA', { enumerable: true, configurable: true, get: () => '(/F1 8 Tf 0 g)' }); } catch (e) { /* queda el tamaño automático */ }
+            doc.addField(c);
+        };
+        const casilla = (nombre, x, yy, texto, marcada) => {
+            doc.setDrawColor('#475569'); doc.setLineWidth(0.35); doc.setFillColor('#ffffff'); doc.rect(x, yy, 4.6, 4.6, 'FD');
+            const c = new J.AcroFormCheckBox(); c.fieldName = nombre; c.Rect = [x + 0.3, yy + 0.3, 4, 4]; c.value = marcada ? 'On' : 'Off'; c.appearanceState = marcada ? 'On' : 'Off'; doc.addField(c);
+            letra(false, 9); doc.text(texto, x + 6, yy + 3.6);
+        };
+        const lg = await logoParaPDF((dbData.config || {}).schoolLogo); let xt = X;
+        if (lg) { const k = Math.min(18 / lg.w, 18 / lg.h); doc.addImage(lg.url, 'PNG', X, y - 2, lg.w * k, lg.h * k, undefined, 'FAST'); xt = X + lg.w * k + 5; }
+        letra(true, 8.5, '#64748b'); doc.text('COLEGIO MARINA DE CHILE', xt, y + 1.5); letra(true, 16, '#16255A'); doc.text('Revisión de libro de clases', xt, y + 8.5); letra(true, 10.5, '#475569'); doc.text(`${curso} · ${anio}`, xt, y + 14);
+        doc.setFillColor('#16255A'); doc.rect(X, y + 19, ANCHO, 0.8, 'F'); y += 24;
+        letra(false, 8, '#64748b'); doc.text('Revisado por', X, y + 1); doc.text('Fecha', X + 130, y + 1);
+        campo('revisor', X, y + 2.5, 125, 7.5, '', false, 'Revisado por'); campo('fecha', X + 130, y + 2.5, 57.9, 7.5, '', false, 'Fecha de la revisión');
+        letra(false, 8.5, '#475569'); doc.text('Marque una casilla en cada punto y escriba qué falta. Al terminar, guarde el archivo con sus cambios.', X, y + 15); y += 19;
+        filas.forEach(f => {
+            const r = M.get(f.id), cod = codigoLibro(f.id), alto = 7 + ALTO * 4;
+            if (y + alto > FONDO) { doc.addPage(); y = 15; }
+            doc.setFillColor('#16255A'); doc.rect(X, y, ANCHO, 7, 'F'); letra(true, 10.5, '#ffffff'); doc.text(corta(f.asignaturaNombre.trim(), 88), X + 3, y + 4.8); letra(false, 9, '#ffffff'); if (f.docenteId === SIN_DOCENTE) { doc.text('Docente:', X + 96, y + 4.8, { align: 'right' }); campo(`${cod}__docente`, X + 98, y + 0.8, ANCHO - 99.2, 5.4, '', false, `Docente de ${f.asignaturaNombre}`); } else doc.text(corta(f.docenteNombre, 88), X + ANCHO - 3, y + 4.8, { align: 'right' }); y += 7;
+            [...ITEMS_LIBRO, { id: 'general', nombre: 'Observación general' }].forEach(i => {
+                const x = itemLibro(r, i.id), gen = i.id === 'general', xo = gen ? X + 36 : X + 83;
+                doc.setDrawColor('#CBD5E1'); doc.setLineWidth(0.25); doc.rect(X, y, ANCHO, ALTO); letra(true, 8.8, '#16255A'); doc.text(i.nombre, X + 3, y + 5.8);
+                if (!gen) { casilla(`${cod}__${i.id}__ok`, X + 36, y + 2.4, 'Al día', x.estado === 'ok'); casilla(`${cod}__${i.id}__pend`, X + 56, y + 2.4, 'Pendiente', x.estado === 'pendiente'); }
+                campo(`${cod}__${i.id}__obs`, xo, y + 0.9, X + ANCHO - xo - 1.2, ALTO - 1.8, gen ? (r || {}).general : x.obs, true, `${i.nombre}, ${f.asignaturaNombre.trim()}`);
+                y += ALTO;
+            });
+            y += 4;
+        });
+        const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); letra(false, 8, '#64748b'); doc.text(`Revisión de libros · ${curso}`, X, 270); doc.text(`Página ${i} de ${n}`, X + ANCHO, 270, { align: 'right' }); }
+        return doc;
+    };
+    /** Lee un PDF editable completado: { idLibro: { items: { notas: { estado, obs } }, general } } (solo lo que se llenó). */
+    const leerPDFLibro = async (archivo) => {
+        if (!window.pdfjsLib) await cargarScriptUnaVez('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+        const L = window.pdfjsLib || window['pdfjs-dist/build/pdf']; L.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await L.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) }).promise, R = {}; let campos = 0;
+        for (let p = 1; p <= pdf.numPages; p++) (await (await pdf.getPage(p)).getAnnotations()).forEach(a => {
+            const m = /^([\w-]+)__(notas|contenidos|cuadro|general)__(ok|pend|obs)$/.exec(a.fieldName || ''); if (!m) return; campos++;
+            const id = idDeCodigo(m[1]), texto = m[3] === 'obs' ? String(a.fieldValue || '').replace(/\r\n?/g, '\n').trim() : '', marcada = m[3] !== 'obs' && !!a.fieldValue && a.fieldValue !== 'Off';
+            if (!id || (!texto && !marcada)) return;
+            const x = R[id] = R[id] || { items: {} };
+            if (m[2] === 'general') { x.general = texto; return; }
+            const it = x.items[m[2]] = x.items[m[2]] || {}; if (texto) it.obs = texto; if (m[3] === 'pend') it.estado = 'pendiente'; else if (m[3] === 'ok' && !it.estado) it.estado = 'ok';
+        });
+        Object.values(R).forEach(x => Object.values(x.items).forEach(it => { if (!it.estado) it.estado = 'pendiente'; if (it.obs === undefined) it.obs = ''; }));
+        return { campos, libros: R };
+    };
     const BotonPDFLibro = ({ armar, texto, setNotification, primario }) => {
         const [haciendo, setHaciendo] = useState(false);
         const bajar = async () => {
             if (haciendo) return;
             if (!primario && Object.keys(borradorLibros.d).length) { setNotification({ message: 'Guarde la revisión antes de descargar el PDF, para que incluya los últimos cambios.', type: 'error' }); return; }
             setHaciendo(true);
-            try { const d = armar(); (await crearPDFPlan(d)).save(d.archivo + '.pdf'); }
+            try { const d = armar(); (d.crear ? await d.crear() : await crearPDFPlan(d)).save(d.archivo + '.pdf'); }
             catch (e) { console.error(e); setNotification({ message: 'No se pudo crear el PDF. Revise su conexión e intente otra vez.', type: 'error' }); }
             finally { setHaciendo(false); }
         };
@@ -22997,9 +23086,9 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const guardar = () => {
             const cambios = Object.values(borradorLibros.d), fecha = new Date().toISOString(); if (!cambios.length) return;
             setDbData(prev => {
-                const mapa = new Map((prev.libros || []).map(r => [r.id, r]));
+                const mapa = new Map((prev.libros || []).map(r => [r.id, r])), previos = mapaLibros(prev);
                 cambios.forEach(b => {
-                    const antes = mapa.get(b.fila.id), v = conBorrador(antes, b), items = {};
+                    const antes = previos.get(b.fila.id), v = conBorrador(antes, b), items = {};
                     ITEMS_LIBRO.forEach(i => { items[i.id] = { estado: v.items[i.id].estado, obs: v.items[i.id].obs.trim() }; });
                     const general = v.general.trim(), marca = { fecha, por: user.name || '', items, general };
                     mapa.set(b.fila.id, { ...(antes || {}), ...b.fila, ...marca, porUid: user.uid, historial: [...((antes || {}).historial || []), marca].slice(-15) });
@@ -23007,9 +23096,31 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 return { ...prev, libros: [...mapa.values()] };
             });
             borradorLibros.d = {}; repintar(n => n + 1);
-            setNotification({ message: cambios.length === 1 ? 'Revisión guardada. El docente ya puede verla.' : `${cambios.length} revisiones guardadas. Los docentes ya pueden verlas.`, type: 'success' });
+            const sinDocente = cambios.filter(b => b.fila.docenteId === SIN_DOCENTE).length;
+            setNotification({ message: sinDocente ? `${cantidadDe(cambios.length, 'revisión guardada', 'revisiones guardadas')}. En ${cantidadDe(sinDocente, 'libro', 'libros')} falta asignar docente: la revisión se verá en su cuenta cuando se le asigne.` : cambios.length === 1 ? 'Revisión guardada. El docente ya puede verla.' : `${cambios.length} revisiones guardadas. Los docentes ya pueden verlas.`, type: 'success' });
         };
         const descartar = () => { borradorLibros.d = {}; repintar(n => n + 1); };
+        const [leyendo, setLeyendo] = useState(false);
+        const cargarPDF = async (e) => {
+            const archivos = [...e.target.files]; e.target.value = ''; if (!archivos.length) return;
+            setLeyendo(true); let libros = 0, curso = ''; const ajenos = [], malos = [];
+            for (const a of archivos) {
+                try {
+                    const r = await leerPDFLibro(a); if (!r.campos) { malos.push(a.name); continue; }
+                    Object.entries(r.libros).forEach(([idPDF, x]) => {
+                        const [, doc, clave, cur] = idPDF.split('|');
+                        const fila = filas.find(f => f.id === idPDF) || (doc === SIN_DOCENTE && filas.find(f => f.curso === cur && claveAsignatura(f.asignaturaNombre) === clave)), id = fila ? fila.id : idPDF; if (!fila) { ajenos.push(id.split('|').pop()); return; }
+                        const act = conBorrador(M.get(id), B[id]);
+                        const igual = Object.entries(x.items).every(([k, it]) => (itemLibro(act, k).estado || '') === it.estado && (itemLibro(act, k).obs || '').trim() === it.obs) && (x.general === undefined || x.general === (act.general || '').trim());
+                        if (igual) return;
+                        const b = B[id] || { fila, items: {} }; B[id] = { ...b, items: { ...b.items, ...x.items }, ...(x.general !== undefined ? { general: x.general } : {}) }; libros++; curso = curso || fila.curso;
+                    });
+                } catch (err) { console.error(err); malos.push(a.name); }
+            }
+            setLeyendo(false); if (curso) { setModo('curso'); setCursoSel(curso); } repintar(n => n + 1);
+            const partes = [libros ? `${cantidadDe(libros, 'libro cargado', 'libros cargados')} desde el PDF. Revise y presione «Guardar revisión».` : !malos.length && !ajenos.length ? 'El PDF no trae cambios respecto de lo ya guardado.' : '', malos.length ? `No es un PDF editable de revisión o no se pudo leer: ${malos.join(', ')}.` : '', ajenos.length ? `${cantidadDe(ajenos.length, 'libro no está', 'libros no están')} en la carga académica que usted revisa en ${anio} (${[...new Set(ajenos)].join(', ')}).` : ''].filter(Boolean);
+            setNotification({ message: partes.join(' '), type: libros && !malos.length && !ajenos.length ? 'success' : 'error' });
+        };
         if (!filas.length) return (
             <div className="space-y-5 animate-fade-in"><h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
                 <p className="panel text-sm text-slate-600">No hay cursos asignados en {anio}. Revise el año de trabajo, arriba, o la carga académica.</p></div>
@@ -23022,7 +23133,10 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                         <h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
                         <p className="text-slate-600 mt-1">Marque notas, contenidos y cuadro resumen de cada asignatura. El docente verá lo pendiente al guardar.{user.role === ROLES.COORDINADOR ? ` Aparecen los docentes de ${user.depto || 'su departamento'}.` : ''}</p>
                     </div>
-                    <BotonPDFLibro armar={() => docLibrosGeneral(dbData, filas, anio)} texto="Reporte general (PDF)" setNotification={setNotification}/>
+                    <div className="libros__acciones">
+                        <label className="boton-suave" aria-disabled={leyendo}><LucideIcon iconName="Upload" size={16}/> {leyendo ? 'Leyendo PDF…' : 'Cargar PDF completado'}<input type="file" accept="application/pdf,.pdf" multiple className="sr-only" disabled={leyendo} onChange={cargarPDF}/></label>
+                        <BotonPDFLibro armar={() => docLibrosGeneral(dbData, filas, anio)} texto="Reporte general (PDF)" setNotification={setNotification}/>
+                    </div>
                 </div>
                 <div className="bandeja__filtros">
                     <button type="button" className="bandeja__filtro" aria-pressed={modo === 'curso'} onClick={() => setModo('curso')}>Por curso</button>
@@ -23047,7 +23161,10 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                             <div className="libros__titulo">
                                 <h3>{sel.nombre}</h3>
                                 {modo === 'curso'
-                                    ? <BotonPDFLibro key="c" armar={() => docLibrosCurso(dbData, filasSel, anio, sel.nombre)} texto="PDF del curso" setNotification={setNotification}/>
+                                    ? <div className="libros__acciones" key="c">
+                                        <BotonPDFLibro armar={() => ({ archivo: nombreArchivoLibro('editable', sel.nombre, anio), crear: () => crearPDFLibroEditable(dbData, filasSel, anio, sel.nombre) })} texto="PDF editable" setNotification={setNotification}/>
+                                        <BotonPDFLibro armar={() => docLibrosCurso(dbData, filasSel, anio, sel.nombre)} texto="PDF del curso" setNotification={setNotification}/>
+                                    </div>
                                     : <BotonPDFLibro key="d" armar={() => docLibrosDocente(dbData, filasSel, anio)} texto="PDF de sus pendientes" setNotification={setNotification}/>}
                             </div>
                             {filasSel.map(f => <TarjetaLibro key={f.id} fila={f} titulo={modo === 'curso' ? f.asignaturaNombre : `${f.asignaturaNombre} · ${f.curso}`} detalle={modo === 'curso' ? f.docenteNombre : TEXTO_ESTADO_LIBRO[estadoLibro(M.get(f.id))]} reg={M.get(f.id)} borrador={B[f.id]} onItem={onItem} onGeneral={onGeneral} onTodo={onTodo}/>)}
