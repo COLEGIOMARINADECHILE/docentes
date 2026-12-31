@@ -2214,6 +2214,20 @@ button:disabled { cursor: not-allowed; }
 .libro__marcas button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .libro__marcas button[data-valor="ok"][aria-pressed="true"] { background: var(--g-700); border-color: var(--g-700); color: #fff; }
 .libro__marcas button[data-valor="pendiente"][aria-pressed="true"] { background: var(--r-600); border-color: var(--r-600); color: #fff; }
+.libro__item--general { grid-template-columns: 8.5rem minmax(0, 1fr) auto; }
+.libro__sugerencias { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.libro__sugerencias .chip { min-height: 30px; padding: 6px 11px; }
+.libro__sugerencias .chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.libro__sugerencias .chip[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.libro__meses { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 700; color: var(--color-ink-2); }
+.libro__otras { margin: 6px 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--w-100); font-size: var(--text-sm); color: var(--color-ink); }
+.libro__otras ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.libro__otras li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 4px 0; }
+.libro__otras li > span { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.libros__revisiones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.libros__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 14px; align-items: start; }
+.libros__form .libros__acciones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.libros__form [role="alert"] { color: var(--r-700); }
 .libro__historial { font-size: var(--text-xs); color: var(--color-ink-2); padding-top: 8px; border-top: 1px solid var(--color-rule); }
 .libro__historial summary { cursor: pointer; font-weight: 700; }
 .libro__historial ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 4px; }
@@ -2235,6 +2249,8 @@ button:disabled { cursor: not-allowed; }
 @media (max-width: 75rem) {
   .libro__item { grid-template-columns: 8.5rem minmax(0, 1fr); }
   .libro__item > textarea { grid-column: 1 / -1; }
+  .libro__sugerencias { grid-column: 1 / -1; }
+  .libro__item--general > .boton-suave { justify-self: end; grid-column: 1 / -1; }
   .libro__item--general > textarea { grid-column: auto; }
 }
 @media (max-width: 60rem) {
@@ -18492,7 +18508,7 @@ const GestionFoliosModule = ({ user, dbData, setDbData }) => {
                         </button>
                         <p className="portada__nota text-sm text-teal-200 mt-2">Para estudiantes y apoderados, sin clave.</p>
                     </div>
-                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 30 de diciembre de 2026 · 39</div>
+                    <div className="text-xs text-teal-200">© 2026 Colegio Marina de Chile · versión 31 de diciembre de 2026 · 40</div>
                 </PortadaAnimada>
 
                 {/* Columna de ingreso */}
@@ -22870,18 +22886,70 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     const ordenAsignaturaLibro = (a, b, porCurso) => lugarAsignatura(a.asignaturaNombre, porCurso ? a.nivel : '') - lugarAsignatura(b.asignaturaNombre, porCurso ? b.nivel : '') || a.asignaturaNombre.localeCompare(b.asignaturaNombre);
     /** Revisiones por libro. Lo revisado «por asignar» pasa al docente cuando se le asigna la asignatura. */
     const mapaLibros = (dbData) => {
-        const M = new Map((dbData.libros || []).map(r => [r.id, r]));
-        if ((dbData.libros || []).some(r => r.docenteId === SIN_DOCENTE)) (dbData.asignaciones || []).forEach(a => {
+        const regs = registrosLibro(dbData), M = new Map(regs.map(r => [r.id, r])), sin = regs.filter(r => r.docenteId === SIN_DOCENTE);
+        if (sin.length) (dbData.asignaciones || []).forEach(a => {
             const clave = !a.esElectivo && claveAsignatura(nombreAsignatura(dbData, a.asignaturaId)); if (!clave) return;
-            const anio = a.year || 2025, r = M.get(idObligatoria(anio, clave, textoCurso(a))), id = [anio, a.docenteId, a.asignaturaId, textoCurso(a)].join('|').replace(/\//g, '-');
-            if (r && !M.has(id)) M.set(id, { ...r, id });
+            const anio = a.year || 2025, base = idObligatoria(anio, clave, textoCurso(a)), id = [anio, a.docenteId, a.asignaturaId, textoCurso(a)].join('|').replace(/\//g, '-');
+            sin.forEach(r => {
+                if (r.id !== base && !r.id.startsWith(base + '|')) return;
+                const nuevo = id + r.id.slice(base.length); if (!M.has(nuevo)) M.set(nuevo, { ...r, id: nuevo });
+            });
         });
         return M;
+    };
+    // ---------- Varias revisiones en el año (mensual, semestral u otra) ----------
+    // Cada revisión es un registro de data_libros con tipoRegistro 'revision'. Lo revisado antes de existir varias
+    // pertenece a la primera ('base') y conserva su id; en las demás, el id del libro termina en |idRevision.
+    const REV_BASE = 'base';
+    const MESES_LIBRO = ['marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const SEMESTRES_LIBRO = { 1: ['1° semestre', MESES_LIBRO.slice(0, 5)], 2: ['2° semestre', MESES_LIBRO.slice(5)] };
+    const esRevisionLibro = (r) => !!r && r.tipoRegistro === 'revision';
+    const registrosLibro = (dbData) => (dbData.libros || []).filter(r => !esRevisionLibro(r));
+    const usosRevision = (dbData, anio, revId) => registrosLibro(dbData).filter(r => Number(r.anio) === Number(anio) && (r.revision || REV_BASE) === revId).length;
+    const revisionesLibro = (dbData, anio) => {
+        const g = (dbData.libros || []).filter(r => esRevisionLibro(r) && Number(r.anio) === Number(anio));
+        const base = { revId: REV_BASE, nombre: 'Primera revisión', tipo: 'otra', meses: [], ...(g.find(r => r.revId === REV_BASE) || {}) };
+        const todas = [base, ...g.filter(r => r.revId !== REV_BASE).sort((a, b) => String(a.creado).localeCompare(String(b.creado)))];
+        const activas = todas.filter(r => !r.eliminada || usosRevision(dbData, anio, r.revId)); // con libros revisados nunca se oculta
+        return activas.length ? activas : [base];
+    };
+    const filaEnRevision = (f, rev, varias) => {
+        const idBase = f.idBase || f.id, esBase = rev.revId === REV_BASE;
+        return { ...f, idBase, id: esBase ? idBase : `${idBase}|${rev.revId}`, revision: rev.revId, revisionNombre: varias || !esBase || rev.creado ? rev.nombre : '' };
+    };
+    /** Una fila por libro y revisión registrada; si el libro no tiene ninguna, queda una sola fila sin revisar. */
+    const conRevisiones = (dbData, filas, anio) => {
+        const R = revisionesLibro(dbData, anio), M = mapaLibros(dbData);
+        return filas.flatMap(f => { const t = R.map(r => filaEnRevision(f, r, R.length > 1)).filter(x => M.has(x.id)); return t.length ? t : [{ ...f, id: f.idBase || f.id, revisionNombre: '' }]; });
+    };
+    const notaRevision = (f) => f.revisionNombre ? ` · ${f.revisionNombre}` : '';
+    const contarLibros = (filas) => new Set(filas.map(f => f.idBase || f.id)).size;
+    // ---------- Sugerencias de observaciones ----------
+    const SUGERENCIAS_LIBRO = {
+        notas: ['Faltan notas por registrar.', 'Faltan notas de algunos estudiantes.', 'Falta el promedio.'],
+        contenidos: ['Faltan algunos contenidos.', 'Faltan objetivos de aprendizaje.', 'Falta detallar las actividades.'],
+        cuadro: ['Falta el resumen de notas.', 'Falta el resumen de horas.']
+    };
+    const sugerenciasGenerales = (reg) => {
+        const e = estadoLibro(reg);
+        return [...(e === 'pendiente' ? ['Completar lo pendiente antes de la próxima revisión.', 'Avisar cuando esté completo, para revisarlo otra vez.'] : []),
+            ...(e === 'ok' ? ['Libro completo y al día.', 'Buen registro; se sugiere mantener el orden.'] : []),
+            'Hay avances respecto de la revisión anterior.', 'Faltan firmas en algunas clases.', 'Registrar los contenidos el mismo día de la clase.', 'Revisar que lo registrado coincida con la planificación.'];
+    };
+    const unirLista = (l) => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;
+    const agregarFrase = (t, frase) => { const x = String(t || '').trim(); return x ? `${x}${/[.!?:;]$/.test(x) ? ' ' : '. '}${frase}` : frase; };
+    const alternarFrase = (t, frase) => String(t || '').includes(frase) ? String(t).replace(frase, '').replace(/ {2,}/g, ' ').trim() : agregarFrase(t, frase);
+    const FRASE_MESES = /Faltan los contenidos de ([^.\n]*)\./;
+    const mesesDeObs = (t) => { const m = FRASE_MESES.exec(t || ''); return m ? MESES_LIBRO.filter(x => m[1].toLowerCase().includes(x)) : []; };
+    const alternarMes = (t, mes) => {
+        const hay = mesesDeObs(t), quedan = MESES_LIBRO.filter(x => x === mes ? !hay.includes(x) : hay.includes(x)), frase = quedan.length ? `Faltan los contenidos de ${unirLista(quedan)}.` : '';
+        return hay.length ? String(t).replace(FRASE_MESES, frase).replace(/ {2,}/g, ' ').trim() : agregarFrase(t, frase);
     };
     const ordenCursoLibro = (a, b) => (a.esElectivo ? 1 : 0) - (b.esElectivo ? 1 : 0) || ordenNivel(a.nivel) - ordenNivel(b.nivel) || a.curso.localeCompare(b.curso);
     const cantidadDe = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
     const eventosLibro = (antes, r) => {
-        const libro = `el libro de ${r.asignaturaNombre} · ${r.curso} (${r.docenteNombre})`;
+        if (esRevisionLibro(r)) return [{ accion: antes ? 'modificar' : 'crear', descripcion: `${r.eliminada ? 'Eliminó' : antes ? 'Modificó' : 'Creó'} la revisión de libros «${r.nombre}» (${r.anio})` }];
+        const libro = `el libro de ${r.asignaturaNombre} · ${r.curso} (${r.docenteNombre})${notaRevision(r)}`;
         if (antes && antes.fecha === r.fecha) return [];
         const p = pendientesLibro(r);
         return [{ accion: 'revisar', descripcion: `Revisó ${libro}: ${p.length ? 'pendiente ' + p.map(i => i.nombre).join(', ') : TEXTO_ESTADO_LIBRO[estadoLibro(r)].toLowerCase()}` }];
@@ -22899,24 +22967,24 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const con = orden.filter(f => pendientesLibro(M.get(f.id)).length), total = con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0);
         const secciones = [];
         if (con.length) secciones.push({ titulo: 'Resumen de pendientes', filas: [...new Set(con.map(f => f.asignaturaNombre))].map(as => ({ k: as, tono: 'normal',
-            p: con.filter(f => f.asignaturaNombre === as).map(f => ({ v: true, r: [{ t: f.curso + ': ', b: true }, { t: pendientesLibro(M.get(f.id)).map(i => i.nombre).join(', ') }] })) })) });
+            p: con.filter(f => f.asignaturaNombre === as).map(f => ({ v: true, r: [{ t: f.curso + notaRevision(f) + ': ', b: true }, { t: pendientesLibro(M.get(f.id)).map(i => i.nombre).join(', ') }] })) })) });
         else secciones.push({ titulo: 'Pendientes', filas: [{ k: 'Resultado', tono: 'logro', p: parrafosLibro('No tiene pendientes registrados en el libro de clases.') }] });
         orden.forEach(f => {
             const r = M.get(f.id), p = pendientesLibro(r); if (!p.length && !(r && r.general)) return;
-            secciones.push({ titulo: `${f.asignaturaNombre} · ${f.curso}`, etiquetas: p.length ? cantidadDe(p.length, 'pendiente', 'pendientes') : 'Sin pendientes', filas: [
+            secciones.push({ titulo: `${f.asignaturaNombre} · ${f.curso}${notaRevision(f)}`, etiquetas: p.length ? cantidadDe(p.length, 'pendiente', 'pendientes') : 'Sin pendientes', filas: [
                 ...p.map(i => ({ k: i.nombre, tono: 'aviso', p: parrafosLibro(itemLibro(r, i.id).obs || 'Pendiente de completar.') })),
                 r.general && { k: 'Observación general', tono: 'normal', p: parrafosLibro(r.general) },
                 { k: 'Revisado', tono: 'normal', p: parrafosLibro(revisadoLibro(r)) }].filter(Boolean) });
         });
         return docLibroBase(dbData, { titulo: 'Pendientes del libro de clases', subtitulo: nombre, archivo: nombreArchivoLibro(nombre, anio),
-            datos: [['Docente', nombre], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Pendientes', total], ['Libros con pendientes', `${con.length} de ${filas.length}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
+            datos: [['Docente', nombre], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Pendientes', total], ['Libros con pendientes', `${contarLibros(con)} de ${contarLibros(filas)}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
             secciones, firmas: [[nombre, 'Docente'], ['', 'Equipo que revisa']] });
     };
     /** Lista de chequeo completa de un curso. */
     const docLibrosCurso = (dbData, filas, anio, curso) => {
-        const M = mapaLibros(dbData);
-        return docLibroBase(dbData, { titulo: 'Revisión de libro de clases', subtitulo: curso, archivo: nombreArchivoLibro(curso, anio),
-            datos: [['Curso', curso], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Asignaturas', filas.length], ['Con pendientes', filas.filter(f => estadoLibro(M.get(f.id)) === 'pendiente').length], ['Sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
+        const M = mapaLibros(dbData), rev = (filas[0] || {}).revisionNombre || '';
+        return docLibroBase(dbData, { titulo: 'Revisión de libro de clases', subtitulo: rev ? `${curso} · ${rev}` : curso, archivo: nombreArchivoLibro(curso, rev, anio),
+            datos: [['Curso', curso], rev && ['Revisión', rev], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Asignaturas', filas.length], ['Con pendientes', filas.filter(f => estadoLibro(M.get(f.id)) === 'pendiente').length], ['Sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]].filter(Boolean),
             secciones: filas.map(f => {
                 const r = M.get(f.id);
                 return { titulo: `${f.asignaturaNombre} · ${f.docenteNombre}`, etiquetas: TEXTO_ESTADO_LIBRO[estadoLibro(r)], filas: [
@@ -22927,10 +22995,10 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     };
     /** Todos los docentes con pendientes. */
     const docLibrosGeneral = (dbData, filas, anio) => {
-        const M = mapaLibros(dbData), con = filas.filter(f => pendientesLibro(M.get(f.id)).length);
+        const M = mapaLibros(dbData), con = filas.filter(f => pendientesLibro(M.get(f.id)).length), rev = (filas[0] || {}).revisionNombre || '';
         const docentes = [...new Map(con.map(f => [f.docenteId, f.docenteNombre]))].sort((a, b) => a[1].localeCompare(b[1]));
-        return docLibroBase(dbData, { titulo: 'Reporte de revisión de libros', subtitulo: 'Docentes con pendientes', archivo: nombreArchivoLibro('general', anio),
-            datos: [['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Docentes con pendientes', docentes.length], ['Pendientes', con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0)], ['Libros con pendientes', `${con.length} de ${filas.length}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]],
+        return docLibroBase(dbData, { titulo: 'Reporte de revisión de libros', subtitulo: rev ? `Docentes con pendientes · ${rev}` : 'Docentes con pendientes', archivo: nombreArchivoLibro('general', rev, anio),
+            datos: [rev && ['Revisión', rev], ['Año', anio], ['Fecha del reporte', new Date().toLocaleDateString('es-CL')], ['Docentes con pendientes', docentes.length], ['Pendientes', con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0)], ['Libros con pendientes', `${con.length} de ${filas.length}`], ['Libros sin revisar', filas.filter(f => estadoLibro(M.get(f.id)) === 'sin').length]].filter(Boolean),
             secciones: docentes.length ? docentes.map(([uid, nombre]) => {
                 const suyas = con.filter(f => f.docenteId === uid).sort((a, b) => ordenAsignaturaLibro(a, b) || ordenCursoLibro(a, b));
                 return { titulo: nombre, etiquetas: cantidadDe(suyas.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0), 'pendiente', 'pendientes'), filas: suyas.map(f => ({ k: `${f.asignaturaNombre} · ${f.curso}`, tono: 'aviso',
@@ -22959,7 +23027,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         };
         const lg = await logoParaPDF((dbData.config || {}).schoolLogo); let xt = X;
         if (lg) { const k = Math.min(18 / lg.w, 18 / lg.h); doc.addImage(lg.url, 'PNG', X, y - 2, lg.w * k, lg.h * k, undefined, 'FAST'); xt = X + lg.w * k + 5; }
-        letra(true, 8.5, '#64748b'); doc.text('COLEGIO MARINA DE CHILE', xt, y + 1.5); letra(true, 16, '#16255A'); doc.text('Revisión de libro de clases', xt, y + 8.5); letra(true, 10.5, '#475569'); doc.text(`${curso} · ${anio}`, xt, y + 14);
+        letra(true, 8.5, '#64748b'); doc.text('COLEGIO MARINA DE CHILE', xt, y + 1.5); letra(true, 16, '#16255A'); doc.text('Revisión de libro de clases', xt, y + 8.5); letra(true, 10.5, '#475569'); doc.text(`${curso} · ${anio}${notaRevision(filas[0] || {})}`, xt, y + 14);
         doc.setFillColor('#16255A'); doc.rect(X, y + 19, ANCHO, 0.8, 'F'); y += 24;
         letra(false, 8, '#64748b'); doc.text('Revisado por', X, y + 1); doc.text('Fecha', X + 130, y + 1);
         campo('revisor', X, y + 2.5, 125, 7.5, '', false, 'Revisado por'); campo('fecha', X + 130, y + 2.5, 57.9, 7.5, '', false, 'Fecha de la revisión');
@@ -23017,7 +23085,39 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const items = {}; ITEMS_LIBRO.forEach(i => { items[i.id] = { estado: '', obs: '', ...itemLibro(reg, i.id), ...((b.items || {})[i.id] || {}) }; });
         return { ...(reg || {}), items, general: b.general !== undefined ? b.general : ((reg || {}).general || '') };
     };
-    const TarjetaLibro = ({ fila, titulo, detalle, reg, borrador, onItem, onGeneral, onTodo }) => {
+    /** Frases que se agregan o quitan del texto con un toque; en Contenidos, también los meses que faltan. */
+    const SugerenciasLibro = ({ texto, frases, meses, onTexto, etiqueta }) => (
+        <div className="libro__sugerencias" role="group" aria-label={etiqueta}>
+            {frases.map(f => <button key={f} type="button" className="chip" aria-pressed={String(texto || '').includes(f)} onClick={() => onTexto(alternarFrase(texto, f))}>{f.replace(/\.$/, '')}</button>)}
+            {meses && <div className="libro__meses"><span>Faltan los contenidos de:</span>{meses.map(m => <button key={m} type="button" className="chip" aria-pressed={mesesDeObs(texto).includes(m)} onClick={() => onTexto(alternarMes(texto, m))}>{m}</button>)}</div>}
+        </div>
+    );
+    /** Crear o editar una revisión: mensual, semestral u otra. */
+    const FormRevisionLibro = ({ inicial, existentes, enUso, puedeEliminar, onGuardar, onEliminar, onCancelar }) => {
+        const libre = MESES_LIBRO.find(m => !existentes.some(r => r.tipo === 'mensual' && (r.meses || [])[0] === m)) || 'marzo';
+        const [tipo, setTipo] = useState((inicial || {}).tipo || 'mensual');
+        const [mes, setMes] = useState(inicial && inicial.tipo === 'mensual' ? inicial.meses[0] : libre);
+        const [sem, setSem] = useState(inicial && inicial.tipo === 'semestral' && inicial.meses[0] === 'agosto' ? 2 : inicial ? 1 : existentes.some(r => r.tipo === 'semestral' && r.meses[0] === 'marzo') ? 2 : 1);
+        const [propio, setPropio] = useState(inicial ? inicial.nombre : null);
+        const auto = tipo === 'mensual' ? mes.charAt(0).toUpperCase() + mes.slice(1) : tipo === 'semestral' ? SEMESTRES_LIBRO[sem][0] : '';
+        const nombre = propio === null ? auto : propio, limpio = nombre.trim(), repetido = existentes.some(r => normalizarTexto(r.nombre) === normalizarTexto(limpio));
+        const cambiar = (f) => (x) => { f(x); setPropio(null); };
+        return (
+            <form className="panel libros__form" onSubmit={e => { e.preventDefault(); if (limpio && !repetido) onGuardar({ nombre: limpio, tipo, meses: tipo === 'mensual' ? [mes] : tipo === 'semestral' ? SEMESTRES_LIBRO[sem][1] : [] }); }}>
+                <label className="campo"><span>Tipo de revisión</span><select value={tipo} onChange={e => cambiar(setTipo)(e.target.value)}><option value="mensual">Mensual</option><option value="semestral">Semestral</option><option value="otra">Otra</option></select></label>
+                {tipo === 'mensual' && <label className="campo"><span>Mes</span><select value={mes} onChange={e => cambiar(setMes)(e.target.value)}>{MESES_LIBRO.map(m => <option key={m} value={m}>{m}</option>)}</select></label>}
+                {tipo === 'semestral' && <label className="campo"><span>Semestre</span><select value={sem} onChange={e => cambiar(setSem)(Number(e.target.value))}><option value={1}>1° semestre (marzo a julio)</option><option value={2}>2° semestre (agosto a diciembre)</option></select></label>}
+                <label className="campo"><span>Nombre</span><input value={nombre} maxLength={40} onChange={e => setPropio(e.target.value)} placeholder="Ejemplo: Cierre de año" aria-invalid={repetido}/>{repetido && <small role="alert">Ya hay una revisión con ese nombre.</small>}</label>
+                <div className="libros__acciones">
+                    {inicial && puedeEliminar && (enUso ? <small>No se puede eliminar: tiene {cantidadDe(enUso, 'libro revisado', 'libros revisados')}.</small> : <button type="button" className="boton-suave" onClick={onEliminar}><LucideIcon iconName="Trash2" size={16}/> Eliminar</button>)}
+                    <button type="button" className="boton-suave" onClick={onCancelar}>Cancelar</button>
+                    <button type="submit" className="boton-primario" disabled={!limpio || repetido}>{inicial ? 'Guardar cambios' : 'Crear revisión'}</button>
+                </div>
+            </form>
+        );
+    };
+    const TarjetaLibro = ({ fila, titulo, detalle, reg, borrador, meses, otras, onItem, onGeneral, onTodo }) => {
+        const [verSug, setVerSug] = useState(false);
         const v = conBorrador(reg, borrador), historial = ((reg || {}).historial || []).slice().reverse();
         return (
             <article className="libro" data-estado={estadoLibro(v)}>
@@ -23029,6 +23129,12 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     {borrador && <span className="libro__sin-guardar">Sin guardar</span>}
                     <button type="button" className="boton-suave" onClick={() => onTodo(fila)}><LucideIcon iconName="CheckCheck" size={16}/> Todo al día</button>
                 </header>
+                {otras.length > 0 && (
+                    <div className="libro__otras">
+                        <b>Pendiente de otras revisiones</b>
+                        <ul>{otras.map(o => <li key={o.fila.id + o.item.id}><span><b>{o.fila.revisionNombre} · {o.item.nombre}:</b> {o.obs || 'pendiente de completar.'}</span><button type="button" className="boton-suave" onClick={() => onItem(o.fila, o.item.id, { estado: 'ok', obs: '' })} aria-label={`Marcar al día ${o.item.nombre} de ${o.fila.revisionNombre}, ${titulo}`}><LucideIcon iconName="Check" size={15}/> Ya está al día</button></li>)}</ul>
+                    </div>
+                )}
                 {ITEMS_LIBRO.map(i => {
                     const x = itemLibro(v, i.id);
                     return (
@@ -23038,18 +23144,21 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                                 <button type="button" data-valor="ok" aria-pressed={x.estado === 'ok'} onClick={() => onItem(fila, i.id, x.estado === 'ok' ? { estado: '' } : { estado: 'ok', obs: '' })}><LucideIcon iconName="Check" size={15}/> Al día</button>
                                 <button type="button" data-valor="pendiente" aria-pressed={x.estado === 'pendiente'} onClick={() => onItem(fila, i.id, { estado: x.estado === 'pendiente' ? '' : 'pendiente' })}><LucideIcon iconName="CircleAlert" size={15}/> Pendiente</button>
                             </div>
-                            <textarea rows={x.obs && x.obs.length > 70 ? 2 : 1} value={x.obs || ''} placeholder={x.estado === 'ok' ? 'Observación (opcional)' : '¿Qué falta?'} aria-label={`Observación de ${i.nombre}, ${titulo}`}
+                            <textarea rows={x.obs && x.obs.length > 70 ? 2 : 1} value={x.obs || ''} placeholder={x.estado === 'ok' ? 'Observación (opcional)' : i.id === 'cuadro' ? '¿Falta el resumen de notas o el de horas?' : '¿Qué falta?'} aria-label={`Observación de ${i.nombre}, ${titulo}`}
                                 onChange={e => onItem(fila, i.id, { obs: e.target.value, ...(!x.estado && e.target.value.trim() ? { estado: 'pendiente' } : {}) })}/>
+                            {x.estado === 'pendiente' && <SugerenciasLibro texto={x.obs} frases={SUGERENCIAS_LIBRO[i.id]} meses={i.id === 'contenidos' ? meses : null} onTexto={t => onItem(fila, i.id, { obs: t })} etiqueta={`Sugerencias para ${i.nombre}, ${titulo}`}/>}
                         </div>
                     );
                 })}
-                <label className="libro__item libro__item--general">
+                <div className="libro__item libro__item--general">
                     <span className="libro__nombre">Observación general</span>
-                    <textarea rows={v.general && v.general.length > 90 ? 2 : 1} value={v.general || ''} placeholder="Opcional" onChange={e => onGeneral(fila, e.target.value)}/>
-                </label>
+                    <textarea rows={v.general && v.general.length > 90 ? 2 : 1} value={v.general || ''} placeholder="Opcional" aria-label={`Observación general, ${titulo}`} onChange={e => onGeneral(fila, e.target.value)}/>
+                    <button type="button" className="boton-suave" aria-expanded={verSug} onClick={() => setVerSug(!verSug)}><LucideIcon iconName="Lightbulb" size={15}/> Sugerencias</button>
+                    {verSug && <SugerenciasLibro texto={v.general} frases={sugerenciasGenerales(v)} onTexto={t => onGeneral(fila, t)} etiqueta={`Sugerencias de observación general, ${titulo}`}/>}
+                </div>
                 {historial.length > 1 && (
                     <details className="libro__historial">
-                        <summary>Revisiones anteriores ({historial.length - 1})</summary>
+                        <summary>Cambios anteriores de esta revisión ({historial.length - 1})</summary>
                         <ul>{historial.slice(1).map((h, n) => <li key={n}><b>{fechaHora(h.fecha)}</b>, {h.por}: {ITEMS_LIBRO.filter(i => itemLibro(h, i.id).estado === 'pendiente').map(i => i.nombre + (itemLibro(h, i.id).obs ? ` (${itemLibro(h, i.id).obs})` : '')).join('; ') || TEXTO_ESTADO_LIBRO[estadoLibro(h)].toLowerCase()}</li>)}</ul>
                     </details>
                 )}
@@ -23065,8 +23174,30 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const [, repintar] = useState(0);
         if (borradorLibros.uid !== user.uid) { borradorLibros.uid = user.uid; borradorLibros.d = {}; }
         const B = borradorLibros.d, sinGuardar = Object.keys(B).length;
-        const filas = React.useMemo(() => librosParaRevisor(dbData, user, anio), [dbData.asignaciones, dbData.users, dbData.asignaturas, user.uid, anio]);
+        const [revSel, setRevSel] = useState(borradorLibros.rev || '');
+        const [formRev, setFormRev] = useState(''); // '' cerrado, 'nueva' o 'editar'
+        const revisiones = revisionesLibro(dbData, anio), varias = revisiones.length > 1;
+        const rev = revisiones.find(r => r.revId === revSel) || revisiones[revisiones.length - 1];
+        const verRev = (id) => { borradorLibros.rev = id; setRevSel(id); setFormRev(''); };
+        const filasBase = React.useMemo(() => librosParaRevisor(dbData, user, anio), [dbData.asignaciones, dbData.users, dbData.asignaturas, user.uid, anio]);
+        const filas = filasBase.map(f => filaEnRevision(f, rev, varias));
         const M = mapaLibros(dbData);
+        const pendientesRev = (r) => filasBase.reduce((n, f) => n + pendientesLibro(M.get(filaEnRevision(f, r, varias).id)).length, 0);
+        const editaRev = [ROLES.UTP, ROLES.DIRECTOR].includes(user.role) || (rev.creadoUid && rev.creadoUid === user.uid);
+        const guardarRev = (datos, revId) => {
+            const id = revId || 'r' + Date.now().toString(36), ahora = new Date().toISOString();
+            setDbData(prev => {
+                const clave = [anio, 'revision', id].join('|'), antes = (prev.libros || []).find(r => r.id === clave) || { id: clave, tipoRegistro: 'revision', anio, revId: id, creado: ahora, creadoPor: user.name || '', creadoUid: revId ? '' : user.uid };
+                return { ...prev, libros: [...(prev.libros || []).filter(r => r.id !== clave), { ...antes, ...datos, actualizado: ahora }] };
+            });
+            verRev(datos.eliminada ? '' : id);
+            setNotification({ message: datos.eliminada ? 'Revisión eliminada.' : revId ? 'Revisión actualizada.' : `Revisión «${datos.nombre}» creada. Ya puede marcar los libros.`, type: 'success' });
+        };
+        /** Lo que sigue pendiente de este libro en las demás revisiones del año. */
+        const otrasDe = (f) => revisiones.filter(r => r.revId !== rev.revId).flatMap(r => {
+            const o = filaEnRevision(f, r, true), x = conBorrador(M.get(o.id), B[o.id]);
+            return pendientesLibro(x).map(item => ({ fila: o, item, obs: itemLibro(x, item.id).obs }));
+        });
         useEffect(() => {
             const avisar = (e) => { if (Object.keys(borradorLibros.d).length) { e.preventDefault(); e.returnValue = ''; } };
             window.addEventListener('beforeunload', avisar); return () => window.removeEventListener('beforeunload', avisar);
@@ -23103,13 +23234,15 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
         const [leyendo, setLeyendo] = useState(false);
         const cargarPDF = async (e) => {
             const archivos = [...e.target.files]; e.target.value = ''; if (!archivos.length) return;
-            setLeyendo(true); let libros = 0, curso = ''; const ajenos = [], malos = [];
+            setLeyendo(true); let libros = 0, curso = '', revCargada = ''; const ajenos = [], malos = [];
             for (const a of archivos) {
                 try {
                     const r = await leerPDFLibro(a); if (!r.campos) { malos.push(a.name); continue; }
                     Object.entries(r.libros).forEach(([idPDF, x]) => {
-                        const [, doc, clave, cur] = idPDF.split('|');
-                        const fila = filas.find(f => f.id === idPDF) || (doc === SIN_DOCENTE && filas.find(f => f.curso === cur && claveAsignatura(f.asignaturaNombre) === clave)), id = fila ? fila.id : idPDF; if (!fila) { ajenos.push(id.split('|').pop()); return; }
+                        const [, doc, clave, cur, revPDF] = idPDF.split('|'), idBase = idPDF.split('|').slice(0, 4).join('|'), destino = revisiones.find(r => r.revId === (revPDF || REV_BASE)) || (!revPDF && revisiones[0]);
+                        const libro = filasBase.find(f => f.id === idBase) || (doc === SIN_DOCENTE && filasBase.find(f => f.curso === cur && claveAsignatura(f.asignaturaNombre) === clave));
+                        if (!libro || !destino) { ajenos.push(cur); return; }
+                        const fila = filaEnRevision(libro, destino, varias), id = fila.id; revCargada = destino.revId;
                         const act = conBorrador(M.get(id), B[id]);
                         const igual = Object.entries(x.items).every(([k, it]) => (itemLibro(act, k).estado || '') === it.estado && (itemLibro(act, k).obs || '').trim() === it.obs) && (x.general === undefined || x.general === (act.general || '').trim());
                         if (igual) return;
@@ -23117,7 +23250,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     });
                 } catch (err) { console.error(err); malos.push(a.name); }
             }
-            setLeyendo(false); if (curso) { setModo('curso'); setCursoSel(curso); } repintar(n => n + 1);
+            setLeyendo(false); if (curso) { setModo('curso'); setCursoSel(curso); verRev(revCargada); } repintar(n => n + 1);
             const partes = [libros ? `${cantidadDe(libros, 'libro cargado', 'libros cargados')} desde el PDF. Revise y presione «Guardar revisión».` : !malos.length && !ajenos.length ? 'El PDF no trae cambios respecto de lo ya guardado.' : '', malos.length ? `No es un PDF editable de revisión o no se pudo leer: ${malos.join(', ')}.` : '', ajenos.length ? `${cantidadDe(ajenos.length, 'libro no está', 'libros no están')} en la carga académica que usted revisa en ${anio} (${[...new Set(ajenos)].join(', ')}).` : ''].filter(Boolean);
             setNotification({ message: partes.join(' '), type: libros && !malos.length && !ajenos.length ? 'success' : 'error' });
         };
@@ -23138,6 +23271,14 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                         <BotonPDFLibro armar={() => docLibrosGeneral(dbData, filas, anio)} texto="Reporte general (PDF)" setNotification={setNotification}/>
                     </div>
                 </div>
+                <div className="libros__revisiones" role="group" aria-label="Revisiones del año">
+                    <b>Revisión</b>
+                    {revisiones.map(r => { const n = pendientesRev(r); return <button key={r.revId} type="button" className="bandeja__filtro" aria-pressed={r.revId === rev.revId} onClick={() => verRev(r.revId)}>{r.nombre}{n > 0 && <span className="cifra" title="Pendientes">{n}</span>}</button>; })}
+                    <button type="button" className="boton-suave" aria-expanded={formRev === 'nueva'} onClick={() => setFormRev(formRev === 'nueva' ? '' : 'nueva')}><LucideIcon iconName="Plus" size={16}/> Nueva revisión</button>
+                    {editaRev && <button type="button" className="boton-suave" aria-expanded={formRev === 'editar'} onClick={() => setFormRev(formRev === 'editar' ? '' : 'editar')}><LucideIcon iconName="Pencil" size={15}/> Editar «{rev.nombre}»</button>}
+                </div>
+                {formRev && <FormRevisionLibro key={formRev + rev.revId} inicial={formRev === 'editar' ? rev : null} existentes={revisiones.filter(r => formRev === 'nueva' || r.revId !== rev.revId)} enUso={usosRevision(dbData, anio, rev.revId)} puedeEliminar={varias}
+                    onGuardar={d => guardarRev({ ...d, eliminada: false }, formRev === 'editar' ? rev.revId : '')} onEliminar={() => { if (Object.values(B).some(b => b.fila.revision === rev.revId)) { setNotification({ message: 'Guarde o descarte primero lo marcado en esta revisión.', type: 'error' }); return; } guardarRev({ nombre: rev.nombre, tipo: rev.tipo, meses: rev.meses, eliminada: true }, rev.revId); }} onCancelar={() => setFormRev('')}/>}
                 <div className="bandeja__filtros">
                     <button type="button" className="bandeja__filtro" aria-pressed={modo === 'curso'} onClick={() => setModo('curso')}>Por curso</button>
                     <button type="button" className="bandeja__filtro" aria-pressed={modo === 'docente'} onClick={() => setModo('docente')}>Por docente</button>
@@ -23162,18 +23303,18 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                                 <h3>{sel.nombre}</h3>
                                 {modo === 'curso'
                                     ? <div className="libros__acciones" key="c">
-                                        <BotonPDFLibro armar={() => ({ archivo: nombreArchivoLibro('editable', sel.nombre, anio), crear: () => crearPDFLibroEditable(dbData, filasSel, anio, sel.nombre) })} texto="PDF editable" setNotification={setNotification}/>
+                                        <BotonPDFLibro armar={() => ({ archivo: nombreArchivoLibro('editable', sel.nombre, filasSel[0].revisionNombre, anio), crear: () => crearPDFLibroEditable(dbData, filasSel, anio, sel.nombre) })} texto="PDF editable" setNotification={setNotification}/>
                                         <BotonPDFLibro armar={() => docLibrosCurso(dbData, filasSel, anio, sel.nombre)} texto="PDF del curso" setNotification={setNotification}/>
                                     </div>
-                                    : <BotonPDFLibro key="d" armar={() => docLibrosDocente(dbData, filasSel, anio)} texto="PDF de sus pendientes" setNotification={setNotification}/>}
+                                    : <BotonPDFLibro key="d" armar={() => docLibrosDocente(dbData, conRevisiones(dbData, filasSel, anio), anio)} texto={varias ? 'PDF de sus pendientes (todas las revisiones)' : 'PDF de sus pendientes'} setNotification={setNotification}/>}
                             </div>
-                            {filasSel.map(f => <TarjetaLibro key={f.id} fila={f} titulo={modo === 'curso' ? f.asignaturaNombre : `${f.asignaturaNombre} · ${f.curso}`} detalle={modo === 'curso' ? f.docenteNombre : TEXTO_ESTADO_LIBRO[estadoLibro(M.get(f.id))]} reg={M.get(f.id)} borrador={B[f.id]} onItem={onItem} onGeneral={onGeneral} onTodo={onTodo}/>)}
+                            {filasSel.map(f => <TarjetaLibro key={f.id} fila={f} titulo={modo === 'curso' ? f.asignaturaNombre : `${f.asignaturaNombre} · ${f.curso}`} detalle={modo === 'curso' ? f.docenteNombre : TEXTO_ESTADO_LIBRO[estadoLibro(M.get(f.id))]} reg={M.get(f.id)} borrador={B[f.id]} meses={rev.tipo === 'semestral' ? rev.meses : MESES_LIBRO} otras={otrasDe(f)} onItem={onItem} onGeneral={onGeneral} onTodo={onTodo}/>)}
                         </section>
                     )}
                 </div>
                 {sinGuardar > 0 && (
                     <div className="libros__guardar" role="status">
-                        <span>{sinGuardar === 1 ? '1 libro sin guardar' : `${sinGuardar} libros sin guardar`}</span>
+                        <span>{sinGuardar === 1 ? '1 revisión sin guardar' : `${sinGuardar} revisiones sin guardar`}</span>
                         <button type="button" className="boton-suave" onClick={descartar}>Descartar</button>
                         <button type="button" className="boton-primario" onClick={guardar}><LucideIcon iconName="Save" size={16}/> Guardar revisión</button>
                     </div>
@@ -23183,10 +23324,10 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
     };
 
     // ---------- Vista del docente: solo lectura ----------
-    const totalPendientesLibro = (dbData, uid, anio) => { const M = mapaLibros(dbData); return librosDeDocente(dbData, uid, anio).reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0); };
+    const totalPendientesLibro = (dbData, uid, anio) => { const M = mapaLibros(dbData); return conRevisiones(dbData, librosDeDocente(dbData, uid, anio), anio).reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0); };
     const LibrosDocente = ({ user, dbData, setNotification }) => {
         const anio = Number(window.ANIO_TRABAJO), M = mapaLibros(dbData);
-        const filas = librosDeDocente(dbData, user.uid, anio).sort((a, b) => ordenAsignaturaLibro(a, b) || ordenCursoLibro(a, b));
+        const filas = conRevisiones(dbData, librosDeDocente(dbData, user.uid, anio), anio).sort((a, b) => ordenAsignaturaLibro(a, b) || ordenCursoLibro(a, b));
         const con = filas.filter(f => estadoLibro(M.get(f.id)) === 'pendiente'), otros = filas.filter(f => !con.includes(f));
         const total = con.reduce((n, f) => n + pendientesLibro(M.get(f.id)).length, 0);
         return (
@@ -23194,13 +23335,13 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                 <div className="libros__titulo">
                     <div>
                         <h2 className="text-3xl font-extrabold text-slate-900">Revisión de libros</h2>
-                        <p className="text-slate-600 mt-1">{total ? `Tiene ${cantidadDe(total, 'pendiente', 'pendientes')} en ${cantidadDe(con.length, 'libro', 'libros')}. Cuando los complete, avise a quien revisa para que los marque al día.` : filas.some(f => estadoLibro(M.get(f.id)) !== 'sin') ? 'No tiene pendientes en los libros revisados.' : 'Aún no hay revisiones de sus libros.'}</p>
+                        <p className="text-slate-600 mt-1">{total ? `Tiene ${cantidadDe(total, 'pendiente', 'pendientes')} en ${cantidadDe(contarLibros(con), 'libro', 'libros')}. Cuando los complete, avise a quien revisa para que los marque al día.` : filas.some(f => estadoLibro(M.get(f.id)) !== 'sin') ? 'No tiene pendientes en los libros revisados.' : 'Aún no hay revisiones de sus libros.'}</p>
                     </div>
                     {filas.length > 0 && <BotonPDFLibro primario armar={() => docLibrosDocente(dbData, filas, anio)} texto="Descargar mis pendientes (PDF)" setNotification={setNotification}/>}
                 </div>
                 {con.map(f => { const r = M.get(f.id); return (
                     <article key={f.id} className="libro" data-estado="pendiente">
-                        <header className="libro__cabeza"><div className="min-w-0"><h4>{f.asignaturaNombre} · {f.curso}</h4><p>Revisado: {fechaHora(r.fecha)}, {r.por}</p></div></header>
+                        <header className="libro__cabeza"><div className="min-w-0"><h4>{f.asignaturaNombre} · {f.curso}{notaRevision(f)}</h4><p>Revisado: {fechaHora(r.fecha)}, {r.por}</p></div></header>
                         <dl className="libro__lectura">
                             {pendientesLibro(r).map(i => <div key={i.id} data-estado="pendiente"><dt><LucideIcon iconName="CircleAlert" size={16}/> {i.nombre}</dt><dd>{itemLibro(r, i.id).obs || 'Pendiente de completar.'}</dd></div>)}
                             {ITEMS_LIBRO.filter(i => itemLibro(r, i.id).estado === 'ok').map(i => <div key={i.id}><dt><LucideIcon iconName="Check" size={16}/> {i.nombre}</dt><dd>Al día{itemLibro(r, i.id).obs ? `. ${itemLibro(r, i.id).obs}` : ''}</dd></div>)}
@@ -23212,7 +23353,7 @@ body{margin:0;padding:0}</style></head><body><div class="WordSection1">${cuerpo}
                     <section className="panel">
                         <h3 className="libros__subtitulo">{con.length ? 'Otros libros' : 'Sus libros'}</h3>
                         <ul className="libros__otros">{otros.map(f => { const r = M.get(f.id); return (
-                            <li key={f.id}><span><b>{f.asignaturaNombre} · {f.curso}</b>{r && r.general ? <small>{r.general}</small> : null}{r && ITEMS_LIBRO.filter(i => itemLibro(r, i.id).obs).map(i => <small key={i.id}>{i.nombre}: {itemLibro(r, i.id).obs}</small>)}</span><span data-estado={estadoLibro(r)}>{TEXTO_ESTADO_LIBRO[estadoLibro(r)]}</span></li>
+                            <li key={f.id}><span><b>{f.asignaturaNombre} · {f.curso}{notaRevision(f)}</b>{r && r.general ? <small>{r.general}</small> : null}{r && ITEMS_LIBRO.filter(i => itemLibro(r, i.id).obs).map(i => <small key={i.id}>{i.nombre}: {itemLibro(r, i.id).obs}</small>)}</span><span data-estado={estadoLibro(r)}>{TEXTO_ESTADO_LIBRO[estadoLibro(r)]}</span></li>
                         ); })}</ul>
                     </section>
                 )}
@@ -24444,7 +24585,7 @@ const saveItemsIfChanged = (newItems, oldItems, colName, keyField) => {
             ['Portafolios docentes', (dbData.fichasDocentes || []).length],
             ['Solicitudes de copias', (dbData.config?.materialesUso || []).length],
             ['Materiales de docentes', (dbData.materiales || []).length],
-            ['Revisiones de libros', (dbData.libros || []).length]
+            ['Revisiones de libros', registrosLibro(dbData).length]
         ];
 
         const descargar = (datos, nombre) => {
